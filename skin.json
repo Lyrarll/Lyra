@@ -1,0 +1,315 @@
+{
+  "name": "Lyra",
+  "author": "Lyra, based on Penumbra by nonsonoAxel",
+  "version": "1.0.0",
+  "description": "Steam in midnight blue glass and starlight, with a lyre of light at startup. Based on Penumbra (MIT).",
+  "github": {
+    "owner": "Lyrarll",
+    "repo_name": "Lyra"
+  },
+  "header_image": "https://raw.githubusercontent.com/Lyrarll/Lyra/main/assets/header.jpg",
+  "splash_image": "https://raw.githubusercontent.com/Lyrarll/Lyra/main/assets/splash.jpg",
+  "tags": [
+    "Dark",
+    "Glass",
+    "Blue",
+    "Night",
+    "Modern",
+    "Dynamic"
+  ],
+  "Steam-WebKit": "webkit.css",
+  "RootColors": "css/root-colors.css",
+  "UseDefaultPatches": false,
+  "Patches": [
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": [
+        "css/lyra-intro.css",
+        "css/root-colors.css",
+        "css/tokens.css",
+        "css/glass-menus.css",
+        "css/lyra-notifications.css",
+        "aura-client.css",
+        "css/lyra-sidebar.css",
+        "css/lyra-home.css",
+        "css/lyra-dialogs.css",
+        "css/aura-prefs.css",
+        "css/aura-millennium.css",
+        "css/lyra-library.css",
+        "css/lyra-downloads.css",
+        "css/lyra-background.css",
+        "css/lyra-login.css"
+      ]
+    },
+    {
+      "MatchRegexString": "^OverlayBrowser_Browser$",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": "Menu$",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": "Supernav$",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": "^notificationtoasts_",
+      "TargetCss": [
+        "css/root-colors.css",
+        "css/tokens.css",
+        "css/aura-prefs.css",
+        "css/lyra-notifications.css"
+      ]
+    },
+    {
+      "MatchRegexString": "^SteamBrowser_Find$",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": "^OverlayTab\\d+_Find$",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": ".friendsui-container",
+      "TargetCss": "friends.custom.css"
+    },
+    {
+      "MatchRegexString": "^(?:Aanmelden.{1,3}bij.{1,3}Steam|Accedi.{1,3}a.{1,3}Steam|Bei.{1,3}Steam.{1,3}anmelden|Bejelentkezés.{1,3}a.{1,3}Steambe|Conectează-te.{1,3}la.{1,3}Steam|Daftar.{1,3}masuk.{1,3}ke.{1,3}Steam|Iniciar.{1,3}a.{1,3}sessão.{1,3}no.{1,3}Steam|Iniciar.{1,3}sesión.{1,3}en.{1,3}Steam|Iniciar.{1,3}sessão.{1,3}no.{1,3}Steam|Kirjaudu.{1,3}Steamiin|Log.{1,3}på.{1,3}Steam|Logg.{1,3}inn.{1,3}på.{1,3}Steam|Logga.{1,3}in.{1,3}på.{1,3}Steam|Login.{1,3}ke.{1,3}Steam|Přihlášení.{1,3}do.{1,3}služby.{1,3}Steam|Se.{1,3}connecter.{1,3}à.{1,3}Steam|Sign.{1,3}in.{1,3}to.{1,3}Steam|Steam.{1,3}로그인|Steam'e.{1,3}Giriş.{1,3}Yap|Steamにサインイン|Zaloguj.{1,3}się.{1,3}do.{1,3}Steam|Đăng.{1,3}nhập.{1,3}vào.{1,3}Steam|Σύνδεση.{1,3}στο.{1,3}Steam|Войти.{1,3}в.{1,3}Steam|Вписване.{1,3}в.{1,3}Steam|Вхід.{1,3}до.{1,3}Steam|تسجيل.{1,3}الدخول.{1,3}إلى.{1,3}Steam|เข้าสู่ระบบ.{1,3}Steam|登入.{1,3}Steam|登录.{1,3}Steam)$",
+      "TargetCss": [
+        "css/root-colors.css",
+        "css/tokens.css",
+        "css/aura-prefs.css",
+        "css/lyra-login.css"
+      ]
+    },
+    {
+      "MatchRegexString": ".ModalDialogPopup",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": ".FullModalOverlay",
+      "TargetCss": "libraryroot.custom.css"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "js/lyra-intro.js"
+    },
+    {
+      "MatchRegexString": "^(?!https?://)",
+      "TargetJs": "js/aura-studio.js"
+    },
+    {
+      "MatchRegexString": "^Steam(?: Games List)?$",
+      "TargetJs": "js/aura-shell.js"
+    },
+    {
+      "MatchRegexString": "^(?!https?://)(?!.*(?:(?:Root Menu|Supernav|Notifications Menu|Account Menu)$|notificationtoasts_))",
+      "TargetJs": "js/aura-friends.js"
+    },
+    {
+      "MatchRegexString": "^(?!https?://)(?!.*(?:(?:Root Menu|Supernav|Notifications Menu|Account Menu)$|notificationtoasts_))",
+      "TargetJs": "js/aura-engine.js"
+    },
+    {
+      "MatchRegexString": "^Steam(?: Games List)?$",
+      "TargetJs": "js/lyra-home.js"
+    },
+    {
+      "MatchRegexString": "^Steam(?: Games List)?$",
+      "TargetJs": "js/lyra-library.js"
+    },
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "js/lyra-gamelist.js"
+    },
+    {
+      "MatchRegexString": "^SP Overlay:",
+      "TargetCss": "css/overlay.css"
+    },
+    {
+      "MatchRegexString": "^SP Overlay:",
+      "TargetJs": "js/lyra-overlay.js"
+    },
+    {
+      "MatchRegexString": "._68Ebf3RFJvI-",
+      "TargetCss": "css/overlay-panels.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/app/\\d+.*$",
+      "TargetCss": "web/store/app.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/app/\\d+.*$",
+      "TargetJs": "js/lyra-app.js"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/wishlist(?:[/?#].*)?$",
+      "TargetCss": "web/store/wishlist.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/(?:(?:sale|specials|category|charts|stats|explore|newshub|genre|tags?|curators|bundle|sub|dlc|franchise|developer|publisher)(?:[/?#].*)?|[?#].*)?$",
+      "TargetCss": "web/store/home.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/(?:charts|stats|explore|tag|curators|bundle|sub|dlc|franchise|developer|publisher)(?:[/?#].*)?$",
+      "TargetCss": "web/store/pages.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/search(?:[/?#].*)?$",
+      "TargetCss": "web/store/search.css"
+    },
+    {
+      "MatchRegexString": "^https://store\\.steampowered\\.com/points(?:[/?#].*)?$",
+      "TargetCss": "web/store/points.css"
+    },
+    {
+      "MatchRegexString": "^https://(?:store\\.steampowered\\.com/news|steamcommunity\\.com/(?:app/\\d+/allnews|(?:games|ogg)/[^/?#]+/(?:announcements|partnerevents)))(?:[/?#].*)?$",
+      "TargetCss": "web/store/news.css"
+    },
+    {
+      "MatchRegexString": "^https://(?:store\\.steampowered\\.com(?!/+(?:[Cc]heckout|[Ll]ogin|[Aa]ccount|[Cc]art|[Tt]wofactor|[Jj]oin|[Mm]obileconf|[Pp]hone)(?:[/?#]|$))|steamcommunity\\.com(?!/+(?:[Ll]ogin|[Oo]penid|[Tt]radeoffer|[Oo]auth)(?:[/?#]|$)))(?:[/?#].*)?$",
+      "TargetJs": "js/aura-web-live.js"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:id|profiles|app|groups|stats|search|my|tradingcards|games|ogg|gid)/.*|(?:discussions|workshop|sharedfiles|market|guides|broadcast|linkfilter)(?:[/?#].*)?|[?#].*)?$",
+      "TargetCss": "web/community/base.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:id|profiles)/[^/?#]+/?(?:[?#].*)?$",
+      "TargetCss": "web/community/profile.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:id|profiles)/[^/?#]+/?(?:[?#].*)?$",
+      "TargetJs": "js/aura-profile.js"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:id|profiles)/[^/?#]+/(?:badges|gamecards|games|edit|friends|groups|following|followedgames|screenshots|images|videos|myworkshopfiles|recommended|reviews|stats|home|myactivity|allcomments)|my/(?:home|myactivity))(?:[/?#].*)?$",
+      "TargetCss": "web/community/profile-sub.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:app/\\d+(?:/[^?#]*)?)?/?(?:[?#].*)?$",
+      "TargetCss": "web/community/hub.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:app/\\d+|discussions|workshop|sharedfiles|market)(?:[/?#].*)?|groups/[^/?#]+/(?:discussions|tradingforum|eventcomments).*|[?#].*)?$",
+      "TargetJs": "js/aura-community.js"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:workshop|sharedfiles)(?:[/?#].*)?|app/\\d+/workshop.*|(?:id|profiles)/[^/?#]+/myworkshopfiles.*)$",
+      "TargetCss": "web/community/workshop.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:app/\\d+/)?guides|sharedfiles/filedetails)(?:[/?#].*)?$",
+      "TargetCss": "web/community/guides.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:discussions(?:[/?#].*)?|(?:app/\\d+|groups/[^/?#]+)/(?:discussions|tradingforum|eventcomments).*)$",
+      "TargetCss": "web/community/discussions.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/market(?:[/?#].*)?$",
+      "TargetCss": "web/community/market.css"
+    },
+    {
+      "MatchRegexString": "^https://steamcommunity\\.com/(?:id|profiles)/[^/?#]+/inventory(?:[/?#].*)?$",
+      "TargetCss": "web/community/inventory.css"
+    }
+  ],
+  "Conditions": {
+    "Trailer Autoplay (/app/)": {
+      "description": "Automatically plays the muted background trailer on Store game pages.",
+      "tab": "Store & Community",
+      "section": "Store",
+      "default": "On",
+      "values": {
+        "On": {},
+        "Cover only": {
+          "TargetCss": {
+            "affects": [
+              "^https://store\\.steampowered\\.com/app/\\d+.*$"
+            ],
+            "src": "css/options/web-autoplay-off.css"
+          }
+        }
+      }
+    },
+    "Hero Background Blur (/app/)": {
+      "description": "Applies a soft blur to the background trailer and hero artwork on Store game pages.",
+      "tab": "Store & Community",
+      "section": "Store",
+      "default": "Sharp",
+      "values": {
+        "Sharp": {},
+        "Blurred": {
+          "TargetCss": {
+            "affects": [
+              "^https://store\\.steampowered\\.com/app/\\d+.*$"
+            ],
+            "src": "css/options/web-hero-blur.css"
+          }
+        }
+      }
+    },
+    "Community Hub Masonry": {
+      "description": "Uses the 4-column Bento grid on Community Hub pages.",
+      "tab": "Store & Community",
+      "section": "Community",
+      "default": "Bento 4 columns",
+      "values": {
+        "Bento 4 columns": {},
+        "Steam grid": {
+          "TargetCss": {
+            "affects": [
+              "^https://steamcommunity\\.com/(?:app/\\d+(?:/[^?#]*)?)?/?(?:[?#].*)?$"
+            ],
+            "src": "css/options/web-masonry-off.css"
+          }
+        }
+      }
+    },
+    "Community Chip Performance": {
+      "description": "Ultra Fast mode also removes the remaining blurs (Hub header, scroll-to-top button) on Hub and Workshop for the lightest possible scrolling. Repeated chips already have no blur.",
+      "tab": "Store & Community",
+      "section": "Community",
+      "default": "Balanced",
+      "values": {
+        "Balanced": {},
+        "Ultra Fast (no blur)": {
+          "TargetCss": {
+            "affects": [
+              "^https://steamcommunity\\.com/(?:(?:app/\\d+|workshop|sharedfiles).*|/?(?:[?#].*)?)$"
+            ],
+            "src": "css/options/web-perf-fast.css"
+          }
+        }
+      }
+    },
+    "URL in Header (Store)": {
+      "description": "Search bar position in the Store header matching the client URL bar and header layout. Managed from Lyra Studio (Appearance -> URL in Header & Header). On: search aligns with the URL bar. Hidden: search sits on the right next to Wishlist. Nav centered: URL on the left, search stays on the right next to Wishlist.",
+      "tab": "Store & Community",
+      "section": "Store",
+      "default": "On",
+      "values": {
+        "On": {
+          "TargetCss": {
+            "affects": [
+              "^https://store\\.steampowered\\.com(?!/+(?:[Cc]heckout|[Ll]ogin|[Aa]ccount|[Cc]art|[Tt]wofactor|[Jj]oin|[Mm]obileconf|[Pp]hone)(?:[/?#]|$))(?:/.*)?$"
+            ],
+            "src": "css/options/web-url-on.css"
+          }
+        },
+        "On · Icons only": {
+          "TargetCss": {
+            "affects": [
+              "^https://store\\.steampowered\\.com(?!/+(?:[Cc]heckout|[Ll]ogin|[Aa]ccount|[Cc]art|[Tt]wofactor|[Jj]oin|[Mm]obileconf|[Pp]hone)(?:[/?#]|$))(?:/.*)?$"
+            ],
+            "src": "css/options/web-url-on-icons.css"
+          }
+        },
+        "Hidden": {},
+        "On · Nav centered": {}
+      }
+    }
+  }
+}

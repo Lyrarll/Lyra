@@ -1,0 +1,349 @@
+/* Lyra: store user reviews (#app_reviews_hash). Original code, written against the live store review DOM
+   and the Lyra design tokens (app.css :root, root-colors). Skin only: Steam's own layout is left alone.
+
+   === CENTRAL SELECTOR MAP (Store Reviews, #app_reviews_hash, build 2026-12-16) ===
+   Header/Banner:  .fr-bGCVaw-k- (header link), .fOUaj1BEKSw- (notice pill), .dAKtJif-TvE- (header row)
+   Verdict panel:  .d57g2l1FXWk- (panel), .nQmgFD0Ujec- (divider), .VxxhsJVwAVI- (kicker),
+                   .PwTlk5b4Rh0- (score col), .o-0HuHqKuOA- (score inner), .mwKSuZzCBzM- / .OOAOHdyNuHs- / .SxOhdk6O5JU- (score wrap),
+                   .ar-Pie428S4- (score text), ._4zGuwHiO90Y- (sub-count)
+   Graph:          .EpJ2bqGTew8- (graph box), .zuBgtlFGFWs- (axis label)
+   Filters:        .nS3iAoyO-XI- (bar), .IAqNJdOEnoc- / .dXmWkYet5kI- (groups), .SnXunF8fARU- / .XInq2YYReWw- (buttons),
+                   .hYGYOUjTOx4- (dropdown menu), .M9Y-qF7xyD0- (option row), .hZCJuNpl1KM- / .-bZGagXXE64- (muted labels),
+                   .rmyhMJV7U78- (active filter chip)
+   Lists & Cards:  .EoZTjhYJrFM- (columns), .-EkbzzA7vGU- (helpful col), .dRL1zoGMdFs- (recent col),
+                   .lldeUKTkoO0- (col heading), .xzkKYUGfMQo- (all-reviews link), ._4rFF1L9jPC8- (card),
+                   .Hp7GwHpbL5M- (author col), .avZ58I6SswE- (recent author text), .SpnUX-euB8g- / .HnrHdXpIj-8- / .zOONzPWYOt8- (avatar),
+                   .Bbflu2codsU- (author name), .o62k18gmiXQ- / .HqTX-tUNfLQ- (author meta)
+   Verdict & Body: .PaJFVCJu0g0- (verdict row), .H2acnhvyOf8- (thumb badge), .Q-ri1pkIYZs- (thumb-down modifier),
+                   .wehiQWmhkMM- (compact card), ._2URjSD6c0qk- (verdict meta), ._6TbBRA-XF68- (verdict label),
+                   .KWWCV87dpGo- / .zrWiY5l1Qvs- (hours/date), .ef0Z3fMBRDM- (icon), .bgorXAs2e8Y- / .A8-lQbiuq-E- / .Wh--dUNOfBY- (posted date/badges),
+                   .uCfEru-Rv30- / .eNXwO1akYzc- (body), .o79HbP6msR0- (fade-out), .Z0aIjhPUXKM- (read more), .q1Lt-A9efKo- (hr), .b-kmELBS9is- (spacer)
+   Helpful/Awards: .kNt2mI9s0Wo- / .FFdVb5PNBwQ- (prompt), .u42TE7-obXg- (btn row), .kJdKC3epVXw- (vote btn),
+                   .Okrtk5uWqvo- (award icon), .j8nIw0zXcJo- (votes count), .alw4hqxJ-Dg- (award chip), .E77q5Hdq6ZE- (award img)
+*/
+html.pb-app #app_reviews_hash {
+  /* Review verdict colours are fixed on purpose: never themed by the accent */
+  --pb-rv-pos: #4cc552;
+  --pb-rv-neg: #f0494f;
+  --pb-rv-card: var(--aura-surface-high, #2a3556);
+  --pb-rv-field: color-mix(in srgb, var(--aura-surface, #151b2e) 70%, #000);
+  --pb-rv-line: rgba(255, 255, 255, 0.12);
+  --pb-rv-text: var(--aura-text, #f2f5fa);
+  --pb-rv-muted: var(--aura-text-muted, #a9b6d3);
+  --pb-rv-accent: var(--aura-accent, #8fd0ff);
+  --pb-rv-accent-text: color-mix(in srgb, var(--pb-rv-accent) 60%, #fff); /* for text on an accent tint: 4.5:1 */
+  --pb-rv-hover: rgba(255, 255, 255, 0.08);
+  font-family: var(--aura-font-sans, "Poppins", system-ui, sans-serif);
+  color: var(--pb-rv-text);
+}
+
+/* ---------- Section header (stable h2 hook) ---------- */
+html.pb-app #app_reviews_hash .dAKtJif-TvE- { border: 0; padding-bottom: 6px; }
+html.pb-app #app_reviews_hash h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html.pb-app #app_reviews_hash .fr-bGCVaw-k- a {
+  color: var(--pb-rv-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+html.pb-app #app_reviews_hash .fr-bGCVaw-k- a:hover { color: var(--pb-rv-accent); }
+html.pb-app #app_reviews_hash .fOUaj1BEKSw- {
+  border-radius: 10px;
+  background: var(--pb-rv-field);
+  color: var(--pb-rv-text);
+  font-size: 13px;
+}
+html.pb-app #app_reviews_hash .fOUaj1BEKSw- a { color: var(--pb-rv-text); text-decoration: underline; }
+
+/* ---------- Overall / recent verdict panel (centred summary) ---------- */
+html.pb-app #app_reviews_hash .d57g2l1FXWk- {
+  justify-content: center;
+  align-items: center;
+  gap: 56px;
+  padding: 16px 22px;
+  border-radius: var(--pb-r, 18px);
+  background: var(--pb-rv-card);
+  box-shadow: var(--pb-shadow, inset 0 0 0 1px var(--pb-rv-line));
+  text-align: center;
+}
+html.pb-app #app_reviews_hash .nQmgFD0Ujec- { display: none; }
+html.pb-app #app_reviews_hash .PwTlk5b4Rh0- {
+  width: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+html.pb-app #app_reviews_hash .PwTlk5b4Rh0- .o-0HuHqKuOA- {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+html.pb-app #app_reviews_hash .VxxhsJVwAVI- {
+  color: var(--pb-rv-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html.pb-app #app_reviews_hash :is(.PwTlk5b4Rh0- .mwKSuZzCBzM-, .OOAOHdyNuHs-) .ar-Pie428S4- {
+  color: var(--pb-rv-accent);
+  font-size: 22px;
+  font-weight: 700;
+}
+html.pb-app #app_reviews_hash .SxOhdk6O5JU- {
+  border: 0;
+  padding: 0;
+  margin: 4px 0 12px;
+  color: var(--pb-rv-text);
+  font-size: 14px;
+}
+html.pb-app #app_reviews_hash .SxOhdk6O5JU- .ar-Pie428S4- {
+  color: var(--pb-rv-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+html.pb-app #app_reviews_hash ._4zGuwHiO90Y- { color: var(--pb-rv-muted); font-size: 12px; }
+
+/* ---------- Rating-over-time graph ---------- */
+html.pb-app #app_reviews_hash .EpJ2bqGTew8- {
+  overflow: hidden;
+  margin-bottom: 12px;
+  border-radius: var(--pb-r, 18px);
+  background: var(--pb-rv-card);
+}
+html.pb-app #app_reviews_hash .zuBgtlFGFWs- { color: var(--pb-rv-muted); font-size: 11px; }
+
+/* ---------- Filter bar ---------- */
+html.pb-app #app_reviews_hash .nS3iAoyO-XI- {
+  gap: 8px;
+  margin: 0 0 12px;
+  background: none;
+}
+html.pb-app #app_reviews_hash :is(.IAqNJdOEnoc-, .dXmWkYet5kI-) { background: none; padding: 0; }
+html.pb-app #app_reviews_hash :is(.SnXunF8fARU-, .XInq2YYReWw-) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--pb-r-ui, 12px);
+  background: var(--pb-rv-hover);
+  box-shadow: none;
+  color: var(--pb-rv-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+html.pb-app #app_reviews_hash :is(.SnXunF8fARU-, .XInq2YYReWw-):hover { background: rgba(255, 255, 255, 0.14); }
+html.pb-app #app_reviews_hash button[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--pb-rv-accent) 22%, transparent);
+  color: var(--pb-rv-accent-text);
+}
+html.pb-app #app_reviews_hash .hYGYOUjTOx4- {
+  padding: 6px;
+  border-radius: var(--pb-r-ui, 12px);
+  background: color-mix(in srgb, var(--aura-surface-high, #2a3556) 96%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pb-rv-line), 0 18px 40px -12px rgba(0, 0, 0, 0.7);
+  color: var(--pb-rv-text);
+}
+html.pb-app #app_reviews_hash .M9Y-qF7xyD0- {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--pb-rv-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+html.pb-app #app_reviews_hash .M9Y-qF7xyD0-:hover { background: var(--pb-rv-hover); }
+html.pb-app #app_reviews_hash .M9Y-qF7xyD0-:has(> input:checked) { color: var(--pb-rv-accent-text); }
+html.pb-app #app_reviews_hash .hZCJuNpl1KM- { padding: 6px 10px; color: var(--pb-rv-muted); font-size: 12px; }
+html.pb-app #app_reviews_hash .-bZGagXXE64- { color: var(--pb-rv-muted); font-size: 12px; }
+html.pb-app #app_reviews_hash .rmyhMJV7U78- {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pb-rv-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb-rv-accent) 40%, transparent);
+  color: var(--pb-rv-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Review lists ---------- */
+html.pb-app #app_reviews_hash .EoZTjhYJrFM- { border-top: 0; gap: 20px; align-items: flex-start; }
+html.pb-app #app_reviews_hash .EoZTjhYJrFM- :is(.-EkbzzA7vGU-, .dRL1zoGMdFs-) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+html.pb-app #app_reviews_hash .b-kmELBS9is- { margin: 0 0 2px; }
+html.pb-app #app_reviews_hash .lldeUKTkoO0- {
+  color: var(--pb-rv-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+html.pb-app #app_reviews_hash .xzkKYUGfMQo- {
+  color: var(--pb-rv-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+html.pb-app #app_reviews_hash .xzkKYUGfMQo-:hover { color: var(--pb-rv-accent); }
+
+/* ---------- Review card ---------- */
+html.pb-app #app_reviews_hash ._4rFF1L9jPC8- {
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--pb-r, 18px);
+  background: var(--pb-rv-card);
+  box-shadow: inset 0 0 0 1px var(--pb-rv-line), 0 10px 24px -16px rgba(0, 0, 0, 0.7);
+  color: var(--pb-rv-text);
+}
+html.pb-app #app_reviews_hash .-EkbzzA7vGU- > ._4rFF1L9jPC8- { padding: 20px 24px; gap: 0; }
+html.pb-app #app_reviews_hash .dRL1zoGMdFs- > ._4rFF1L9jPC8- { padding: 16px 18px 14px 16px; gap: 12px; }
+html.pb-app #app_reviews_hash .Hp7GwHpbL5M- { flex: none; width: 208px; padding: 0; gap: 12px; }
+html.pb-app #app_reviews_hash .Hp7GwHpbL5M- a { text-decoration: none; }
+html.pb-app #app_reviews_hash .zOONzPWYOt8- { border-radius: 23%; }
+html.pb-app #app_reviews_hash .-EkbzzA7vGU- :is(.SpnUX-euB8g-, .HnrHdXpIj-8-, .zOONzPWYOt8-) { width: 40px; height: 40px; }
+html.pb-app #app_reviews_hash .dRL1zoGMdFs- :is(.SpnUX-euB8g-, .HnrHdXpIj-8-, .zOONzPWYOt8-) { width: 38px; height: 38px; }
+html.pb-app #app_reviews_hash .dRL1zoGMdFs- .Hp7GwHpbL5M- { width: 38px; }
+html.pb-app #app_reviews_hash .dRL1zoGMdFs- .avZ58I6SswE- { display: none; }
+html.pb-app #app_reviews_hash .dRL1zoGMdFs- .SpnUX-euB8g- { display: block; }
+html.pb-app #app_reviews_hash .Bbflu2codsU- { color: #fff; font-size: 13px; font-weight: 700; }
+html.pb-app #app_reviews_hash :is(.o62k18gmiXQ-, .HqTX-tUNfLQ- a) { color: var(--pb-rv-muted); font-size: 12px; }
+
+/* Verdict chip: thumb up = green, thumb down = red (fixed colours).
+   Steam's thumb path fills ~60% of its viewBox: size the svg up so the glyph reads at the intended size. */
+html.pb-app #app_reviews_hash .PaJFVCJu0g0-,
+html.pb-app #app_reviews_hash .PaJFVCJu0g0-:hover {
+  gap: 12px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- .H2acnhvyOf8- {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pb-rv-pos) 18%, transparent);
+  color: var(--pb-rv-pos);
+}
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- .H2acnhvyOf8-.Q-ri1pkIYZs- {
+  background: color-mix(in srgb, var(--pb-rv-neg) 18%, transparent);
+  color: var(--pb-rv-neg);
+}
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- .H2acnhvyOf8- svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  fill: currentColor;
+}
+html.pb-app #app_reviews_hash .wehiQWmhkMM- .PaJFVCJu0g0- .H2acnhvyOf8- { width: 26px; height: 26px; border-radius: 8px; }
+html.pb-app #app_reviews_hash .wehiQWmhkMM- .PaJFVCJu0g0- .H2acnhvyOf8- svg { width: 24px; height: 24px; }
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- ._2URjSD6c0qk- {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- ._6TbBRA-XF68- {
+  flex-basis: 100%;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- .KWWCV87dpGo- { flex: none; color: var(--pb-rv-text); font-size: 12px; }
+html.pb-app #app_reviews_hash .PaJFVCJu0g0- .zrWiY5l1Qvs- { color: var(--pb-rv-muted); font-size: 12px; }
+html.pb-app #app_reviews_hash .wehiQWmhkMM- .PaJFVCJu0g0- .zrWiY5l1Qvs-::before { content: "\00b7"; margin-right: 8px; }
+html.pb-app #app_reviews_hash .ef0Z3fMBRDM- svg { fill: color-mix(in srgb, var(--pb-rv-text) 80%, transparent); }
+
+/* Body (integer line heights keep Steam's "read more" measuring exact) */
+html.pb-app #app_reviews_hash :is(.bgorXAs2e8Y-, .A8-lQbiuq-E-) { color: var(--pb-rv-muted); font-size: 12px; }
+html.pb-app #app_reviews_hash :is(.bgorXAs2e8Y-, .Wh--dUNOfBY- *) { text-transform: none; letter-spacing: 0; }
+html.pb-app #app_reviews_hash .uCfEru-Rv30- { color: var(--pb-rv-text); font-size: 14px; line-height: 22px; }
+html.pb-app #app_reviews_hash .uCfEru-Rv30- .eNXwO1akYzc- { color: var(--pb-rv-text); font-size: 14px; line-height: 22px; }
+html.pb-app #app_reviews_hash .uCfEru-Rv30- h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  text-transform: none;
+}
+html.pb-app #app_reviews_hash .uCfEru-Rv30- a { color: var(--pb-rv-accent); }
+html.pb-app #app_reviews_hash .o79HbP6msR0- { background: linear-gradient(transparent 5%, var(--aura-surface-high, #2a3556) 95%) !important; }
+html.pb-app #app_reviews_hash .Z0aIjhPUXKM- {
+  height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--aura-surface-high, #2a3556) 90%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pb-rv-line);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+html.pb-app #app_reviews_hash .Z0aIjhPUXKM-:hover { background: var(--aura-surface-highest, #36436a); }
+html.pb-app #app_reviews_hash .q1Lt-A9efKo- { border: 0; height: 1px; background: var(--pb-rv-line); }
+
+/* Helpful row (neutral) */
+html.pb-app #app_reviews_hash .kNt2mI9s0Wo- .FFdVb5PNBwQ- { color: var(--pb-rv-muted); font-size: 12px; }
+html.pb-app #app_reviews_hash .u42TE7-obXg- { gap: 6px; }
+html.pb-app #app_reviews_hash .kJdKC3epVXw- {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--pb-rv-hover);
+  box-shadow: none;
+  color: var(--pb-rv-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+html.pb-app #app_reviews_hash .kJdKC3epVXw-:hover { background: rgba(255, 255, 255, 0.15); }
+html.pb-app #app_reviews_hash .kJdKC3epVXw- .H2acnhvyOf8- { display: grid; place-items: center; width: 16px; height: 16px; background: none; }
+html.pb-app #app_reviews_hash .kJdKC3epVXw- svg { width: 14px; height: 14px; fill: currentColor; }
+html.pb-app #app_reviews_hash .kJdKC3epVXw- .H2acnhvyOf8- svg { width: 26px; height: 26px; margin: -5px; flex: none; fill: currentColor; }
+html.pb-app #app_reviews_hash .kJdKC3epVXw- .Okrtk5uWqvo- { width: 14px; height: 14px; }
+html.pb-app #app_reviews_hash .j8nIw0zXcJo- { color: var(--pb-rv-muted); font-size: 12px; }
+
+/* Award chips */
+html.pb-app #app_reviews_hash .alw4hqxJ-Dg- {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: var(--pb-rv-hover);
+}
+html.pb-app #app_reviews_hash .E77q5Hdq6ZE- { width: 18px; height: 18px; }
+
+/* Native thumb sprites elsewhere on the page (write-a-review vote, owner review): same fixed verdict colours */
+html.pb-app .ico18.thumb_up { filter: hue-rotate(-77deg) saturate(1.3) brightness(1.05); }
+html.pb-app .ico18.thumb_down { filter: hue-rotate(158deg) saturate(1.5) brightness(1.1); }

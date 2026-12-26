@@ -1,0 +1,664 @@
+/* ==========================================================================
+   [Aura Expressive v2] Steam Inventory — Clean 1480px Obsidian Redesign
+   STRICT SAFETY RULES:
+   - NEVER set display:!important on .inventory_page or .view_inventory_page
+     (Steam paginates & toggles inline display:none)
+   - NEVER change width/height/margin/padding of .itemHolder or .item
+   - NEVER override .item border-color (carries inline item rarity color)
+   - NEVER set position:static or opacity:1!important on #iteminfo0/#iteminfo1
+   - NEVER block pointer-events on .inventory_item_link
+   ========================================================================== */
+
+/* ---------- Unified 1480px Shell (fixes #mainContents 926px squeeze & floating sidebar bug) ---------- */
+@media (min-width: 911px) {
+  html:not(#aura) #BG_bottom:has(#tabcontent_inventory),
+  html:not(#aura) #BG_bottom:has(#tabcontent_inventory) #mainContents {
+    width: var(--auc-wide) !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html:not(#aura) #BG_bottom:has(#tabcontent_inventory) #mainContents {
+    padding-top: 8px !important;
+  }
+
+  /* NO !important on display so Steam's inline .show()/.hide() keeps working */
+  html:not(#aura) #tabcontent_inventory .view_inventory_page:not(.inventory_msg_ctn) {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 16px 0 0 !important;
+    width: 100% !important;
+  }
+
+  /* Steam puts .inventory_page_right FIRST in DOM; order:-1 puts the 5x5 grid cleanly on the LEFT */
+  html:not(#aura) .view_inventory_page .inventory_page_left {
+    order: -1 !important;
+    float: none !important;
+    flex: 0 0 528px !important;
+    width: 528px !important;
+    margin: 0 !important;
+  }
+
+  html:not(#aura) .view_inventory_page .inventory_page_right {
+    order: 1 !important;
+    float: none !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  html:not(#aura) .view_inventory_page > div[style*="clear"] {
+    display: none !important;
+  }
+}
+
+/* ---------- Top Action Row ("Offerte di scambio" / "Altro...") ---------- */
+html:not(#aura) .inventory_links {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  margin: 0 0 14px 0 !important;
+  padding: 0 !important;
+}
+
+html:not(#aura) .inventory_rightnav {
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+html:not(#aura) #inventory_more_dselect_container .trigger {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  line-height: 1 !important;
+  padding: 0 34px 0 16px !important;
+  border-radius: var(--auc-pill) !important;
+  background: var(--auc-soft) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim) !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+html:not(#aura) #inventory_more_dselect_container .trigger:hover {
+  background: var(--auc-tab-on) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim-hot) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- "I tuoi nuovi oggetti" Banner (kills 2012 green alertbox_header PNG & #5c7e10 border) ---------- */
+html:not(#aura) .alertbox {
+  margin: 0 0 16px 0 !important;
+  border-radius: var(--auc-r) !important;
+  background: var(--auc-card-flat) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim), var(--auc-shadow-sm) !important;
+  overflow: hidden !important;
+}
+
+html:not(#aura) .alertbox_header {
+  background: color-mix(in srgb, var(--aura-accent, #8fd0ff) 14%, rgba(255, 255, 255, 0.03)) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--auc-rim) !important;
+  height: auto !important;
+  line-height: 1.4 !important;
+  padding: 10px 18px !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+}
+
+html:not(#aura) .alertbox_header .leftcap,
+html:not(#aura) .alertbox_header .rightcap {
+  display: none !important;
+}
+
+html:not(#aura) .alertbox_content {
+  height: auto !important;
+  min-height: 76px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 12px 16px !important;
+}
+
+html:not(#aura) .alertbox_scroll_ctn {
+  height: auto !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+}
+
+html:not(#aura) .alertbox_scroll {
+  width: auto !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 10px !important;
+}
+
+html:not(#aura) a.newitem {
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: auto !important;
+  line-height: 1.3 !important;
+  padding: 8px 14px 8px 8px !important;
+  margin: 0 !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid var(--auc-rim) !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+
+html:not(#aura) a.newitem:hover {
+  background: var(--auc-tab-on) !important;
+  border-color: var(--auc-rim-hot) !important;
+  color: #ffffff !important;
+}
+
+html:not(#aura) a.newitem img {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  object-fit: contain !important;
+  background: var(--auc-field) !important;
+  padding: 2px !important;
+}
+
+html:not(#aura) .alertbox_scrollcontrol {
+  background: var(--auc-rail) !important;
+  background-image: none !important;
+  border: 0 !important;
+}
+
+/* ---------- Full-Width Game Tabs Pill Bar (fixes narrow 220px left strip & row_separator) ---------- */
+html:not(#aura) .tabitems_ctn,
+html:not(#aura) .games_list_tabs_ctn {
+  float: none !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: none !important;
+  background: transparent !important;
+  background-image: none !important;
+  padding: 0 !important;
+  margin: 0 0 16px 0 !important;
+  box-sizing: border-box !important;
+}
+
+html:not(#aura) .games_list_tabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: var(--auc-rail) !important;
+  border: 0 !important;
+  border-radius: var(--auc-r) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim), var(--auc-shadow-sm) !important;
+  padding: 8px !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+html:not(#aura) .games_list_tab_separator,
+html:not(#aura) .games_list_tab_row_separator,
+html:not(#aura) .games_list_separator,
+html:not(#aura) .games_list_tabs > div[style*="clear"] {
+  display: none !important;
+}
+
+html:not(#aura) .games_list_tab,
+html:not(#aura) a.games_list_tab {
+  float: none !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 42px !important;
+  line-height: 1 !important;
+  padding: 0 14px 0 8px !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  background-image: none !important;
+  box-shadow: inset 0 0 0 1px var(--auc-rim) !important;
+  color: var(--aura-text-muted, #8b94a6) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease !important;
+}
+
+html:not(#aura) .games_list_tab_icon,
+html:not(#aura) .games_list_tab_name,
+html:not(#aura) .games_list_tab_number {
+  float: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+html:not(#aura) .games_list_tab_icon img {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  display: block !important;
+}
+
+html:not(#aura) .games_list_tab_number {
+  color: inherit !important;
+  opacity: 0.86 !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html:not(#aura) .games_list_tab:hover,
+html:not(#aura) a.games_list_tab:hover {
+  background: var(--auc-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--auc-rim-hot) !important;
+  color: #ffffff !important;
+}
+
+html:not(#aura) .games_list_tab.active,
+html:not(#aura) a.games_list_tab.active {
+  background: var(--auc-cta) !important;
+  color: var(--aura-play-text, #ffffff) !important;
+  box-shadow: var(--auc-spec), 0 6px 18px -6px var(--aura-play-glow, rgba(77, 163, 255, 0.55)) !important;
+}
+
+html:not(#aura) .games_list_tab.active .games_list_tab_number {
+  opacity: 0.9 !important;
+}
+
+/* ---------- Main Obsidian Inventory Card (#tabcontent_inventory) ---------- */
+html:not(#aura) #tabcontent_inventory {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 22px 24px !important;
+  background: var(--auc-card-flat) !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: var(--auc-r-xl) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim), var(--auc-shadow) !important;
+  overflow: hidden !important;
+}
+
+html:not(#aura) .inventory_page_left,
+html:not(#aura) .inventory_page_right,
+html:not(#aura) .inventory_ctn,
+html:not(#aura) .trade_item_box,
+html:not(#aura) #inventories {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Context selector & Search/Filter toolbar inside card */
+html:not(#aura) #context_selector {
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+}
+
+html:not(#aura) #contextselect_activecontext,
+html:not(#aura) .context_select {
+  background: var(--auc-field) !important;
+  border: 1px solid var(--auc-rim) !important;
+  border-radius: var(--auc-pill) !important;
+  color: #ffffff !important;
+}
+
+html:not(#aura) .filter_ctn {
+  padding: 0 !important;
+  margin: 0 0 14px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  overflow: visible !important;
+}
+
+html:not(#aura) .filter_ctn .filter_label {
+  color: var(--aura-text-muted, #8b94a6) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+html:not(#aura) #filter_control {
+  height: 38px !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+}
+
+html:not(#aura) #filter_tag_show {
+  border: 0 !important;
+  font-weight: 600 !important;
+}
+
+html:not(#aura) #filter_tag_show:hover {
+  background: var(--auc-tab-on) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim-hot) !important;
+  color: #ffffff !important;
+}
+
+html:not(#aura) #filter_options,
+html:not(#aura) .econ_tag_filter_container {
+  background: color-mix(in srgb, var(--aura-surface-low, #1a2138) 70%, transparent) !important;
+  border: 1px solid var(--auc-rim) !important;
+  border-radius: var(--auc-r-md) !important;
+  padding: 12px 14px !important;
+  margin-bottom: 12px !important;
+}
+
+/* ---------- Item Slots (paint & radius ONLY — preserves Steam 5x5 geometry & rarity border-color) ---------- */
+html:not(#aura) .itemHolder {
+  background: color-mix(in srgb, var(--aura-surface-low, #1a2138) 72%, transparent) !important;
+  background-image: none !important;
+  border-radius: var(--auc-r-tile) !important;
+}
+
+html:not(#aura) .itemHolder .item {
+  border-radius: var(--auc-r-tile) !important;
+  background-color: color-mix(in srgb, var(--aura-surface-card, #212a45) 86%, transparent);
+  background-image: none !important;
+  transition: box-shadow 0.14s ease, background-color 0.14s ease, filter 0.14s ease;
+}
+
+html:not(#aura) .itemHolder .item:hover {
+  background-color: color-mix(in srgb, var(--aura-surface-high, #373e4d) 92%, transparent);
+  filter: brightness(1.08);
+}
+
+html:not(#aura) .itemHolder .item.activeInfo {
+  outline: 2px solid var(--aura-accent, #8fd0ff) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--aura-accent, #8fd0ff) 65%, transparent) !important;
+}
+
+html:not(#aura) .item_count {
+  border-radius: var(--auc-pill) !important;
+  background: color-mix(in srgb, var(--aura-canvas, #0a0c14) 85%, transparent) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  padding: 1px 6px !important;
+}
+
+/* ---------- Item detail panel, current React version: driven by Steam's own variables, no hashes ---------- */
+/* Name and border keep the rarity colour when Steam writes one inline */
+html:not(#aura) #iteminfo0,
+html:not(#aura) #iteminfo1 {
+  --font-family: var(--aura-font-sans, "Poppins", sans-serif);
+  --color-text-body-body: var(--aura-text, #f0f3f9);
+  --color-text-body-description: var(--aura-text-muted, #8b94a6);
+  --color-text-body-note: var(--aura-text-muted, #8b94a6);
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) > div > div[style*="--border"] {
+  background: radial-gradient(300px at 50% 116px, var(--auc-hover), transparent), color-mix(in srgb, var(--aura-surface-low, #1a2138) 76%, transparent) !important;
+  border-radius: var(--auc-r) !important;
+  box-shadow: var(--auc-spec) !important;
+  overflow: hidden !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) > div > div[style*="#3A3A3A" i] {
+  border: 1px solid var(--auc-rim) !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) > div > div[style*="--border"] > div {
+  padding: 16px 18px 18px !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) > div > div > div > div:has(> img:only-child) {
+  justify-content: center !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) [role="separator"] {
+  background: var(--auc-rim-strong) !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) h1 {
+  font-weight: 700 !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) h1 > span[style*="body-note"] {
+  color: var(--aura-text, #f0f3f9) !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) [data-accent-color] {
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 5px 14px !important;
+  border-radius: var(--auc-pill) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) [data-accent-color="dull"] {
+  --background: var(--auc-soft) !important;
+  --hover-background: var(--auc-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--auc-rim) !important;
+  color: var(--aura-text, #f0f3f9) !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) a:is([data-accent-color="green"], [data-accent-color="blue"]),
+html:not(#aura) :is(#iteminfo0, #iteminfo1) button:is([data-accent-color="green"], [data-accent-color="blue"]) {
+  --background: var(--aura-play-bg, #4da3ff) !important;
+  --hover-background: var(--auc-cta-hover) !important;
+  color: var(--aura-play-text, #ffffff) !important;
+}
+
+/* Gems and market blocks inside the panel (Steam: navy and near-black) */
+html:not(#aura) :is(#iteminfo0, #iteminfo1) [style*="--color-sky-3"] {
+  --background: color-mix(in srgb, var(--aura-accent, #8fd0ff) 10%, transparent) !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+}
+
+html:not(#aura) :is(#iteminfo0, #iteminfo1) [style*="--background: var(--color-greyneutral"] {
+  --background: var(--auc-field) !important;
+}
+
+/* ---------- Right Item Inspector Pane, older markup (trade popups; preserves 238px top padding & crossfade positioning) ---------- */
+html:not(#aura) .inventory_iteminfo .item_desc_content {
+  background: color-mix(in srgb, var(--aura-surface-low, #1a2138) 76%, transparent) !important;
+  background-image: none !important;
+  border-radius: var(--auc-r) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim) !important;
+  padding: 238px 22px 22px !important;
+  color: var(--aura-text, #f0f3f9) !important;
+}
+
+html:not(#aura) .item_desc_icon {
+  background: var(--auc-field) !important;
+  border: 1px solid var(--auc-rim) !important;
+  border-radius: var(--auc-r-md) !important;
+}
+
+html:not(#aura) .item_desc_game_info .item_desc_game_icon > img {
+  border-radius: var(--pb-r-ui, 12px) !important;
+}
+
+html:not(#aura) .item_desc_description h1 {
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+}
+
+html:not(#aura) .item_desc_game_info,
+html:not(#aura) .item_desc_descriptors {
+  color: var(--aura-text-muted, #8b94a6) !important;
+}
+
+html:not(#aura) .item_actions a,
+html:not(#aura) .item_owner_actions a.item_action {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  border-radius: var(--auc-pill) !important;
+  background: var(--auc-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--auc-rim) !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  margin-bottom: 6px !important;
+}
+
+html:not(#aura) .item_actions a:hover,
+html:not(#aura) .item_owner_actions a.item_action:hover {
+  background: var(--auc-tab-on) !important;
+  box-shadow: inset 0 0 0 1px var(--auc-rim-hot) !important;
+  color: #ffffff !important;
+}
+
+html:not(#aura) .item_market_actions,
+html:not(#aura) .item_owner_actions {
+  border-top: 1px solid var(--auc-rim) !important;
+  padding-top: 12px !important;
+}
+
+html:not(#aura) #inventory_pagecontrols {
+  margin-top: 12px !important;
+  display: inline-flex !important;
+  flex-direction: row-reverse !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html:not(#aura) #inventory_pagecontrols .pagecounts {
+  color: var(--aura-text-muted, #8b94a6) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ---------- Milestone 4 Polish: Trade CTA, Context/Filter Pills, Rounded Slot Art & Inspector Contrast ---------- */
+html:not(#aura) .inventory_rightnav a.btn_darkblue_white_innerfade,
+html:not(#aura) .inventory_rightnav a[href*="tradeoffers"] {
+  background: var(--auc-cta) !important;
+  background-image: var(--auc-cta) !important;
+  color: var(--aura-play-text, #ffffff) !important;
+  border: 0 !important;
+  border-radius: var(--auc-pill) !important;
+  box-shadow: var(--auc-spec), var(--auc-cta-glow) !important;
+  font-weight: 700 !important;
+  padding: 0 18px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  transition: transform 0.16s var(--aura-ease-spring, ease), box-shadow 0.16s ease !important;
+}
+
+html:not(#aura) .inventory_rightnav a.btn_darkblue_white_innerfade:hover,
+html:not(#aura) .inventory_rightnav a[href*="tradeoffers"]:hover {
+  background: var(--auc-cta-hover) !important;
+  transform: translateY(-1px);
+  box-shadow: var(--auc-spec), 0 12px 24px -8px var(--aura-play-glow, rgba(77, 163, 255, 0.56)) !important;
+}
+
+html:not(#aura) .inventory_rightnav a.btn_darkblue_white_innerfade > span {
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0 !important;
+}
+
+/* Kill pure black #000000 context dropdown & filter button wrapper */
+html:not(#aura) .context_select_trigger,
+html:not(#aura) #contextselect_activecontext,
+html:not(#aura) button#contextselect_trigger,
+html:not(#aura) #context_selector .dselect_container .trigger,
+html:not(#aura) button.filter_tag_button,
+html:not(#aura) .filter_tag_button_ctn,
+html:not(#aura) .inventory_page_left .filter_ctn .control_container,
+html:not(#aura) #filter_tag_show_ctn {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html:not(#aura) button#contextselect_trigger {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 24px 0 4px !important;
+  border-radius: var(--auc-pill) !important;
+  cursor: pointer !important;
+}
+
+html:not(#aura) #context_selector .dselect_container,
+html:not(#aura) #context_selector_ctn .dselect_container {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: var(--auc-soft) !important;
+  border: 1px solid var(--auc-rim) !important;
+  border-radius: var(--auc-pill) !important;
+  padding: 0 14px !important;
+  height: 36px !important;
+}
+
+html:not(#aura) #context_selector .dselect_container a.trigger,
+html:not(#aura) .inventory_page_left .context_name {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  line-height: 1 !important;
+  padding: 0 22px 0 4px !important;
+  height: auto !important;
+}
+
+html:not(#aura) #filter_tag_show {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 36px !important;
+  padding: 0 16px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: var(--auc-spec), inset 0 0 0 1px var(--auc-rim) !important;
+  border-radius: var(--auc-pill) !important;
+  color: var(--aura-text, #f0f3f9) !important;
+  white-space: nowrap !important;
+}
+
+html:not(#aura) #filter_tag_show .btn_details_arrow {
+  position: static !important;
+  margin-left: 2px !important;
+  flex: none !important;
+}
+
+/* Clip item artwork cleanly to rounded slot radius (preserves 5x5 geometry & rarity border-color) */
+html:not(#aura) .itemHolder .item {
+  overflow: hidden !important;
+}
+
+html:not(#aura) .itemHolder .item img {
+  border-radius: calc(var(--auc-r-tile) - 2px) !important;
+}
+
+/* Keep inspector title crisp & high-contrast when Steam omits inline rarity color */
+html:not(#aura) #iteminfo0_item_name:not([style*="color"]),
+html:not(#aura) #iteminfo1_item_name:not([style*="color"]),
+html:not(#aura) .item_desc_description h1:not([style*="color"]) {
+  color: #ffffff !important;
+}
+
+html:not(#aura) .item_desc_content .item_desc_game_info .item_desc_game_name {
+  color: var(--aura-text, #f0f3f9) !important;
+  font-weight: 600 !important;
+}

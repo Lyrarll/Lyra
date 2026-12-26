@@ -1,0 +1,436 @@
+/* ==========================================================================
+   Lyra Strings: startup animation (js/lyra-intro.js, main window only; Lyra Studio loads it for its preview).
+   The constellation Lyra appears, becomes a lyre of light around the avatar, its strings are plucked,
+   then the strings part and Steam shows between them. The whole layer is removed when it ends.
+   ========================================================================== */
+@property --pb-hole {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+html { --pb-intro-css: 1; } /* js/lyra-intro.js reads it: this file is in */
+
+/* Cover until the script decides, looking like the empty sky the lyre appears in. First file of the theme to load
+   (skin.json), so a slow start never shows the skin half built. Hides itself if the script never runs. */
+html.MillenniumWindow_MainSteamWindow:not([data-pb-intro])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background:
+    radial-gradient(60vmax 44vmax at 50% 44%, color-mix(in srgb, var(--aura-play-bg, #1f6ae0) 20%, transparent), transparent 70%),
+    color-mix(in srgb, var(--aura-canvas, #151b2e) 45%, #000);
+  animation: pb-intro-failsafe 12s step-end forwards;
+}
+@keyframes pb-intro-failsafe { to { visibility: hidden; } }
+
+/* Steam draws the Store/Community page above everything in the window and sizes it from this box: keep it one line high,
+   above the window's edge, at full width so the page still builds its desktop layout, until the strings part. */
+html[data-pb-intro="hold"] .BrowserWrapper {
+  height: 1px !important;
+  min-height: 0 !important;
+  max-height: 1px !important;
+  flex: none !important;
+  position: relative !important;
+  top: -200px !important;
+}
+
+/* Same box while the cover is up, before the script; an animation so that it ends by itself with the cover */
+html.MillenniumWindow_MainSteamWindow:not([data-pb-intro]) .BrowserWrapper { animation: pb-intro-box 12s step-end; }
+@keyframes pb-intro-box { from { height: 1px; min-height: 0; max-height: 1px; flex: none; position: relative; top: -200px; } }
+
+.pb-intro {
+  --pb-orb: clamp(230px, 34vmin, 400px);
+  --pb-sky: color-mix(in srgb, var(--aura-canvas, #151b2e) 45%, #000);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+  color: var(--aura-text, #f2f5fa);
+  font-family: var(--aura-font-sans, "Poppins", "Segoe UI", sans-serif);
+  background:
+    radial-gradient(60vmax 44vmax at 50% 44%, color-mix(in srgb, var(--aura-play-bg, #1f6ae0) 20%, transparent), transparent 70%),
+    var(--pb-sky);
+}
+
+/* Held until the window has a free frame: at boot the first ones are dropped */
+.pb-intro:not(.is-on) * { animation-play-state: paused; }
+
+/* The hour colours the horizon, the waves and the glow. Lyre and strings stay in the theme colour. */
+.pb-intro[data-when="morning"] { --pb-glow: #ffb199; --pb-light: #ffc9b0; --pb-deep: #e06a86; }
+.pb-intro[data-when="noon"] { --pb-glow: #8fd8ff; --pb-light: #b4e6ff; --pb-deep: #2f8fe0; }
+.pb-intro[data-when="afternoon"] { --pb-glow: #ffd58a; --pb-light: #ffe0a3; --pb-deep: #d98a3a; }
+.pb-intro[data-when="evening"] { --pb-glow: #c58bff; --pb-light: #d9b5ff; --pb-deep: #5c4be0; }
+.pb-intro[data-when="night"] { --pb-glow: #3d7be8; --pb-light: #a5d4ff; --pb-deep: #2f4fd0; }
+.pb-intro-horizon {
+  position: absolute;
+  inset: 62% -12% -46%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pb-glow) 34%, transparent), color-mix(in srgb, var(--pb-glow) 10%, transparent) 55%, transparent);
+  opacity: 0;
+  animation: ly-fade 2200ms ease-out forwards;
+}
+@keyframes ly-fade { to { opacity: 1; } }
+
+.pb-intro-stars {
+  position: absolute;
+  inset: -3%;
+  animation: ly-drift 9000ms ease-out forwards;
+}
+.pb-intro-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: ly-twinkle 2600ms calc(var(--i) * 130ms) ease-in-out infinite alternate;
+}
+@keyframes ly-drift { to { transform: scale(1.06); } }
+@keyframes ly-twinkle { 0% { opacity: 0; } 35% { opacity: 0.8; } 100% { opacity: 0.3; } }
+
+/* 1. The constellation, star by star */
+.ly-constellation {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: calc(var(--pb-orb) * 1.7);
+  aspect-ratio: 360 / 270;
+  transform: translate(-50%, -50%);
+  animation: ly-constellation 900ms 1250ms ease-in forwards;
+}
+.ly-constellation svg { width: 100%; height: 100%; overflow: visible; }
+.ly-constellation circle {
+  fill: #fff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 7px var(--aura-accent, #8fd0ff));
+  animation: ly-star 460ms calc(80ms + var(--i) * 110ms) cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+.ly-constellation path {
+  stroke: var(--aura-accent, #8fd0ff);
+  stroke-width: 1.4;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ly-draw 380ms calc(300ms + var(--i) * 110ms) ease-out forwards;
+}
+@keyframes ly-star { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes ly-draw { to { stroke-dashoffset: 0; } }
+@keyframes ly-constellation { to { opacity: 0; transform: translate(-50%, -50%) scale(0.72); } }
+
+/* 2. The lyre around the avatar */
+.pb-intro-orb {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  height: var(--pb-orb);
+  aspect-ratio: 240 / 290;
+  transform: translate(-50%, -50%);
+}
+.pb-intro-orb > * { position: absolute; }
+.ly-glow {
+  inset: -70%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--pb-light) 42%, transparent), color-mix(in srgb, var(--pb-deep) 20%, transparent) 45%, transparent);
+  opacity: 0;
+  animation: ly-glow 1500ms 1350ms ease-out forwards;
+}
+@keyframes ly-glow { 0% { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; transform: scale(1.06); } 100% { opacity: 0.7; transform: none; } }
+.ly-lyre { inset: 0; }
+.ly-lyre svg { width: 100%; height: 100%; overflow: visible; }
+.ly-frame { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--aura-accent, #8fd0ff) 60%, transparent)); }
+.ly-frame path {
+  stroke-width: 7;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: ly-draw 800ms 1250ms cubic-bezier(0.5, 0, 0.2, 1) forwards, ly-fade 60ms 1250ms forwards;
+}
+.ly-frame .ly-yoke { stroke-width: 5; animation-delay: 1700ms; animation-duration: 340ms, 60ms; }
+.ly-short path {
+  stroke: color-mix(in srgb, var(--aura-accent, #8fd0ff) 45%, #fff);
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: ly-fade 240ms calc(1850ms + var(--i) * 70ms) forwards, ly-hum 520ms calc(1950ms + var(--i) * 90ms) linear;
+}
+@keyframes ly-hum {
+  0%, 100% { transform: none; }
+  12% { transform: translateX(3.2px); } 28% { transform: translateX(-2.6px); }
+  44% { transform: translateX(1.9px); } 60% { transform: translateX(-1.3px); } 78% { transform: translateX(0.6px); }
+}
+
+/* Vega, the brightest star, above the yoke */
+.ly-vega {
+  left: 50%;
+  top: 11%;
+  width: 26%;
+  aspect-ratio: 1;
+  margin: -13% 0 0 -13%;
+  opacity: 0;
+  filter: drop-shadow(0 0 12px var(--aura-accent, #8fd0ff));
+  animation: ly-vega 1100ms 1950ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.ly-vega svg { display: block; width: 100%; height: 100%; }
+@keyframes ly-vega {
+  0% { opacity: 0; transform: scale(0) rotate(-45deg); }
+  45% { opacity: 1; transform: scale(1.7) rotate(0deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* One wave per chord */
+.ly-wave {
+  left: 50%;
+  top: 61.4%;
+  width: 50%;
+  aspect-ratio: 1;
+  margin: -25% 0 0 -25%;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--pb-light) 75%, #fff);
+  opacity: 0;
+  animation: ly-wave 1700ms calc(1950ms + var(--i) * 230ms) cubic-bezier(0.1, 0.6, 0.3, 1) forwards;
+}
+@keyframes ly-wave { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(5.4); } }
+
+/* The avatar covers the short strings; with no avatar they stay in view and nothing is drawn here */
+.pb-intro-mark {
+  left: 50%;
+  top: 61.4%;
+  width: 50%;
+  aspect-ratio: 1;
+  margin: -25% 0 0 -25%;
+  border-radius: 50%;
+}
+.pb-intro-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 0 2px #fff, 0 0 24px 3px color-mix(in srgb, var(--aura-accent, #8fd0ff) 70%, transparent);
+  animation: ly-face 620ms 1650ms cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+}
+@keyframes ly-face { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
+
+/* 3. The long strings: they drop in, then swing and settle */
+.ly-strings {
+  --m: radial-gradient(ellipse 36vw 15vh at 50% calc(42% + var(--pb-orb) * 0.5 + 8vh), transparent 62%, #000); /* never through the words */
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
+.ly-string { position: absolute; top: 0; bottom: 0; width: 60px; margin-left: -30px; }
+.ly-string svg { width: 100%; height: 100%; overflow: visible; }
+.ly-string path {
+  stroke: var(--aura-accent, #8fd0ff);
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: ly-pluck 1500ms calc(1950ms + var(--i) * 120ms) linear forwards;
+}
+@keyframes ly-pluck {
+  0% { opacity: 0; d: path("M50 0Q50 500 50 1000"); }
+  6% { opacity: 1; d: path("M50 0Q104 500 50 1000"); }
+  16% { d: path("M50 0Q4 500 50 1000"); }
+  26% { opacity: 0.9; d: path("M50 0Q88 500 50 1000"); }
+  37% { d: path("M50 0Q19 500 50 1000"); }
+  48% { d: path("M50 0Q75 500 50 1000"); }
+  60% { d: path("M50 0Q33 500 50 1000"); }
+  73% { d: path("M50 0Q61 500 50 1000"); }
+  86% { d: path("M50 0Q45 500 50 1000"); }
+  100% { opacity: 0.38; d: path("M50 0Q50 500 50 1000"); }
+}
+
+.pb-intro-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(42% + var(--pb-orb) * 0.5 + clamp(22px, 4vmin, 48px));
+  text-align: center;
+}
+.pb-intro-hello {
+  font-size: clamp(22px, 3.2vmin, 38px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  animation: ly-rise 640ms 2100ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.pb-intro-line {
+  margin-top: 10px;
+  font-size: clamp(14px, 1.9vmin, 21px);
+  color: var(--aura-text-muted, #a9b6d3);
+  opacity: 0;
+  animation: ly-rise 640ms 2280ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.pb-intro-ver {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 3.4vmin, 40px);
+  text-align: center;
+  font-size: clamp(11px, 1.3vmin, 14px);
+  color: var(--aura-text-muted, #a9b6d3);
+  opacity: 0;
+  animation: ly-rise 640ms 2460ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+@keyframes ly-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ---- Surprises (js: EGGS), one at most ---- */
+[class^="pb-egg-"], [class^="pb-sky-"] { position: absolute; pointer-events: none; }
+[class^="pb-egg-"] svg, [class^="pb-sky-"] svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.pb-egg-note {
+  top: 62%;
+  width: clamp(20px, 3vmin, 36px);
+  aspect-ratio: 1;
+  color: color-mix(in srgb, var(--pb-light) 70%, #fff);
+  opacity: 0;
+  animation: pb-egg-note 2400ms calc(1950ms + var(--i) * 210ms) ease-out forwards;
+}
+@keyframes pb-egg-note {
+  0% { opacity: 0; transform: translateY(0) rotate(-12deg); }
+  20% { opacity: 0.85; }
+  55% { transform: translate(16px, -17vh) rotate(10deg); }
+  100% { opacity: 0; transform: translate(-6px, -34vh) rotate(-8deg); }
+}
+
+.pb-egg-star {
+  left: var(--pb-x);
+  top: var(--pb-y);
+  width: clamp(140px, 15vw, 280px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pb-light) 60%, transparent) 60%, #fff);
+  opacity: 0;
+  animation: pb-egg-star 1000ms 2150ms cubic-bezier(0.3, 0.1, 0.5, 1) forwards;
+}
+.pb-egg-star.is-right { left: auto; right: var(--pb-x); --pb-turn: 156deg; }
+@keyframes pb-egg-star {
+  0% { opacity: 0; transform: rotate(var(--pb-turn, 24deg)) translateX(-60%) scaleX(0.2); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--pb-turn, 24deg)) translateX(110%) scaleX(1); }
+}
+
+.pb-egg-aurora {
+  inset: -8% -10% 38%;
+  background:
+    radial-gradient(38% 46% at 22% 44%, rgba(61, 230, 160, 0.46), transparent 72%),
+    radial-gradient(34% 38% at 47% 26%, rgba(64, 214, 190, 0.34), transparent 72%),
+    radial-gradient(34% 44% at 68% 32%, rgba(74, 170, 255, 0.32), transparent 72%),
+    radial-gradient(34% 50% at 90% 46%, rgba(160, 110, 255, 0.4), transparent 72%);
+  -webkit-mask-image: linear-gradient(98deg, #000 0, rgba(0, 0, 0, 0.5) 9%, #000 15%, rgba(0, 0, 0, 0.7) 21%, rgba(0, 0, 0, 0.95) 32%, rgba(0, 0, 0, 0.45) 41%, #000 49%, rgba(0, 0, 0, 0.6) 58%, rgba(0, 0, 0, 0.9) 63%, rgba(0, 0, 0, 0.5) 74%, #000 84%, rgba(0, 0, 0, 0.6) 93%, #000);
+  mask-image: linear-gradient(98deg, #000 0, rgba(0, 0, 0, 0.5) 9%, #000 15%, rgba(0, 0, 0, 0.7) 21%, rgba(0, 0, 0, 0.95) 32%, rgba(0, 0, 0, 0.45) 41%, #000 49%, rgba(0, 0, 0, 0.6) 58%, rgba(0, 0, 0, 0.9) 63%, rgba(0, 0, 0, 0.5) 74%, #000 84%, rgba(0, 0, 0, 0.6) 93%, #000);
+  opacity: 0;
+  animation: pb-egg-aurora 4200ms 1100ms ease-in-out forwards;
+}
+@keyframes pb-egg-aurora {
+  0% { opacity: 0; transform: translateX(-4%) skewX(-6deg) scaleY(0.8); }
+  35% { opacity: 1; }
+  100% { opacity: 0.85; transform: translateX(4%) skewX(7deg) scaleY(1.06); }
+}
+
+/* ---- Holiday skies (js: SKIES) ---- */
+.pb-sky-snow {
+  left: 0;
+  right: 0;
+  top: -100%;
+  height: 200%;
+  background-size: 610px 50%;
+  background-image:
+    radial-gradient(9px 9px at 12% 8%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(6px 6px at 34% 27%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(11px 11px at 58% 14%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(7px 7px at 81% 39%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(8px 8px at 22% 55%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(6px 6px at 69% 66%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(10px 10px at 45% 82%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent),
+    radial-gradient(7px 7px at 92% 90%, #fff 18%, rgba(255, 255, 255, 0.35) 48%, transparent);
+  opacity: 0.75;
+  animation: pb-sky-snow 11s linear infinite;
+}
+.pb-sky-snow.is-far { background-size: 370px 25%; opacity: 0.3; animation-duration: 19s; }
+@keyframes pb-sky-snow { to { transform: translateY(50%); } }
+
+.pb-sky-burst {
+  width: clamp(120px, 21vmin, 260px);
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: pb-sky-burst 1250ms ease-out infinite;
+}
+.pb-sky-burst path { stroke: var(--pb-spark); stroke-width: 1.3; stroke-linecap: round; }
+.pb-sky-burst:nth-of-type(5n) { --pb-spark: #ffd166; left: 9%; top: 11%; animation-delay: 1500ms; }
+.pb-sky-burst:nth-of-type(5n + 1) { --pb-spark: #ff7aa8; left: 77%; top: 8%; animation-delay: 1850ms; }
+.pb-sky-burst:nth-of-type(5n + 2) { --pb-spark: #7ee0ff; left: 24%; top: 36%; width: 14vmin; animation-delay: 2200ms; }
+.pb-sky-burst:nth-of-type(5n + 3) { --pb-spark: #b79bff; left: 68%; top: 34%; width: 15vmin; animation-delay: 2500ms; }
+.pb-sky-burst:nth-of-type(5n + 4) { --pb-spark: #8dffb0; left: 88%; top: 38%; width: 12vmin; animation-delay: 2050ms; }
+@keyframes pb-sky-burst {
+  0% { opacity: 0; transform: scale(0.1); }
+  18% { opacity: 1; }
+  60% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(1) translateY(6%); }
+}
+
+.pb-intro.is-spooky { --pb-glow: #ff7a1a; --pb-light: #ffa24d; --pb-deep: #c2410c; }
+.pb-sky-bat {
+  left: 0;
+  width: clamp(44px, 6.5vmin, 84px);
+  aspect-ratio: 64 / 28;
+  transform: translateX(-140%);
+  animation: pb-sky-bat 2600ms linear infinite;
+}
+.pb-sky-bat svg { animation: pb-sky-flap 190ms ease-in-out infinite alternate; }
+.pb-sky-bat path { fill: #7a2f0a; stroke: var(--pb-light); stroke-opacity: 0.75; stroke-width: 0.9; }
+.pb-sky-bat:nth-of-type(4n) { top: 24%; animation-delay: 1100ms; }
+.pb-sky-bat:nth-of-type(4n + 1) { top: 15%; width: 4.6vmin; animation-delay: 1500ms; }
+.pb-sky-bat:nth-of-type(4n + 2) { top: 32%; width: 5.4vmin; animation-delay: 1750ms; }
+.pb-sky-bat:nth-of-type(4n + 3) { top: 11%; animation-delay: 2100ms; }
+@keyframes pb-sky-bat {
+  0% { transform: translate(-140%, 0); }
+  30% { transform: translate(30vw, -34px); }
+  60% { transform: translate(62vw, 22px); }
+  100% { transform: translate(106vw, -40px); }
+}
+@keyframes pb-sky-flap { from { transform: scaleY(1); } to { transform: scaleY(0.62); } }
+
+
+/* Exit: the strings part and Steam shows between them */
+.pb-intro.is-out {
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - var(--pb-hole)), transparent calc(50% - var(--pb-hole) + 2px), transparent calc(50% + var(--pb-hole) - 2px), #000 calc(50% + var(--pb-hole)));
+  mask-image: linear-gradient(90deg, #000 calc(50% - var(--pb-hole)), transparent calc(50% - var(--pb-hole) + 2px), transparent calc(50% + var(--pb-hole) - 2px), #000 calc(50% + var(--pb-hole)));
+  animation: ly-open 900ms cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+/* Light on both edges of the gap */
+.pb-intro.is-out::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --l: color-mix(in srgb, var(--aura-accent, #8fd0ff) 75%, transparent);
+  --s: color-mix(in srgb, var(--aura-play-bg, #1f6ae0) 28%, transparent);
+  background: linear-gradient(90deg,
+    transparent calc(50% - var(--pb-hole) - 170px), var(--s) calc(50% - var(--pb-hole) - 50px), var(--l) calc(50% - var(--pb-hole) - 9px), #fff calc(50% - var(--pb-hole) - 3px), transparent calc(50% - var(--pb-hole)),
+    transparent calc(50% + var(--pb-hole)), #fff calc(50% + var(--pb-hole) + 3px), var(--l) calc(50% + var(--pb-hole) + 9px), var(--s) calc(50% + var(--pb-hole) + 50px), transparent calc(50% + var(--pb-hole) + 170px));
+}
+@keyframes ly-open {
+  from { --pb-hole: 0px; }
+  to { --pb-hole: calc(50vw + 180px); }
+}
+.ly-string { transition: transform 900ms cubic-bezier(0.6, 0, 0.3, 1); }
+.pb-intro.is-out .ly-string.is-left { transform: translateX(-50vw); }
+.pb-intro.is-out .ly-string.is-right { transform: translateX(50vw); }
+.pb-intro.is-out :is(.pb-intro-orb, .pb-intro-text, .pb-intro-ver, .ly-constellation) {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+  animation: none;
+}
+.pb-intro-orb, .pb-intro-text { opacity: 1; }
+
+.pb-intro.is-plain { animation: pb-intro-fade 260ms ease-out forwards; -webkit-mask-image: none; mask-image: none; }
+.pb-intro.is-plain::after { display: none; }
+@keyframes pb-intro-fade { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-intro * { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+  .ly-wave { display: none; }
+}

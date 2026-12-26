@@ -1,0 +1,141 @@
+/* ==========================================================================
+   [Aura Expressive] Live Preference Attributes (css/aura-prefs.css)
+   Zero runtime cost when attributes are absent. Toggled live by js/aura-studio.js.
+   ========================================================================== */
+
+/* ---------- Surface Mode: Obsidian default vignette tuning ---------- */
+html:not([data-aura-surface]) body.DesktopUI::after {
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.10) 100%) !important;
+}
+
+/* ---------- Surface Mode: OLED Pure (True #000000, zero haze, zero grain) ---------- */
+html:root[data-aura-surface="oled"] {
+  --aura-canvas: #000000;
+  --aura-surface: #000000;
+  --aura-surface-low: #000000;
+  --aura-surface-card: #060606;
+  --aura-surface-high: #101010;
+  --aura-surface-highest: #1a1a1a;
+  --aura-glass-bg: rgba(0, 0, 0, 0.88);
+  --aura-glass-pane: #000000;
+  --aura-glass-glass: rgba(0, 0, 0, 0.84);
+  --aura-glass-glass-strong: rgba(0, 0, 0, 0.92);
+  --aura-glass-card: #070707;
+  --aura-glass-ground: #000000;
+  --aura-set-rail-wash: transparent;
+  --aura-set-main-wash: transparent;
+  --aura-row-fill: rgba(255, 255, 255, 0.028);
+  --aura-row-rim: rgba(255, 255, 255, 0.075);
+  --aura-well: rgba(0, 0, 0, 0.45);
+  --pb-glass: #000000;
+  --pb-card: #060606;
+  --pb-night: #000000;
+}
+
+html[data-aura-surface="oled"] body.DesktopUI::before {
+  background: #000000 !important;
+}
+
+html[data-aura-surface="oled"] body.DesktopUI::after {
+  background: none !important;
+}
+
+html[data-aura-surface="oled"] .uht8-6ZJUF0- > .jsz9DAW75D8-,
+html[data-aura-surface="oled"] .OnJ8dHEJeWk- > ._5vCM-W9orgY-,
+html[data-aura-surface="oled"] .MillenniumSettings .PagedSettingsDialog_PageListColumn,
+html[data-aura-surface="oled"] .MillenniumSettings .PagedSettingDialog_ContentColumn {
+  background: #000000 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+}
+
+html[data-aura-surface="oled"] .d6lC1DgobB8- {
+  background: #000000 !important;
+}
+
+html[data-aura-surface="oled"] .TeJUR2Ktcfk- {
+  background: rgba(0, 0, 0, 0.86) !important;
+}
+
+html[data-aura-surface="oled"] .pb-home-pill:not(.is-running) {
+  background: color-mix(in srgb, var(--aura-accent) 18%, #000000) !important;
+}
+
+html[data-aura-surface="oled"] .miniprofile_backdrop {
+  background: rgba(0, 0, 0, 0.86) !important;
+}
+
+html[data-aura-surface="oled"]:has(> body.DesktopUI:not(.ContextMenuPopupBody):not(.DesktopToastContainer):not(._9NF0T6xj-9g-):not(._68Ebf3RFJvI-)),
+html[data-aura-surface="oled"] body.DesktopUI:not(.ContextMenuPopupBody):not(.DesktopToastContainer):not(._9NF0T6xj-9g-):not(._68Ebf3RFJvI-),
+html[data-aura-surface="oled"] .friendsui-container,
+html[data-aura-surface="oled"] .friendlistListContainer,
+html.aura-studio-popup[data-aura-surface="oled"],
+html.aura-studio-popup[data-aura-surface="oled"] body {
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+/* ---------- Surface Mode: Twilight (Rich Saturated Midnight Indigo) ---------- */
+html:root[data-aura-surface="twilight"] {
+  --aura-canvas: #0b0d26;
+  --aura-surface: #0e1131;
+  --aura-surface-low: #151946;
+  --aura-surface-card: #1b2054;
+  --aura-surface-high: #242a66;
+  --aura-surface-highest: #2e357a;
+  --aura-text-muted: #a3abc6;
+  --aura-row-fill: rgba(255, 255, 255, 0.028);
+  --aura-row-rim: rgba(255, 255, 255, 0.075);
+  --aura-well: rgba(0, 0, 0, 0.34);
+  --aura-glass-bg: rgba(18, 22, 63, 0.82);
+  --aura-glass-pane: #12163f;
+  --aura-glass-glass: rgba(18, 22, 63, 0.74);
+  --aura-glass-glass-strong: rgba(15, 19, 54, 0.86);
+  --aura-glass-card: rgba(27, 32, 84, 0.62);
+  --aura-glass-ground:
+    radial-gradient(85% 48% at 50% -10%, rgba(124, 138, 255, 0.24), transparent 68%),
+    #0b0d26;
+  --pb-glass: #12163f;
+  --pb-card: #171c4a;
+  --pb-night: #0c1038;
+}
+
+html[data-aura-surface="twilight"] body.DesktopUI::before {
+  background:
+    radial-gradient(85% 48% at 50% -10%, color-mix(in srgb, var(--aura-accent) 22%, rgba(99, 102, 241, 0.28)), transparent 68%),
+    radial-gradient(55% 42% at 90% 100%, rgba(79, 70, 229, 0.20), transparent 72%),
+    #0b0d26 !important;
+}
+
+html[data-aura-surface="twilight"] body.DesktopUI::after {
+  background: none !important;
+}
+
+html[data-aura-surface="twilight"] .d6lC1DgobB8- {
+  background: rgba(11, 13, 38, 0.78) !important;
+}
+
+html[data-aura-surface="twilight"] .TeJUR2Ktcfk- {
+  background: rgba(21, 25, 70, 0.62) !important;
+}
+
+/* ---------- Library Home: Steam Classic override ---------- */
+html[data-aura-home="steam"] .pb-home {
+  display: none !important;
+}
+
+/* ---------- Library What's New Shelf: Show override ---------- */
+html[data-aura-whatsnew="show"] .Ts7QPz3pNsA- .InnerContainer > div:has(> .txLryFC2Jig-) {
+  display: block !important;
+}
+
+/* ---------- Disable M3 Ripple visuals immediately when turned off ---------- */
+html.aura-no-ripple .aura-ripple-dot {
+  display: none !important;
+}
+
+/* Steam paints its own grey gradient on the Home, game and Collections panes: drop it so OLED and Twilight show through */
+html:is([data-aura-surface="oled"], [data-aura-surface="twilight"]) :is(._4jbG0oe2QO4-, .shMQ9aPAAXY-, .v-FPNUwrkrc-, .rOIqmU9Ripo-, .ZgWB4b-NxaM-) {
+  background: transparent !important;
+}

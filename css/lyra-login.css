@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Lyra — Account switching (css/lyra-login.css)
+   1. the account list, shared by the "Who's playing?" window and the "Change account" dialog
+   2. the sign-in window itself (skin.json matches its title in every Steam language)
+   3. the sign-in form inside that window
+   Look only: no script runs for this and nothing reads the fields. The QR code keeps Steam's own colours,
+   a phone has to read it.
+
+   Hashed classes, for the next rehash (Steam build 2026-12): list J2EqT-H6LPA-, row JP-uQ9bgt4Q-, account NYFwsUw3zBw-,
+   real account AEJ-hUMSXr0-, "add account" Rkk7CwqzO4E-, picture wgcVdagL2Lo-, texts JDKRfeNuz4w- (name fp-GXibSTwI-,
+   account AykEVOIpXsk-), menu open RVKy6q7gXDw-, menu button _7fYw6qDY6lY-, "ask each time" QSsiXA-DiE8-;
+   window vFrnDKZM1hQ-, its moving picture _0bxuA37JkKU-, frame nDeyaiwwOlE-, heading h64NzMgcDZQ-; form ZhRwp4aSW-8-.
+   ========================================================================== */
+
+/* ---------- 1. Account list ---------- */
+.J2EqT-H6LPA- .JP-uQ9bgt4Q-.JP-uQ9bgt4Q- {
+  box-sizing: border-box !important;
+  padding: 12px 14px 6px !important; /* room for the lift and the glow */
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw- .wgcVdagL2Lo-.wgcVdagL2Lo- {
+  border: 2px solid var(--aura-glass-rim-strong) !important;
+  border-radius: 24px !important;
+  background: var(--aura-surface-high) !important;
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.8) !important;
+  transition: transform var(--aura-t-med) var(--aura-ease-emphasized),
+              border-color var(--aura-t-fast) var(--aura-ease-emphasized),
+              box-shadow var(--aura-t-med) var(--aura-ease-emphasized) !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.AEJ-hUMSXr0- .wgcVdagL2Lo- > :not(._7fYw6qDY6lY-) {
+  border-radius: 21px !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-:is(:hover, :focus-within, .gpfocus, .RVKy6q7gXDw-) .wgcVdagL2Lo-.wgcVdagL2Lo- {
+  border-color: var(--aura-accent) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--aura-accent) 20%, transparent),
+              0 18px 34px -14px var(--aura-play-glow) !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-:active .wgcVdagL2Lo-.wgcVdagL2Lo- {
+  transform: translateY(-3px) !important;
+}
+
+/* Steam shows a name only while pointing at it: here it is always there, the account name still waits for the pointer */
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw- .JDKRfeNuz4w-.JDKRfeNuz4w- {
+  font-family: var(--aura-font-sans) !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw- .JDKRfeNuz4w-.fp-GXibSTwI-.fp-GXibSTwI- {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  margin-top: 10px !important;
+  overflow: hidden !important;
+  color: var(--aura-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 20px !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  opacity: 0.84 !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-:is(:hover, :focus-within, .gpfocus, .RVKy6q7gXDw-) .JDKRfeNuz4w-.fp-GXibSTwI-.fp-GXibSTwI- {
+  opacity: 1 !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw- .JDKRfeNuz4w-.AykEVOIpXsk-.AykEVOIpXsk- {
+  color: var(--aura-text-muted) !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+}
+
+/* The small "…" on a picture: opens "Remove account" */
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.AEJ-hUMSXr0- .wgcVdagL2Lo- ._7fYw6qDY6lY-._7fYw6qDY6lY- {
+  inset: auto 6px 6px auto !important;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--aura-canvas) 78%, transparent) !important;
+}
+
+/* Add account */
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.Rkk7CwqzO4E-.Rkk7CwqzO4E- {
+  flex-basis: 84px !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.Rkk7CwqzO4E- .wgcVdagL2Lo-.wgcVdagL2Lo- {
+  width: 60px !important;
+  border: 2px dashed color-mix(in srgb, var(--aura-accent) 45%, transparent) !important;
+  border-radius: 20px !important;
+  background: color-mix(in srgb, var(--aura-accent) 9%, transparent) !important;
+  box-shadow: none !important;
+  color: var(--aura-accent) !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.Rkk7CwqzO4E-:is(:hover, :focus-within, .gpfocus) .wgcVdagL2Lo-.wgcVdagL2Lo- {
+  border: 2px solid var(--aura-accent) !important;
+  background: color-mix(in srgb, var(--aura-accent) 18%, transparent) !important;
+}
+
+.J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw-.Rkk7CwqzO4E- .JDKRfeNuz4w-.fp-GXibSTwI-.fp-GXibSTwI- {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  white-space: normal !important; /* "Account hinzufügen" is wider than its tile */
+  overflow: visible !important;
+}
+
+/* Headings (dialog) and "ask each time" */
+.J2EqT-H6LPA- .Catu-Nc52Eg- :is(.h7ttK49pfIk-, ._9t3IjTej7UM-),
+.J2EqT-H6LPA- .QSsiXA-DiE8-,
+.J2EqT-H6LPA- .QSsiXA-DiE8- * {
+  font-family: var(--aura-font-sans) !important;
+}
+
+.J2EqT-H6LPA- .Catu-Nc52Eg- .h7ttK49pfIk- { color: var(--aura-text) !important; letter-spacing: -0.01em !important; }
+.J2EqT-H6LPA- .Catu-Nc52Eg- ._9t3IjTej7UM- { color: var(--aura-text-muted) !important; font-size: 14px !important; }
+
+.J2EqT-H6LPA- .QSsiXA-DiE8- :is(.DialogToggle_Label, .DialogCheckbox_Label, .DialogLabel, label) {
+  color: var(--aura-text-muted) !important;
+}
+
+.J2EqT-H6LPA- .QSsiXA-DiE8- .DialogCheckbox {
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: var(--aura-well) !important;
+  box-shadow: inset 0 0 0 1.5px var(--aura-glass-rim-strong) !important;
+}
+
+.J2EqT-H6LPA- .QSsiXA-DiE8- .DialogCheckbox.Active {
+  background: var(--aura-play-bg) !important;
+  box-shadow: none !important;
+}
+
+.J2EqT-H6LPA- .QSsiXA-DiE8- .DialogCheckbox svg path {
+  stroke: var(--aura-play-text) !important;
+  fill: none !important;
+}
+
+/* ---------- 2. Sign-in window ---------- */
+.vFrnDKZM1hQ-.vFrnDKZM1hQ- {
+  background:
+    radial-gradient(1.2px 1.2px at 9% 24%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 21% 64%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.4px 1.4px at 34% 13%, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 63% 20%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 78% 12%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 91% 47%, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.2px 1.2px at 84% 83%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 6% 86%, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(75% 62% at 50% -10%, color-mix(in srgb, var(--aura-accent) 24%, transparent), transparent 70%),
+    radial-gradient(60% 55% at 96% 108%, color-mix(in srgb, var(--aura-play-bg) 22%, transparent), transparent 72%),
+    var(--aura-canvas) !important;
+  color: var(--aura-text) !important;
+}
+
+/* Only transparent, never display: none: Steam waits for this picture before it shows the window */
+.vFrnDKZM1hQ- ._0bxuA37JkKU- {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.vFrnDKZM1hQ- .nDeyaiwwOlE-.nDeyaiwwOlE- {
+  border: 1px solid var(--aura-glass-rim-strong) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.vFrnDKZM1hQ- :not(code, pre) {
+  font-family: var(--aura-font-sans) !important;
+}
+
+.vFrnDKZM1hQ- .title-area-icon.closeButton {
+  border-radius: 8px !important;
+}
+
+.vFrnDKZM1hQ- .title-area-icon.closeButton:hover {
+  background: rgba(255, 92, 110, 0.25) !important;
+}
+
+.vFrnDKZM1hQ- .h64NzMgcDZQ-.h64NzMgcDZQ- {
+  color: var(--aura-text) !important;
+  font-size: 27px !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* Starting, connecting, loading */
+.vFrnDKZM1hQ- :is(._66wxc2vLW9A-, .gWtosMKtI5M-) { color: var(--aura-text) !important; }
+.vFrnDKZM1hQ- ._96IfoOQ-HGU- > img { border-radius: 10px !important; }
+.vFrnDKZM1hQ- .dUs0GOC7jSs- { border-radius: var(--aura-r-pill) !important; background: var(--aura-glass-hover) !important; }
+
+/* PIN */
+.vFrnDKZM1hQ- .RVhQsi-dFOs- ._0mxYUWq2pns- { border-color: var(--aura-glass-rim-strong) !important; border-radius: 22px !important; }
+.vFrnDKZM1hQ- .RVhQsi-dFOs- ._5pUdL1LIfcI- {
+  border: 1px solid var(--aura-row-rim) !important;
+  border-radius: var(--pb-r-ui) !important;
+  background: var(--aura-well) !important;
+  color: var(--aura-text) !important;
+}
+.vFrnDKZM1hQ- .RVhQsi-dFOs- ._5pUdL1LIfcI-:focus { border-color: var(--aura-accent) !important; }
+
+/* ---------- 3. Sign-in form ---------- */
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.u95III-ojfU-, .nr0J1UoEl8s-) {
+  background: transparent !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .sljnSz9B7VM-.sljnSz9B7VM- {
+  border: 1px solid var(--aura-row-rim) !important;
+  border-radius: var(--pb-r-ui) !important;
+  background: var(--aura-well) !important;
+  color: var(--aura-text) !important;
+  transition: border-color var(--aura-t-fast) var(--aura-ease-emphasized) !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .sljnSz9B7VM-.sljnSz9B7VM-:hover { border-color: var(--aura-glass-rim-strong) !important; }
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .sljnSz9B7VM-.sljnSz9B7VM-:focus {
+  border-color: var(--aura-accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--aura-accent) 18%, transparent) !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.F2-23fRyFdg-, .H2e67uoFTZo-, .t972389vN-Y-, .EWu0dHs0CgM-, .l-m0O8YsKvg-, .-iy7zxvavFA-) {
+  color: var(--aura-text-muted) !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- ._0O9XQ4NvNgg- {
+  border-radius: 7px !important;
+  background: var(--aura-well) !important;
+  box-shadow: inset 0 0 0 1.5px var(--aura-glass-rim-strong) !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- ._0O9XQ4NvNgg-[aria-checked="true"] {
+  background: var(--aura-play-bg) !important;
+  box-shadow: none !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- ._0O9XQ4NvNgg-:focus-visible { outline: 2px solid var(--aura-accent) !important; outline-offset: 2px !important; }
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.Rq9MD5lNpxw-, ._7xRNYgociu0-) {
+  border-radius: var(--aura-r-pill) !important;
+  background: var(--aura-play-bg) !important;
+  color: var(--aura-play-text) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 10px 24px -12px var(--aura-play-glow) !important;
+}
+
+/* Steam makes the text transparent while the spinner shows */
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .QAA-fChDQFA-.QAA-fChDQFA- { color: transparent !important; }
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.Rq9MD5lNpxw-, ._7xRNYgociu0-):hover:not(:disabled) { filter: brightness(1.12) !important; }
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.Rq9MD5lNpxw-, ._7xRNYgociu0-):focus-visible { outline: 2px solid var(--aura-accent) !important; outline-offset: 3px !important; }
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.JRre8-r--eY-, .-wYn7tUZ-Qc-, .Y0ZBzWFxTiU-) {
+  border: 1px solid var(--aura-glass-rim-strong) !important;
+  border-radius: var(--aura-r-pill) !important;
+  background: var(--aura-glass-hover) !important;
+  color: var(--aura-text) !important;
+}
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .aDxXoSR2-2M- { color: var(--aura-text-muted) !important; }
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .aDxXoSR2-2M-:hover { color: var(--aura-accent) !important; }
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- .A44IVG2oXaA- { color: var(--aura-danger, #ff7b8a) !important; }
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.QDXFvQ1VRGs-, .iI4-KPYmClQ-, .ik9s3tnOv3M-) { color: var(--aura-accent) !important; }
+
+.vFrnDKZM1hQ- .ZhRwp4aSW-8- :is(.riI5q82cESo-, ._8tHxNur8iVQ-),
+.vFrnDKZM1hQ- .SoYZJobaqlk- {
+  border: 1px solid var(--aura-row-rim) !important;
+  border-radius: 16px !important;
+  background: var(--aura-surface-card) !important;
+}
+
+.vFrnDKZM1hQ- .SoYZJobaqlk- .KQdWHvm1kCY-:focus { border-bottom-color: var(--aura-accent) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .J2EqT-H6LPA- .JP-uQ9bgt4Q- .NYFwsUw3zBw- .wgcVdagL2Lo-.wgcVdagL2Lo- { transition: none !important; }
+}

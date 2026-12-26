@@ -1,0 +1,1173 @@
+/* ==========================================================================
+   Lyra — Library Shell, Sidebar, Home Shelves, Collections & Downloads
+   100% own-code library shell (zero vendor deps, zero film grain,
+   zero stacked island backdrop-filters).
+   ========================================================================== */
+
+/* Exact Steam classes on purpose. Millennium expands a readable name into `:is(.Name, .hash)`, which Chromium cannot index:
+   it then tests the rule on every element of the window. Steam names used in this file, for the next class rehash:
+   StoreHover saimp1leTRY-, LibraryHome -Jz-lDb1AVM-, FocusNavigationRoot WNvEFTxTLLs-,
+   ForceOpaqueBackground yykO4xP2AMw-, OuterFrame sVA9AvgOey4-, BottomBarContainer DzHIT5Uwdts-,
+   AppDetailsOverviewPanel tDK2Pg6-zpk-, AppDetailsSectionContainer EbDIB4Z1fD4-,
+   ActivityFeedContainer zt9a8XZk-Pw-, StickyHeaderShadow D9tzc6towgs-, Backdrop Qk5VHyLKkwI-,
+   CollectionsButton YNaQwPd6Wdg-, CollectionBar hEcCeULwT0M-, CollectionIcon WSMokySCNX8-,
+   CollectionIconBox BMkCriv0PH4-, FilterBucketLabel MYcc8hqNR6Q-, SearchBucketLabel _8UPb3REhkXI-,
+   FilterStoreTag orHQuifzZa4-, AlertButton hhLsBRPeYJU-, ZoomInButton FzV4c9KiF74-,
+   FeaturedItemHeader znZVns7iV38-, LibraryItemIcons Hlk3M-NVptM-, RecentGameFooter tl3IX5nnQlU-,
+   FooterBlurImage TJ3t3DUoIlU-, PlayedRecent TWe-fCnvkV0-, PlayedTotal vUYEotW5MJo-,
+   AppPortraitBanner lQZUTlSqfik-, FriendsBar Tw8K34-7yGg-, IconsRestCount nw-EpTdRmF0-,
+   CollectionOptions dRimiGcGOyM-, PageButtons mKdoxb-zfGs-, AppPortraitHover Gh-km6u37dw-,
+   AppTitleContainer cHB7mF6FWdI-, PartnerEventRowCapsule_Container mWdALOLaxxc-,
+   PartnerEventRowCapsule_TextTitle g94c1CBeTlQ-, EventSummaryContainer _3tZX7A6YJ4s-,
+   ControlSection xrOiSU9R97s-, EventBackgroundBlur V-UPj6R9FQU-, VoteContainer _48uVrbfJQEM-,
+   DiscussContainer Lt6SJZ-PR1A-, ShareContainer vmIVedNuofw-, DiscussionButton yGT3R-m6gZk-,
+   VoteCount OobKWZLrT2Q-, DiscussionCount zoD9wRMnlzg-, ScrollButton QHtC9T0nSOI-, GameArt KdR0M-oN1oY-,
+   CollectionImage pHJzrOSjRdY-, ItemListWrapper NO8c6DUrNZo-, HeroAndLogo DDHgFeLf04o-, Dragging Ino1qLGiKRo-,
+   SectionList PIL45o0G4NE-, DragOver MnuiyCnSeUc-, StatusLine YSD4b7y6ZCc-,
+   SearchBar ZLajUQluJY0- / M0pBDlYp5GI-
+*/
+:root {
+  --pb-accent: var(--aura-accent, #8fd0ff);
+  --pb-accent-2: var(--aura-play-bg, #1f6ae0);
+  --pb-ink: var(--aura-text, #f0f3f9);
+  --pb-ink-soft: rgba(240, 243, 249, 0.78);
+  --pb-ink-faint: var(--aura-text-muted, #8b94a6);
+  --pb-glass: var(--aura-surface-low, #0f1115);
+  --pb-card: var(--aura-surface-card, #13161b);
+  --pb-night: var(--aura-canvas, #0a0b0e);
+  --pb-soft: rgba(255, 255, 255, 0.048);
+  --pb-hover: rgba(255, 255, 255, 0.085);
+  --pb-field: rgba(255, 255, 255, 0.058);
+  --pb-line: rgba(255, 255, 255, 0.075);
+  --pb-rim: rgba(255, 255, 255, 0.085);
+  --pb-r-ui: 12px;
+  --pb-r: 18px;
+  --pb-r-sm: 10px;
+}
+
+/* ---------- Typography Consistency ---------- */
+.saimp1leTRY-,
+.saimp1leTRY- *,
+.OMX-rn-oGME-,
+.OMX-rn-oGME- *,
+.uht8-6ZJUF0- .SearchBar,
+.uht8-6ZJUF0- .ZLajUQluJY0- *,
+.uht8-6ZJUF0- .M0pBDlYp5GI- *,
+.-Jz-lDb1AVM-,
+.-Jz-lDb1AVM- *,
+.pb-home,
+.pb-home * {
+  font-family: var(--aura-font-sans, "Poppins", "Segoe UI", system-ui, sans-serif) !important;
+}
+
+/* ---------- Client Canvas & Ambient Atmosphere ---------- */
+body.DesktopUI::before,
+body.DesktopUI::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.DesktopUI::before {
+  background:
+    radial-gradient(85% 46% at 50% -12%, color-mix(in srgb, var(--aura-accent, #8fd0ff) 16%, transparent), transparent 68%),
+    radial-gradient(50% 40% at 92% 100%, color-mix(in srgb, var(--aura-play-bg, #1f6ae0) 9%, transparent), transparent 72%),
+    var(--aura-canvas, #0a0b0e) !important;
+}
+
+body.DesktopUI::after {
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+/* Transparent Steam wrappers so islands float cleanly over the canvas */
+body.DesktopUI,
+#popup_target,
+.WNvEFTxTLLs-,
+.Wrapper,
+.yykO4xP2AMw-,
+.sVA9AvgOey4-,
+.XE0-5ReyAJc-,
+.HlxcAb-IEBU-,
+.Library,
+[class*="LibraryDisplaySize"],
+.uht8-6ZJUF0-,
+.uht8-6ZJUF0- .Container,
+.OnJ8dHEJeWk-,
+._5vCM-W9orgY-,
+.-Jz-lDb1AVM-,
+.-Jz-lDb1AVM- .Container.Panel,
+.UFY-KpUxpp8-,
+.J0tG1UwH-N8-,
+.DzHIT5Uwdts-,
+.BottomBar,
+.Ts7QPz3pNsA-,
+.Ts7QPz3pNsA- > .Container,
+.Ts7QPz3pNsA- .Body.InnerContainer,
+.tDK2Pg6-zpk-,
+.tDK2Pg6-zpk- > .Container,
+.pPDrGEY0Zu4-,
+.pPDrGEY0Zu4-.Panel,
+.EbDIB4Z1fD4-.Panel,
+.zt9a8XZk-Pw- .Panel,
+.GameStat,
+.GameStat.Panel,
+.PlayBar,
+.PlayBar.Glassy,
+.PlayBar .InnerContainer.Panel,
+.Body.ScrollContainer.Glassy,
+.Body.ScrollContainer .InnerContainer.Panel {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#popup_target {
+  position: relative;
+  z-index: 1;
+}
+
+.D9tzc6towgs-,
+.Qk5VHyLKkwI- {
+  display: none !important;
+}
+
+.Ts7QPz3pNsA- {
+  border: 0 !important;
+}
+
+/* Small Mode (View -> Small Mode) */
+.XE0-5ReyAJc- > .Container:has(> .Bar) {
+  background: color-mix(in srgb, var(--pb-glass) 92%, transparent) !important;
+  background-image: none !important;
+}
+
+.XE0-5ReyAJc- > .Container:has(> .Bar) > .Container:has(> .SearchInput) {
+  background: none !important;
+}
+
+.XE0-5ReyAJc- > .Container:has(> .Bar) .ReactVirtualized__Grid__innerScrollContainer .Panel > .Container[class*="CollapseIcon"] {
+  background: none !important;
+  background-image: none !important;
+}
+
+/* ---------- Floating Smoked-Glass Islands (Zero Grain, Zero Bright Bevel) ---------- */
+.uht8-6ZJUF0- > .jsz9DAW75D8- {
+  width: calc(100% - 20px) !important;
+  height: calc(100% - 20px) !important;
+  margin: 4px 10px 16px 10px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--aura-surface-low, #0f1115) 94%, var(--aura-accent, #8fd0ff) 6%),
+    color-mix(in srgb, var(--aura-surface-low, #0f1115) 98%, #000000 2%)
+  ) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.065) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 14px 36px -16px rgba(0, 0, 0, 0.72) !important;
+  border-radius: var(--aura-r-island, 20px) !important;
+  overflow: hidden;
+}
+
+.OnJ8dHEJeWk- > ._5vCM-W9orgY- {
+  width: calc(100% - 20px) !important;
+  height: calc(100% - 20px) !important;
+  margin: 4px 14px 16px 0;
+  background:
+    radial-gradient(68% 36% at 18% 0%, color-mix(in srgb, var(--aura-accent, #8fd0ff) 13%, transparent), transparent 72%),
+    radial-gradient(48% 34% at 88% 4%, color-mix(in srgb, var(--aura-play-bg, #1f6ae0) 8%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--aura-surface-card, #13161b) 94%, var(--aura-surface-high, #1a1e26) 6%),
+      color-mix(in srgb, var(--aura-surface-low, #0f1115) 96%, var(--aura-canvas, #0a0b0e) 4%)
+    ) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075), 0 18px 46px -18px rgba(0, 0, 0, 0.78) !important;
+  border-radius: var(--aura-r-island, 20px) !important;
+  overflow: hidden;
+}
+
+/* ---------- Sidebar Position: Left (default) <-> Right ---------- */
+html:where(:not([data-aura-list="right"])) [class*="LibraryDisplaySize"] {
+  flex-direction: row !important;
+}
+
+html:where(:not([data-aura-list="right"])) .OnJ8dHEJeWk- > ._5vCM-W9orgY- {
+  margin: 4px 14px 16px 0 !important;
+}
+
+html[data-aura-list="right"] [class*="LibraryDisplaySize"] {
+  flex-direction: row-reverse !important;
+}
+
+html[data-aura-list="right"] .OnJ8dHEJeWk- > ._5vCM-W9orgY- {
+  margin: 4px 0 16px 14px !important;
+}
+
+/* Resize divider grip spanning the gap cleanly */
+.O6-bj2KvXcU- {
+  background: transparent !important;
+}
+
+.O6-bj2KvXcU-._5MjQ6JiK-t4- {
+  position: relative;
+  z-index: 3;
+}
+
+.O6-bj2KvXcU-._5MjQ6JiK-t4-::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  cursor: ew-resize;
+}
+
+html:where(:not([data-aura-list="right"])) .O6-bj2KvXcU-._5MjQ6JiK-t4-::before {
+  left: auto;
+  right: -2px;
+}
+
+html[data-aura-list="right"] .O6-bj2KvXcU-._5MjQ6JiK-t4-::before {
+  left: -2px;
+  right: auto;
+}
+
+/* ---------- Sidebar Header: Row 1 (Home + Collections) ---------- */
+.uht8-6ZJUF0- .OMX-rn-oGME- {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 10px 10px 4px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--pb-ink-faint) !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease), color 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+/* Hide Steam's diagonal watermark inside Home button and draw crisp icon */
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar svg {
+  display: none !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar::before {
+  content: "" !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  background-color: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5'/%3E%3Cpath d='M9.5 20.5V14h5v6.5'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5'/%3E%3Cpath d='M9.5 20.5V14h5v6.5'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar:hover {
+  background: rgba(255, 255, 255, 0.095) !important;
+  color: var(--pb-ink) !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar.Selected {
+  background: color-mix(in srgb, var(--pb-accent) 22%, rgba(255, 255, 255, 0.04)) !important;
+  color: #fff !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- ._3xhtNXCYjsk- .Bar.Selected::before {
+  background-color: var(--pb-accent) !important;
+}
+
+.uht8-6ZJUF0- .OMX-rn-oGME- .YNaQwPd6Wdg- {
+  flex: 0 0 auto !important;
+}
+
+.YNaQwPd6Wdg- .hEcCeULwT0M- {
+  background: transparent !important;
+}
+
+.uht8-6ZJUF0- .YNaQwPd6Wdg- .Bar.CollectionButton {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+.uht8-6ZJUF0- .YNaQwPd6Wdg- .Bar.CollectionButton:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+.uht8-6ZJUF0- .YNaQwPd6Wdg- .Bar.CollectionButton.Selected {
+  background: color-mix(in srgb, var(--pb-accent) 22%, rgba(255, 255, 255, 0.04)) !important;
+}
+
+.YNaQwPd6Wdg- .WSMokySCNX8- {
+  width: 13px !important;
+  height: 13px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 3px !important;
+  grid-template-columns: 5px 5px !important;
+  grid-template-rows: 5px 5px !important;
+}
+
+.YNaQwPd6Wdg- .BMkCriv0PH4- {
+  width: 5px !important;
+  height: 5px !important;
+  margin: 0 !important;
+  background: var(--pb-ink) !important;
+  border-radius: 2px !important;
+  opacity: 0.8;
+}
+
+.YNaQwPd6Wdg- .Bar.CollectionButton:hover .BMkCriv0PH4-,
+.YNaQwPd6Wdg- .Bar.CollectionButton.Selected .BMkCriv0PH4- {
+  opacity: 1;
+}
+
+/* ---------- Sidebar Header: Row 2 ("Giochi e Software ⌄" + Filters) ---------- */
+.uht8-6ZJUF0- ._74kpZ34FrZw- {
+  align-items: center !important;
+}
+
+.uht8-6ZJUF0- .TBGS58hoGt8- {
+  align-items: center !important;
+  margin: 0 0 0 6px !important;
+}
+
+.uht8-6ZJUF0- .RcfQhG7l5pc- {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 6px !important;
+  box-sizing: border-box !important;
+  border-radius: var(--aura-r-xs, 8px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--pb-ink-faint) !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease), color 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+.uht8-6ZJUF0- .RcfQhG7l5pc-:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--pb-ink) !important;
+}
+
+.uht8-6ZJUF0- .ScrollToTop {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin: 0 2px !important;
+  padding: 0 !important;
+  border-radius: var(--aura-r-xs, 7px) !important;
+  background: transparent !important;
+}
+
+.uht8-6ZJUF0- .ScrollToTop svg,
+svg#arrowBase {
+  background: transparent !important;
+  border-radius: var(--aura-r-xs, 7px) !important;
+}
+
+.uht8-6ZJUF0- .ScrollToTop svg {
+  width: 24px !important;
+  height: 24px !important;
+  padding: 4px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+}
+
+.uht8-6ZJUF0- .ScrollToTop:hover svg {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+.uht8-6ZJUF0- .Filters {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 0 !important;
+  margin-left: 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.uht8-6ZJUF0- .Filters ._7U251swWt7s- {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: var(--aura-r-xs, 8px) !important;
+  background: transparent !important;
+  border: 0 !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+.uht8-6ZJUF0- .Filters ._7U251swWt7s-:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.uht8-6ZJUF0- .Filters ._7U251swWt7s-.Active {
+  background: color-mix(in srgb, var(--pb-accent) 18%, transparent) !important;
+}
+
+.uht8-6ZJUF0- .Filters ._7U251swWt7s- svg {
+  display: block !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 !important;
+}
+
+.uht8-6ZJUF0- ._7U251swWt7s-.RQcpt2-HN6o- .SVGIcon_Button,
+.Filters ._7U251swWt7s-.Active .SVGIcon_Button {
+  fill: var(--pb-accent) !important;
+}
+
+.uht8-6ZJUF0- ._7U251swWt7s-.RQcpt2-HN6o- .SVGIcon_Button [stroke-width],
+.Filters ._7U251swWt7s-.Active .SVGIcon_Button [stroke-width] {
+  stroke: var(--pb-accent) !important;
+}
+
+/* ---------- Sidebar Header: Row 3 (Search + Filter Popover) ---------- */
+.SearchInput {
+  flex: 1 1 auto !important;
+  min-width: 0;
+}
+
+.SearchInput + div {
+  margin-left: 8px;
+}
+
+.SearchInput .DialogInput_Wrapper.Panel {
+  background: none !important;
+}
+
+.uht8-6ZJUF0- .SearchInput .DialogInput {
+  width: 100% !important;
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+  background: var(--pb-field) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  color: var(--pb-ink) !important;
+  box-sizing: border-box !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease), box-shadow 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+.uht8-6ZJUF0- .SearchInput .DialogInput:focus {
+  background: rgba(255, 255, 255, 0.085) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pb-accent) 52%, transparent) !important;
+}
+
+.SearchInput input::placeholder,
+._3xhtNXCYjsk- input::placeholder {
+  color: var(--pb-ink-faint) !important;
+}
+
+.uht8-6ZJUF0- .IDNIJdmY7hk- {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+  background: var(--pb-field) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--pb-ink) !important;
+  box-sizing: border-box !important;
+  transition: background 0.14s var(--aura-ease-emphasized, ease) !important;
+}
+
+.uht8-6ZJUF0- .IDNIJdmY7hk-:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+}
+
+/* Filter panel opens beside the sidebar glass */
+.uht8-6ZJUF0-:has(.ANKP1tSFLB0-.Visible) {
+  z-index: 30 !important;
+}
+
+.uht8-6ZJUF0- > .jsz9DAW75D8-:has(.ANKP1tSFLB0-.Visible) {
+  overflow: visible !important;
+}
+
+.uht8-6ZJUF0- .CZ3RkTDychM- {
+  position: static !important;
+}
+
+.CZ3RkTDychM-,
+.CZ3RkTDychM-:hover,
+.CZ3RkTDychM-.Extended {
+  background: transparent !important;
+}
+
+.ANKP1tSFLB0-::before {
+  display: none !important;
+}
+
+.CZ3RkTDychM-.Extended .IDNIJdmY7hk- {
+  background: color-mix(in srgb, var(--pb-accent) 28%, transparent) !important;
+}
+
+.FUKKf8hvFls- {
+  top: 0 !important;
+  background: color-mix(in srgb, var(--pb-card) 96%, #000) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  box-shadow: 0 30px 60px -22px rgba(0, 0, 0, 0.78) !important;
+}
+
+html:where(:not([data-aura-list="right"])) .FUKKf8hvFls- {
+  left: calc(100% + 16px) !important;
+  right: auto !important;
+  transform-origin: 0 0 !important;
+}
+
+html[data-aura-list="right"] .FUKKf8hvFls- {
+  left: auto !important;
+  right: calc(100% + 16px) !important;
+  transform-origin: 100% 0 !important;
+}
+
+.FUKKf8hvFls- :is(.MYcc8hqNR6Q-, ._8UPb3REhkXI-) {
+  color: var(--pb-ink-soft) !important;
+}
+
+.FUKKf8hvFls- .orHQuifzZa4- {
+  background: color-mix(in srgb, var(--pb-accent) 28%, transparent) !important;
+  color: var(--pb-ink) !important;
+  border-radius: 999px !important;
+}
+
+._0zrNKN0XxSI- {
+  color: var(--pb-ink) !important;
+}
+
+/* Steam keeps its "Syncing library..." notice mounted at height 0 forever and its dots keep animating `content`:
+   one style recalc per frame (~345/s on a 360 Hz screen) while the window is idle. Stop them only while collapsed. */
+.jsz9DAW75D8- > div[style*="height: 0px"] > ._-2x4XVenlVs- .gy9j6sJ39P4-::after {
+  animation: none !important;
+}
+
+/* ---------- Game List Items & Collection Headers ---------- */
+.ReactVirtualized__Grid__innerScrollContainer > .Panel,
+.ReactVirtualized__Grid__innerScrollContainer > div .Panel {
+  border-radius: var(--pb-r-sm, 10px);
+}
+
+.ReactVirtualized__Grid__innerScrollContainer > .Panel:hover,
+.ReactVirtualized__Grid__innerScrollContainer > div .Panel:hover {
+  background: var(--pb-hover) !important;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer .Selected {
+  background: color-mix(in srgb, var(--pb-accent) 26%, transparent) !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+}
+
+.ReactVirtualized__Grid__innerScrollContainer .Selected :hover {
+  background-color: transparent !important;
+}
+
+/* Uninstalled games: readable muted slate & softly dimmed icons */
+.uht8-6ZJUF0- .-RwMs73Mz64-.GCqm8FcnQTc- {
+  color: color-mix(in srgb, var(--aura-text-muted, #8b94a6) 86%, var(--aura-surface-low, #0f1115)) !important;
+  font-weight: 400 !important;
+}
+
+html[data-aura-surface="twilight"] .uht8-6ZJUF0- .-RwMs73Mz64-.GCqm8FcnQTc- {
+  color: color-mix(in srgb, var(--aura-text-muted, #8b94a6) 88%, var(--aura-text, #f2f5fa)) !important;
+}
+
+.uht8-6ZJUF0- .-RwMs73Mz64-.GCqm8FcnQTc- .GGW11AtKLLk- {
+  opacity: 0.52 !important;
+  filter: grayscale(0.55) !important;
+  border-radius: 5px !important;
+}
+
+.uht8-6ZJUF0- .-RwMs73Mz64-.GCqm8FcnQTc-:hover,
+.uht8-6ZJUF0- .ODPRTCMa5g0-.-RwMs73Mz64-.GCqm8FcnQTc- {
+  color: rgba(240, 243, 249, 0.96) !important;
+}
+
+.uht8-6ZJUF0- .-RwMs73Mz64-.GCqm8FcnQTc-:hover .GGW11AtKLLk-,
+.uht8-6ZJUF0- .ODPRTCMa5g0-.-RwMs73Mz64-.GCqm8FcnQTc- .GGW11AtKLLk- {
+  opacity: 0.96 !important;
+  filter: none !important;
+}
+
+/* Full-name clone Steam draws over a clipped row on hover (Steam: slate blue) */
+.-RwMs73Mz64-.m4Uw1LHj1yE- {
+  background: var(--aura-surface-high, #2a3556) !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+}
+
+/* Installed games: crisp pure white, semibold, full-color rounded icon */
+.uht8-6ZJUF0- .-RwMs73Mz64-.j5MzeD3aTVk-,
+.uht8-6ZJUF0- .-RwMs73Mz64-.hmT7JC84x7x3iWYzUZjij {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.uht8-6ZJUF0- .-RwMs73Mz64-.j5MzeD3aTVk- .GGW11AtKLLk-,
+.uht8-6ZJUF0- .-RwMs73Mz64-.hmT7JC84x7x3iWYzUZjij .GGW11AtKLLk- {
+  opacity: 1 !important;
+  filter: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.42) !important;
+}
+
+/* Running games: emerald text + glowing indicator dot */
+.uht8-6ZJUF0- .-RwMs73Mz64-._8wbuA4yS3v8- {
+  color: #34d399 !important;
+  font-weight: 600 !important;
+}
+
+.uht8-6ZJUF0- .-RwMs73Mz64-._8wbuA4yS3v8- .UKRxXJKPRQ4-::after {
+  content: "" !important;
+  flex: 0 0 6px !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin-left: 8px !important;
+  margin-right: 4px !important;
+  border-radius: 9999px !important;
+  background: #34d399 !important;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.85) !important;
+}
+
+/* Updating / downloading games */
+.uht8-6ZJUF0- .-RwMs73Mz64-.NdK-SdRnZwE-,
+.uht8-6ZJUF0- .-RwMs73Mz64-.cMb2tLY-QjdRohM5U6Btp {
+  color: var(--pb-accent) !important;
+  font-weight: 600 !important;
+}
+
+/* Rows start 6px earlier: the first column (friend playing, errors) is as wide as its 16px icons and no more.
+   The names sat 1px above the middle of the game icons. */
+.-RwMs73Mz64- .UKRxXJKPRQ4- {
+  padding-inline-start: 2px !important;
+}
+
+.-RwMs73Mz64- .UKRxXJKPRQ4- ._427CiQ3-YWY- {
+  width: 14px !important;
+  margin-right: 2px !important;
+}
+
+.-RwMs73Mz64- .F0FBzraM4Jw- {
+  inset-inline-start: 4px !important;
+}
+
+.-RwMs73Mz64- .UKRxXJKPRQ4- > :is(span, .YuhmDn-twd4-) {
+  position: relative;
+  top: 1px;
+}
+
+/* Collection names on the same line as the icons below */
+.FaUYZVAae0c- {
+  box-sizing: border-box !important;
+  width: 18px !important;
+  padding-inline-start: 2px !important;
+}
+
+/* Compact game list (Lyra Studio > Library). Row heights belong to Steam's virtualiser: js/lyra-gamelist.js
+   lowers them and only then sets .pb-gl-compact, so rows can never shrink without the list knowing.
+   The 1ms animations are just its mount/toggle signal (animationstart), no observer needed. */
+@keyframes pb-gl-normal { from { --pb-gl: 0; } }
+@keyframes pb-gl-compact { from { --pb-gl: 1; } }
+
+.lg6-cwV02aQ- .ReactVirtualized__Grid {
+  animation: pb-gl-normal 1ms;
+}
+
+html[data-aura-gamelist="compact"] .lg6-cwV02aQ- .ReactVirtualized__Grid {
+  animation: pb-gl-compact 1ms;
+}
+
+/* Not scoped to the sidebar: Steam clones an overflowing row into <body> on hover */
+html.pb-gl-compact .-RwMs73Mz64- {
+  font-size: 12px !important;
+  line-height: 18px !important;
+}
+
+html.pb-gl-compact .-RwMs73Mz64- .UKRxXJKPRQ4- {
+  height: 20px !important;
+  padding: 1px 4px 1px 2px !important;
+}
+
+html.pb-gl-compact .-RwMs73Mz64- :is(.GGW11AtKLLk-, .uK-YUiFKT3c-),
+html.pb-gl-compact .-RwMs73Mz64- .uK-YUiFKT3c- svg.Kn9cozgdIBw-.Kn9cozgdIBw-.Kn9cozgdIBw- {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+html.pb-gl-compact .-RwMs73Mz64- > .UKRxXJKPRQ4- > .GGW11AtKLLk- {
+  border-radius: 4px !important;
+}
+
+/* ---------- Library Home Native Shelves, What's New & Capsules ---------- */
+.Alert {
+  background: color-mix(in srgb, var(--aura-surface-low, #0f1115) 92%, var(--pb-accent) 8%) !important;
+  border: 1px solid var(--pb-rim) !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  color: var(--pb-ink) !important;
+}
+
+.hhLsBRPeYJU- {
+  border-radius: 999px !important;
+}
+
+.FzV4c9KiF74- {
+  border-radius: 8px !important;
+}
+
+.znZVns7iV38- {
+  color: var(--pb-accent) !important;
+}
+
+.etfNssUOoWY- {
+  background: color-mix(in srgb, var(--pb-card) 86%, transparent) !important;
+  color: var(--pb-ink) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+._8yMpZzQWXLQ- {
+  border-radius: var(--pb-r-ui, 12px) !important;
+}
+
+.syOmqQrP1-0-,
+.UninstalledIcon {
+  border-radius: 50% !important;
+}
+
+.syOmqQrP1-0-.Play:not(.Disabled),
+.HoversEnabled .syOmqQrP1-0-.Play:not(.Disabled):hover {
+  background: var(--pb-accent-2) !important;
+}
+
+.HoversEnabled .syOmqQrP1-0-:hover:not(.Disabled) .SVGIcon_Play {
+  fill: #fff !important;
+}
+
+.syOmqQrP1-0-.Play:not(.Disabled) .SVGIcon_Play,
+.HoversEnabled .syOmqQrP1-0-.Play:hover:not(.Disabled) .SVGIcon_Play {
+  fill: var(--aura-play-text, #fff) !important;
+}
+
+.syOmqQrP1-0-:not(.LhH5J207YUM-) {
+  inset-inline-start: auto !important;
+  inset-inline-end: 8px !important;
+}
+
+.Hlk3M-NVptM- {
+  justify-content: flex-start !important;
+  gap: 4px;
+}
+
+._8yMpZzQWXLQ-.LhH5J207YUM- .Hlk3M-NVptM- {
+  justify-content: flex-end !important;
+}
+
+.tl3IX5nnQlU- {
+  background-color: color-mix(in srgb, var(--pb-night) 92%, transparent) !important;
+}
+
+.tl3IX5nnQlU- .TJ3t3DUoIlU- {
+  opacity: 0.85 !important;
+}
+
+.tl3IX5nnQlU-::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aura-canvas, #0a0b0e) 92%, transparent)) !important;
+}
+
+.tl3IX5nnQlU- .PlaytimeDetails.Header {
+  padding-inline-start: 42px !important;
+  color: var(--pb-ink-faint) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+}
+
+.tl3IX5nnQlU- .PlaytimeDetails.TWe-fCnvkV0-,
+.tl3IX5nnQlU- .PlaytimeDetails.vUYEotW5MJo- {
+  color: var(--pb-ink-soft) !important;
+}
+
+.Ga0gQQGsqjc- .AddedDate {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pb-ink-faint) !important;
+}
+
+.lQZUTlSqfik- {
+  background: color-mix(in srgb, var(--aura-surface-low, #0f1115) 92%, transparent) !important;
+  color: var(--pb-accent) !important;
+  border-radius: 0 0 8px 8px !important;
+  box-shadow: none !important;
+  letter-spacing: 0.1em !important;
+}
+
+.Tw8K34-7yGg- .nw-EpTdRmF0- {
+  background: color-mix(in srgb, var(--aura-surface-low, #0f1115) 92%, transparent) !important;
+  border-radius: var(--pb-r-sm, 10px) !important;
+}
+
+.Playtime {
+  color: var(--pb-ink-soft) !important;
+}
+
+.Playtime b,
+.Playtime strong {
+  color: var(--pb-ink) !important;
+}
+
+/* Shelf headers & dropdowns */
+:is(.MhmN-N-2kUI-, .dRimiGcGOyM-) .DialogDropDown {
+  padding: 2px 8px 2px 12px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid var(--pb-line) !important;
+}
+
+:is(.MhmN-N-2kUI-, .dRimiGcGOyM-) .DialogDropDown_CurrentDisplay {
+  padding: 0 4px 0 0 !important;
+}
+
+.MhmN-N-2kUI- .Rule {
+  anchor-name: --pb-shelf-rule;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.MhmN-N-2kUI- .DragHandle {
+  left: anchor(--pb-shelf-rule center) !important;
+  top: anchor(--pb-shelf-rule center) !important;
+  transform: translate(calc(-50% + 2px), -10px);
+}
+
+.MhmN-N-2kUI- .mKdoxb-zfGs- svg {
+  box-sizing: border-box;
+  padding: 5px;
+  width: 24px;
+  height: 24px;
+}
+
+/* StoreHover & AppPortraitHover popovers */
+.saimp1leTRY- {
+  color: var(--pb-ink-soft) !important;
+}
+
+.saimp1leTRY- *:not(.game_review_summary) {
+  color: var(--pb-ink-soft) !important;
+  font-family: inherit !important;
+}
+
+.saimp1leTRY- :is(h1, h2, h3, h4, h5, .hover_title) {
+  color: var(--pb-ink) !important;
+}
+
+.Gh-km6u37dw- {
+  background: color-mix(in srgb, var(--pb-card) 96%, #000) !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 24px 50px -18px rgba(0, 0, 0, 0.85) !important;
+}
+
+.Gh-km6u37dw- .cHB7mF6FWdI- {
+  background: transparent !important;
+}
+
+/* What's New shelf: hidden by default unless data-aura-whatsnew="show" */
+.Ts7QPz3pNsA- .InnerContainer > div:has(> .txLryFC2Jig-) {
+  display: none !important;
+}
+
+.txLryFC2Jig- {
+  background: none !important;
+}
+
+.txLryFC2Jig- .EventTime {
+  color: var(--pb-ink-faint) !important;
+  font-weight: 600 !important;
+}
+
+.txLryFC2Jig- .mWdALOLaxxc- > div {
+  border-radius: var(--pb-r-ui, 12px) !important;
+  overflow: hidden;
+}
+
+.txLryFC2Jig- .g94c1CBeTlQ- {
+  color: var(--pb-ink) !important;
+  font-weight: 600 !important;
+}
+
+.txLryFC2Jig- .GameIconAndName {
+  background: var(--pb-field) !important;
+  border-radius: 999px !important;
+  padding-right: 10px !important;
+}
+
+.txLryFC2Jig- .GameIconAndName:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.txLryFC2Jig- .GameIconAndName .GameIcon {
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+
+.txLryFC2Jig- .GameIconAndName .GameName {
+  color: var(--pb-ink-soft) !important;
+}
+
+.txLryFC2Jig- .mWdALOLaxxc-.HoversEnabled:hover ._3tZX7A6YJ4s- {
+  background-color: color-mix(in srgb, var(--pb-glass) 78%, transparent) !important;
+}
+
+.txLryFC2Jig- .mWdALOLaxxc-.HoversEnabled:hover ._3WDDgKauxfw- {
+  color: var(--pb-accent) !important;
+}
+
+.txLryFC2Jig- .EventOptions > div {
+  filter: invert(1) hue-rotate(180deg);
+  border-radius: 50%;
+}
+
+.txLryFC2Jig- .EventOptions:hover > div {
+  filter: none;
+  background-color: var(--pb-accent) !important;
+}
+
+.pb-home ~ div > .txLryFC2Jig- {
+  padding: 2px 16px 0 24px !important;
+}
+
+.pb-home ~ div > .txLryFC2Jig- .eKkZxjHwX84- {
+  margin-bottom: 8px;
+}
+
+.pb-home ~ div > .txLryFC2Jig- .eKkZxjHwX84- .Name {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pb-ink-faint) !important;
+}
+
+/* ---------- News / PartnerEvent Viewer ---------- */
+.xrOiSU9R97s- + div > .PartnerEvent {
+  background-color: color-mix(in srgb, var(--pb-card) 96%, #000) !important;
+  background-image: linear-gradient(120deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)) !important;
+  border: 1px solid var(--pb-line) !important;
+  border-radius: var(--pb-r, 18px) !important;
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.85) !important;
+  overflow: clip;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent > img:first-child {
+  border-radius: 0 !important;
+  background: none !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .V-UPj6R9FQU- {
+  opacity: 0.08 !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent > div:has(> div > .EventDetailTitle) {
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--pb-line);
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent > div > div:has(> .EventDetailTitle) {
+  background: none !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .EventType {
+  color: var(--pb-accent) !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .EventDetailTitle {
+  color: var(--pb-ink) !important;
+  font-weight: 600 !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent > .Container.Panel {
+  background: none !important;
+  border-top: 1px solid var(--pb-line);
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent ._48uVrbfJQEM-,
+.xrOiSU9R97s- + div > .PartnerEvent .Lt6SJZ-PR1A-,
+.xrOiSU9R97s- + div > .PartnerEvent .vmIVedNuofw- {
+  background: var(--pb-soft) !important;
+  border-radius: var(--pb-r-ui, 12px) !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .yGT3R-m6gZk- {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  color: var(--pb-ink) !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .yGT3R-m6gZk-:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .OobKWZLrT2Q-,
+.xrOiSU9R97s- + div > .PartnerEvent .zoD9wRMnlzg- {
+  color: var(--pb-accent) !important;
+}
+
+.xrOiSU9R97s- + div > .PartnerEvent .OobKWZLrT2Q- svg,
+.xrOiSU9R97s- + div > .PartnerEvent .OobKWZLrT2Q- svg *,
+.xrOiSU9R97s- + div > .PartnerEvent .zoD9wRMnlzg- svg,
+.xrOiSU9R97s- + div > .PartnerEvent .zoD9wRMnlzg- svg * {
+  fill: var(--pb-accent) !important;
+}
+
+.xrOiSU9R97s- .CloseButton,
+.xrOiSU9R97s- .QHtC9T0nSOI-,
+.AchievementsPageContainer > .CloseButton {
+  background: var(--pb-card) !important;
+  border: 1px solid var(--pb-line) !important;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.8) !important;
+}
+
+.xrOiSU9R97s- .QHtC9T0nSOI- {
+  border-radius: 999px !important;
+}
+
+.xrOiSU9R97s- .QHtC9T0nSOI-.KdR0M-oN1oY- {
+  border-radius: var(--pb-r-sm, 10px) !important;
+  overflow: hidden;
+}
+
+.xrOiSU9R97s- .CloseButton:hover,
+.xrOiSU9R97s- .QHtC9T0nSOI-:hover,
+.AchievementsPageContainer > .CloseButton:hover {
+  background: linear-gradient(var(--pb-hover), var(--pb-hover)), var(--pb-card) !important;
+}
+
+/* ---------- Collections Overview & Detail Grid ---------- */
+.Ts7QPz3pNsA- > .Container > .Body.ScrollContainer {
+  background: none !important;
+}
+
+.OnJ8dHEJeWk- .Collection.Focusable,
+.OnJ8dHEJeWk- .Collection.NewCollection {
+  border-radius: var(--pb-r, 18px) !important;
+  overflow: hidden;
+  background: var(--pb-soft) !important;
+  border: 1px solid var(--pb-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  transition: transform 0.18s var(--aura-ease-spring, ease), border-color 0.16s ease !important;
+}
+
+.OnJ8dHEJeWk- .Collection.Focusable:hover,
+.OnJ8dHEJeWk- .Collection.NewCollection:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--pb-accent) 42%, rgba(255, 255, 255, 0.12)) !important;
+}
+
+.OnJ8dHEJeWk- .pHJzrOSjRdY- {
+  border-radius: var(--pb-r, 18px) !important;
+  overflow: hidden;
+}
+
+/* Progress bars across the entire client (Downloads & bottom bar) */
+body.DesktopUI,
+[style*="--percent"] {
+  --color-progress-bar-foreground: var(--pb-accent) !important;
+  --color-progress-bar-background: rgba(255, 255, 255, 0.14) !important;
+}
+
+.BottomBar .eHzSVcXty6w- {
+  border-radius: 999px !important;
+}
+
+.DownloadStatus .YSD4b7y6ZCc-,
+.DownloadStatus .Status {
+  color: var(--pb-ink-soft) !important;
+}
+
+.DownloadStatus .Percentage {
+  color: var(--pb-ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bottom Bar ---------- */
+.BottomBar {
+  border-top: 1px solid var(--pb-line) !important;
+}
+
+.HlivdmRReCw-,
+.h6ztqgqtW-M-,
+.DownloadStatus {
+  color: var(--pb-ink-soft) !important;
+}
+
+.HlivdmRReCw-:hover,
+.h6ztqgqtW-M-:hover {
+  color: var(--pb-ink) !important;
+}
+
+/* Long names end with an ellipsis instead of being cut at the panel edge */
+.lg6-cwV02aQ- .ReactVirtualized__Grid__innerScrollContainer > * { max-width: 100%; }
+.-RwMs73Mz64- .UKRxXJKPRQ4- > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "Ready to play" icon next to the library shelf names: native bright blue */
+.MhmN-N-2kUI- .SVGIcon_ReadyToPlay circle { stroke: var(--pb-accent) !important; }
+.MhmN-N-2kUI- .SVGIcon_ReadyToPlay path { fill: var(--pb-accent) !important; }
+
+/* Collections pages: Steam paints its own blue ground over ours */
+.v-FPNUwrkrc- { background: none !important; }

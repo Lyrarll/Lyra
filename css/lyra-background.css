@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Lyra — Own background picture (Lyra Studio > Appearance > Background picture)
+   js/aura-studio.js sets html[data-lyra-bg] in the main window once the picture is decoded, plus:
+   --lyra-bg (picture), --lyra-bg-dim (canvas colour laid over it), --lyra-bg-panel (how solid the panels stay),
+   --lyra-bg-blur. Without the attribute nothing here applies.
+   ========================================================================== */
+html:root[data-lyra-bg] body.DesktopUI::before {
+  /* larger than the window: a blurred picture fades out at its own edge */
+  inset: calc(-2 * var(--lyra-bg-blur, 0px)) !important;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent),
+      color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent)
+    ),
+    var(--lyra-bg) center / cover no-repeat,
+    var(--aura-canvas) !important;
+  filter: blur(var(--lyra-bg-blur, 0px)) !important;
+}
+
+/* Steam's outer frames and its grey page gradients would cover the picture */
+html:root[data-lyra-bg] body.DesktopUI :is(
+  .q3O-Z2poN58-, ._0lzIwZNAQxg-, .XE0-5ReyAJc-,
+  ._4jbG0oe2QO4-, .shMQ9aPAAXY-, .v-FPNUwrkrc-, .rOIqmU9Ripo-, .ZgWB4b-NxaM-
+) {
+  background: transparent !important;
+}
+
+html:root[data-lyra-bg] .d6lC1DgobB8-:not([data-pb-rail]) {
+  background: color-mix(in srgb, var(--aura-canvas) 56%, transparent) !important;
+}
+
+/* Game list, page and side bar let the picture through. No live blur: the library scrolls over them. */
+html:root[data-lyra-bg] body.DesktopUI :is(
+  .uht8-6ZJUF0- > .jsz9DAW75D8-,
+  .OnJ8dHEJeWk- > ._5vCM-W9orgY-
+) {
+  background: color-mix(in srgb, var(--aura-surface-low) var(--lyra-bg-panel, 70%), transparent) !important;
+}
+
+html:root[data-lyra-bg].pb-rail.pb-rail body [data-pb-rail="bar"] {
+  background: color-mix(in srgb, var(--aura-surface-low) 82%, transparent) !important;
+}
+
+/* "Full": one uninterrupted picture from edge to edge. The page has no panel at all, bars and game list only a light tint. */
+html:root[data-lyra-bg="full"] .d6lC1DgobB8-:not([data-pb-rail]) {
+  background: transparent !important;
+}
+
+html:root[data-lyra-bg="full"] body.DesktopUI .OnJ8dHEJeWk- > ._5vCM-W9orgY- {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+html:root[data-lyra-bg="full"] body.DesktopUI .uht8-6ZJUF0- > .jsz9DAW75D8-,
+html:root[data-lyra-bg="full"].pb-rail.pb-rail body [data-pb-rail="bar"] {
+  background: color-mix(in srgb, var(--aura-surface-low) var(--lyra-bg-panel, 30%), transparent) !important;
+  box-shadow: none !important;
+}
+
+/* Text now stands directly on the picture */
+html:root[data-lyra-bg="full"] body.DesktopUI :is(.uht8-6ZJUF0- > .jsz9DAW75D8-, .OnJ8dHEJeWk- > ._5vCM-W9orgY-) {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
