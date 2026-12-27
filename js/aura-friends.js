@@ -48,20 +48,12 @@
 
   const LANG = (() => {
     let raw = "";
-    try {
-      raw =
-        window.LocalizationManager?.m_strLanguage ||
-        shared?.LocalizationManager?.m_strLanguage ||
-        new URLSearchParams(location.search).get("LANGUAGE") ||
-        root.lang ||
-        navigator.language ||
-        "";
-    } catch {}
-    return /^it/i.test(String(raw)) ? "it" : "en";
+    try { raw = window.LocalizationManager?.m_strLanguage || window.opener?.LocalizationManager?.m_strLanguage || root.lang || navigator.language || ""; } catch {}
+    return /^(?:de|german)/i.test(String(raw)) ? "de" : "en";
   })();
   const I18N = Object.freeze({
     en: Object.freeze({ chat: "Send Message", join: "Join Game", search: "Search" }),
-    it: Object.freeze({ chat: "Invia messaggio", join: "Unisciti alla partita", search: "Cerca" }),
+    de: Object.freeze({ chat: "Nachricht senden", join: "Spiel beitreten", search: "Suchen" }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
 

@@ -31,7 +31,7 @@
         navigator.language ||
         '';
     } catch {}
-    return /^it/i.test(String(raw)) ? 'it' : 'en';
+    return /^(?:de|german)/i.test(String(raw)) ? 'de' : 'en';
   })();
   const I18N = Object.freeze({
     en: Object.freeze({
@@ -45,16 +45,16 @@
       openStudioBtn: 'Open Lyra Studio',
       sidebarHint: 'Live palette, surface, header and Library layout. Options below control Store and Community.',
     }),
-    it: Object.freeze({
-      custom: 'Personalizzato',
-      disallowed: 'Valore non consentito',
-      apiMissing: 'API Millennium non disponibile',
-      notActive: 'Lyra non è il tema attivo',
-      saveError: 'Errore salvataggio',
-      error: 'Errore',
-      customizeBtn: 'Personalizza Lyra',
-      openStudioBtn: 'Apri Lyra Studio',
-      sidebarHint: 'Palette live, superficie, header e layout Libreria. Le opzioni qui sotto controllano Store e Community.',
+    de: Object.freeze({
+      custom: 'Eigene',
+      disallowed: 'Dieser Wert ist nicht erlaubt',
+      apiMissing: 'Millennium ist nicht erreichbar',
+      notActive: 'Lyra ist nicht das aktive Theme',
+      saveError: 'Speichern hat nicht geklappt',
+      error: 'Fehler',
+      customizeBtn: 'Lyra anpassen',
+      openStudioBtn: 'Lyra Studio öffnen',
+      sidebarHint: 'Farben, Grundton, Leiste und Bibliothek, sofort sichtbar. Die Optionen darunter gelten für Shop und Community.',
     }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
@@ -163,6 +163,7 @@
     },
   };
 
+  const BG_COUNT = 12; // most own backgrounds kept
   const DEFAULTS = Object.freeze({
     v: 1,
     palette: 'vega',
@@ -181,9 +182,26 @@
     whatsnew: 'hide', // 'hide' | 'show'
     ripple: true,
     intro: 'strings', // 'strings' | 'off' (startup animation, see js/lyra-intro.js)
-    bg: '', // id of the own background picture ('' = none). The picture itself is in IndexedDB.
+    bg: '', // id of the background on screen ('' = none). The files themselves are in IndexedDB.
+    bgList: Object.freeze([]), // ids of all own backgrounds, pictures and videos
+    bgCrop: Object.freeze({}), // id: [x, y, zoom], the part of a background that shows; x and y from 0 to 1, zoom from 1 to 4
+    bgGame: false, // on a game page the picture of that game is the background
+    fx: 'off', // 'off' | 'season' | 'snow' | 'rain' | 'stars' | 'fireflies' | 'petals' | 'leaves' (js/lyra-fx.js)
+    fxLevel: 50, // 5 to 100
+    bgMix: 'off', // 'off' | 'start' (next one at every Steam start) | 'day' (spread over the day)
     bgView: 'full', // 'soft' | 'balanced' | 'strong' | 'full' (picture fills the whole window)
     bgBlur: false,
+    bgColors: true, // accent colour from the picture; a colour picked by hand turns it off
+    bgOwn: '', // 'palette|#hex' to go back to; set only while the picture's colour is in use
+    sound: '', // id of the own welcome sound ('' = none). The file itself is in IndexedDB.
+    soundName: '',
+    soundVol: 'normal', // 'low' | 'normal' | 'high'
+    soundStart: 0, // second of the song where it begins
+    soundLen: 20, // seconds it plays
+    island: true, // clock, games and offers in the title bar (js/lyra-island.js)
+    calm: false, // quiet: no offers, news, friends and effects
+    plan: Object.freeze([]), // [{ at: '20:00', look: name }]: saved looks that come on at that time
+    playMind: 0, // minutes of play after which the island reminds; 0 = never
     curtain: false, // Steam started with -silent: show the window once the theme is in (js/lyra-intro.js)
   });
 
@@ -274,13 +292,22 @@
     return [bg, ink];
   }
 
-  function derivePalette(hex) {
+  // surface: on OLED black a black button needs to be a little lighter than the page
+  function derivePalette(hex, surface) {
     const clean = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex.toLowerCase() : '#8fd0ff';
-    const [h, s, l] = rgbToHsl(...hexToRgb(clean));
-    const [accent, onAccent] = ensureContrast(h, Math.max(48, s), Math.max(62, Math.min(82, l)), hslToHex(h, Math.min(72, s), 13));
-    const [play, playText] = ensureContrast(h, Math.max(54, s), Math.max(46, Math.min(64, l - 10)), hslToHex(h, Math.min(72, s), 11), 4.6, 5.7);
-    const container = hslToHex(h, Math.min(62, Math.max(36, s * 0.72)), 23);
-    const onContainer = hslToHex(h, Math.min(90, Math.max(50, s)), 93);
+    const rgb = hexToRgb(clean);
+    const [h, sat, l] = rgbToHsl(...rgb);
+    // White, black and grey have no hue: the saturation floors below would turn them pink.
+    // tint 0 = neutral (stays neutral, may be fully white or black), 1 = a real colour
+    const tint = Math.min(1, (Math.max(...rgb) - Math.min(...rgb)) / 30);
+    const grey = 1 - tint;
+    const s = sat * tint;
+    const darkest = 46 - grey * (surface === 'oled' ? 32 : 42);
+    // The accent is also text and icons on dark surfaces, so black gets a light grey one
+    const [accent, onAccent] = ensureContrast(h, Math.max(48 * tint, s), Math.max(62 + grey * 10, Math.min(82 + grey * 18, l)), hslToHex(h, Math.min(72, s), 13));
+    const [play, playText] = ensureContrast(h, Math.max(54 * tint, s), Math.max(darkest, Math.min(64 + grey * 36, l - 10 * tint)), hslToHex(h, Math.min(72, s), 11), 4.6, 5.7);
+    const container = hslToHex(h, Math.min(62, Math.max(36 * tint, s * 0.72)), 23);
+    const onContainer = hslToHex(h, Math.min(90, Math.max(50 * tint, s)), 93);
     return { name: t('custom'), accent, onAccent, container, onContainer, play, playText };
   }
 
@@ -305,8 +332,36 @@
     out.intro = raw.intro === 'off' ? 'off' : 'strings';
     out.curtain = raw.curtain === true;
     if (typeof raw.bg === 'string' && /^\d{1,16}$/.test(raw.bg)) out.bg = raw.bg;
+    const ids = (Array.isArray(raw.bgList) ? raw.bgList : []).filter((id) => typeof id === 'string' && /^\d{1,16}$/.test(id));
+    if (out.bg && !ids.includes(out.bg)) ids.unshift(out.bg); // from before there could be more than one
+    out.bgList = [...new Set(ids)].slice(0, BG_COUNT);
+    // '' with a list: shown without any of them on purpose
+    if (!out.bgList.includes(out.bg)) out.bg = raw.bg === '' ? '' : out.bgList[0] || '';
+    out.bgCrop = {};
+    for (const id of out.bgList) {
+      const c = raw.bgCrop?.[id];
+      if (!Array.isArray(c) || c.length !== 3 || !c.every(Number.isFinite)) continue;
+      const [x, y, z] = [Math.max(0, Math.min(1, c[0])), Math.max(0, Math.min(1, c[1])), Math.max(1, Math.min(4, c[2]))].map((n) => Math.round(n * 1000) / 1000);
+      if (x !== 0.5 || y !== 0.5 || z !== 1) out.bgCrop[id] = [x, y, z];
+    }
+    if (['season', 'snow', 'rain', 'stars', 'fireflies', 'petals', 'leaves'].includes(raw.fx)) out.fx = raw.fx;
+    if (Number.isFinite(raw.fxLevel)) out.fxLevel = Math.max(5, Math.min(100, Math.round(raw.fxLevel)));
+    if (raw.bgMix === 'start' || raw.bgMix === 'day') out.bgMix = raw.bgMix;
     if (['soft', 'balanced', 'strong'].includes(raw.bgView)) out.bgView = raw.bgView;
     out.bgBlur = raw.bgBlur === true;
+    // A picture from before this setting existed keeps the colours chosen with it
+    out.bgColors = typeof raw.bgColors === 'boolean' ? raw.bgColors : !out.bg;
+    if (out.bg && typeof raw.bgOwn === 'string' && /^[a-z]+\|#[0-9a-f]{6}$/.test(raw.bgOwn)) out.bgOwn = raw.bgOwn;
+    if (typeof raw.sound === 'string' && /^\d{1,16}$/.test(raw.sound)) out.sound = raw.sound;
+    if (out.sound && typeof raw.soundName === 'string') out.soundName = raw.soundName.slice(0, 80);
+    if (raw.soundVol === 'low' || raw.soundVol === 'high') out.soundVol = raw.soundVol;
+    if (Number.isFinite(raw.soundStart)) out.soundStart = Math.max(0, Math.min(36000, Math.round(raw.soundStart * 10) / 10));
+    if (Number.isFinite(raw.soundLen)) out.soundLen = Math.max(1, Math.min(36000, Math.round(raw.soundLen * 10) / 10));
+    out.bgGame = raw.bgGame === true;
+    out.calm = raw.calm === true;
+    out.plan = (Array.isArray(raw.plan) ? raw.plan : []).filter((p) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(p?.at) && typeof p.look === 'string' && p.look).slice(0, 4).map((p) => ({ at: p.at, look: p.look.slice(0, 32) }));
+    out.island = raw.island !== false;
+    if ([60, 120, 180].includes(raw.playMind)) out.playMind = raw.playMind;
     return out;
   }
 
@@ -323,8 +378,9 @@
     if (!targetDoc?.documentElement) return;
     const tRoot = targetDoc.documentElement;
     const s = sanitize(cfg);
-    const pal = s.palette === 'custom' ? derivePalette(s.customHex) : (PRESETS[s.palette] || PRESETS.vega);
-    const [pr, pg, pb] = hexToRgb(pal.play);
+    const pal = s.palette === 'custom' ? derivePalette(s.customHex, s.surface) : (PRESETS[s.palette] || PRESETS.vega);
+    // A black button cannot glow in black: light glow, so its edge stays visible
+    const [pr, pg, pb] = relLum(pal.play) < 0.03 ? [225, 232, 245] : hexToRgb(pal.play);
     const [ar, ag, ab] = hexToRgb(pal.accent);
 
     const isOverlayWindow =
@@ -356,7 +412,10 @@
     setAttr('data-aura-list', s.list, 'left');
     setAttr('data-aura-gamelist', s.gameList, 'normal');
     setAttr('data-aura-home', s.home, 'bento');
-    setAttr('data-aura-whatsnew', s.whatsnew, 'hide');
+    setAttr('data-aura-whatsnew', s.calm ? 'hide' : s.whatsnew, 'hide');
+    setAttr('data-lyra-calm', s.calm ? 'on' : 'off', 'off');
+    setAttr('data-lyra-isle', s.island ? 'on' : 'off', 'on');
+    setAttr('data-lyra-mind', String(s.playMind), '0');
     tRoot.classList.toggle('aura-no-ripple', !s.ripple);
 
     if (targetDoc === document) {
@@ -410,9 +469,11 @@
   const BG_MAX = 3840; // longest side kept
   const BG_LOOK = { soft: [58, 84], balanced: [36, 72], strong: [16, 60], full: [14, 30] }; // [canvas over the picture %, panel %]
 
-  function bgStore(mode, work) {
+  // One database per kind of file. The sound is the record 'current'; backgrounds are stored under their id
+  // ({ id, blob, luma, color, thumb, video, still }), the one from before there could be more is still 'current'.
+  function bgStore(mode, work, name = 'lyra-background') {
     return new Promise((resolve, reject) => {
-      const open = indexedDB.open('lyra-background', 1);
+      const open = indexedDB.open(name, 1);
       open.onupgradeneeded = () => open.result.createObjectStore('picture');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
@@ -425,6 +486,55 @@
     });
   }
 
+  const cropOf = (id) => current.bgCrop[id] || [0.5, 0.5, 1];
+  async function bgRecord(id) {
+    if (!id) return null;
+    const rec = await bgStore('readonly', (s) => s.get(id)) || await bgStore('readonly', (s) => s.get('current'));
+    return rec?.id === id ? rec : null;
+  }
+
+  // A video plays in a layer of its own above the picture; it rests while a game runs, while the window is hidden and with reduced motion
+  let bgVideo = null;
+  let bgVideoTimer = 0;
+  const gameRuns = () => {
+    for (const w of [window.opener, window]) { try { if (w?.SteamUIStore) return Boolean(w.SteamUIStore.MainRunningAppID); } catch {} }
+    return false;
+  };
+  function driveVideo() {
+    if (!bgVideo) return;
+    const rest = document.hidden || gameRuns() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rest) bgVideo.film.pause();
+    else if (bgVideo.film.paused) bgVideo.film.play().catch(() => {});
+  }
+  function dropVideo() {
+    clearInterval(bgVideoTimer);
+    document.removeEventListener('visibilitychange', driveVideo);
+    if (!bgVideo) return;
+    bgVideo.film.pause();
+    bgVideo.film.removeAttribute('src');
+    bgVideo.film.load();
+    bgVideo.box.remove();
+    URL.revokeObjectURL(bgVideo.url);
+    bgVideo = null;
+  }
+  function showVideo(blob) {
+    dropVideo();
+    const box = document.createElement('div');
+    box.id = 'lyra-bg-video';
+    box.setAttribute('aria-hidden', 'true');
+    const film = document.createElement('video');
+    Object.assign(film, { muted: true, loop: true, playsInline: true, disablePictureInPicture: true });
+    const url = film.src = URL.createObjectURL(blob);
+    film.addEventListener('playing', () => box.classList.add('is-in'), { once: true });
+    box.appendChild(film);
+    const put = () => { if (bgVideo?.box === box) document.body.prepend(box); };
+    bgVideo = { box, film, url };
+    if (document.body) put(); else document.addEventListener('DOMContentLoaded', put, { once: true });
+    driveVideo();
+    bgVideoTimer = setInterval(driveVideo, 1500);
+    document.addEventListener('visibilitychange', driveVideo);
+  }
+
   let bgShown = ''; // id of the picture on screen
   let bgWanted = '';
   let bgUrl = '';
@@ -432,22 +542,109 @@
 
   function clearBackground() {
     root.removeAttribute('data-lyra-bg');
-    for (const v of ['--lyra-bg', '--lyra-bg-dim', '--lyra-bg-panel', '--lyra-bg-blur']) root.style.removeProperty(v);
+    for (const v of ['--lyra-bg', '--lyra-bg-dim', '--lyra-bg-panel', '--lyra-bg-blur', '--lyra-bg-x', '--lyra-bg-y', '--lyra-bg-zoom']) root.style.removeProperty(v);
+    dropVideo();
     if (bgUrl) URL.revokeObjectURL(bgUrl);
     bgUrl = bgShown = '';
   }
 
+  // ---------- Every game its own background, stars and note ----------
+  // { appid: { stars, note, bg } }; bg is the id of an own background. A reset of the settings leaves this alone
+  const GAMES_KEY = 'lyra-games-v1';
+  const readGames = () => { try { const g = JSON.parse(localStorage.getItem(GAMES_KEY) || '{}'); return g && typeof g === 'object' && !Array.isArray(g) ? g : {}; } catch { return {}; } };
+  function gameInfo(appid) {
+    const g = readGames()[appid] || {};
+    return {
+      stars: Number.isInteger(g.stars) && g.stars > 0 && g.stars < 6 ? g.stars : 0,
+      note: typeof g.note === 'string' ? g.note : '',
+      bg: current.bgList.includes(g.bg) ? g.bg : '',
+    };
+  }
+  function setGameInfo(appid, part) {
+    const all = readGames();
+    const next = { ...gameInfo(appid), ...part };
+    const keep = {};
+    if (next.stars) keep.stars = next.stars;
+    if (next.note.trim()) keep.note = next.note.slice(0, 2000);
+    if (next.bg) keep.bg = next.bg;
+    if (Object.keys(keep).length) all[appid] = keep; else delete all[appid];
+    try { localStorage.setItem(GAMES_KEY, JSON.stringify(all)); } catch { return false; }
+    if ('bg' in part) applyBackground();
+    return true;
+  }
+
+  let gameNow = 0; // game page on screen
+  let routeStop = null;
+  let gameRouteTimer = 0;
+  const steamHistory = () => {
+    for (const w of [window.opener, window]) { try { const h = w?.SteamUIStore?.WindowStore?.SteamUIWindows?.find((i) => i.BrowserWindow === window)?.m_history; if (h) return h; } catch {} }
+    return null;
+  };
+  function onGameRoute() {
+    const id = Number(/^\/library\/app\/(\d+)/.exec(steamHistory()?.location?.pathname || '')?.[1]) || 0;
+    if (id === gameNow) return;
+    gameNow = id;
+    if (!disposed) applyBackground();
+  }
+  function watchGameRoute(tries = 0) {
+    const hist = steamHistory();
+    if (typeof hist?.listen === 'function') { routeStop = hist.listen(onGameRoute); onGameRoute(); return; }
+    if (tries < 80) gameRouteTimer = setTimeout(watchGameRoute, 500, tries + 1);
+  }
+  let disposed = false;
+
+  const artMissing = new Set();
+  // 'app:620' = Steam's picture of that game
+  function wantedBackground() {
+    if (!gameNow) return current.bg;
+    return gameInfo(gameNow).bg || (current.bgGame && !artMissing.has(gameNow) ? `app:${gameNow}` : current.bg);
+  }
+  // { url, luma } or null when there is no picture
+  async function gameArt(appid) {
+    const shared = (() => { try { return window.opener?.appStore ? window.opener : window; } catch { return window; } })();
+    const app = (() => { try { return shared.appStore?.GetAppOverviewByAppID?.(appid); } catch { return null; } })();
+    const urls = [];
+    for (let i = 0; i < 12 && app && gameNow === appid; i++) { // Steam reads the details of a game when its page opens
+      const u = (() => { try { return shared.appDetailsStore?.GetHeroImage?.(app)?.strHeroURL; } catch { return ''; } })();
+      if (u) { urls.push(u); break; }
+      if (!shared.appDetailsStore) break;
+      await new Promise((ok) => setTimeout(ok, 120));
+    }
+    if (appid < 2147483648) urls.push(`https://shared.steamstatic.com/store_item_assets/steam/apps/${appid}/library_hero.jpg`);
+    for (const raw of urls) {
+      let url;
+      try { url = new URL(raw, location.origin); } catch { continue; }
+      if (url.protocol !== 'https:' && url.origin !== location.origin) continue;
+      const img = new Image();
+      if (url.origin !== location.origin) img.crossOrigin = 'anonymous';
+      img.src = url.href;
+      try { await img.decode(); } catch { continue; }
+      let luma = 0.4;
+      try {
+        const ctx = new OffscreenCanvas(16, 16).getContext('2d');
+        ctx.drawImage(img, 0, 0, 16, 16);
+        const px = ctx.getImageData(0, 0, 16, 16).data;
+        luma = 0;
+        for (let i = 0; i < px.length; i += 4) luma += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 65280;
+      } catch {}
+      return { url: url.href, luma };
+    }
+    return null;
+  }
+
   async function applyBackground() {
     if (!isMainWindow) return;
-    const id = bgWanted = current.bg;
-    if (!id) { clearBackground(); return; }
+    const id = bgWanted = wantedBackground();
+    const art = id.startsWith('app:');
+    if (!id) { clearBackground(); webPic = null; sendWebLook(); return; }
     if (id !== bgShown) {
       let url = '';
       try {
-        const pic = await bgStore('readonly', (s) => s.get('current'));
+        const pic = art ? await gameArt(Number(id.slice(4))) : await bgRecord(id);
         if (bgWanted !== id) return; // changed again while loading
-        if (pic?.id !== id) { clearBackground(); return; } // browser data deleted: plain background
-        url = URL.createObjectURL(pic.blob);
+        if (art && !pic) { artMissing.add(Number(id.slice(4))); applyBackground(); return; }
+        if (!pic) { clearBackground(); return; } // browser data deleted: plain background
+        url = pic.url || URL.createObjectURL(pic.still || pic.blob);
         const img = new Image();
         img.src = url;
         await img.decode();
@@ -456,6 +653,7 @@
         [bgUrl, bgShown, bgLuma] = [url, id, pic.luma || 0];
         root.style.setProperty('--lyra-bg', `url("${url}")`);
         if (old) URL.revokeObjectURL(old);
+        if (pic.video) showVideo(pic.blob); else dropVideo();
       } catch (err) {
         if (url) URL.revokeObjectURL(url);
         console.warn('[Lyra] background', err);
@@ -464,40 +662,606 @@
     }
     // A bright picture gets more canvas colour over it, so white text stays readable
     const [dim, panel] = BG_LOOK[current.bgView];
-    const more = Math.max(0, bgLuma - 0.35) * 45;
+    const more = Math.max(0, bgLuma - 0.35) * 45 + (art ? 8 : 0);
     root.style.setProperty('--lyra-bg-dim', `${Math.round(dim + more)}%`);
+    const [x, y, zoom] = cropOf(id);
+    root.style.setProperty('--lyra-bg-x', `${x * 100}%`);
+    root.style.setProperty('--lyra-bg-y', `${y * 100}%`);
+    root.style.setProperty('--lyra-bg-zoom', String(zoom));
     root.style.setProperty('--lyra-bg-panel', `${panel}%`);
-    root.style.setProperty('--lyra-bg-blur', current.bgBlur ? '14px' : '0px');
+    root.style.setProperty('--lyra-bg-blur', current.bgBlur || art ? '14px' : '0px');
     root.setAttribute('data-lyra-bg', current.bgView);
+    sendWebLook();
   }
 
-  // Throws when the file is not a picture or cannot be stored
-  async function setBackground(file) {
-    const bmp = await createImageBitmap(file);
-    const k = Math.min(1, BG_MAX / Math.max(bmp.width, bmp.height));
+  // Store and Community are another origin: js/lyra-web-bg.js asks there, the answer goes through Steam's own channel to its page view
+  const WEB_BG_MAX = 2560;
+  const WEB_BG_PART = 60000;
+  let webView = null;
+  let webTimer = 0;
+  let webHeard = false; // a page with our script has spoken
+  let webPic = null; // { id, data } last picture handed over
+
+  const webManager = () => {
+    for (const w of [window.opener, window]) {
+      try { if (typeof w?.MainWindowBrowserManager?.m_browser?.PostMessage === 'function') return w.MainWindowBrowserManager; } catch {}
+    }
+    return null;
+  };
+  // The same view can also show other sites: they get nothing
+  const webIsSteam = () => {
+    try { return ['https://store.steampowered.com', 'https://steamcommunity.com'].includes(new URL(webManager().m_URL).origin); } catch { return false; }
+  };
+  function webPost(name, value) {
+    if (!webView || !webIsSteam()) return;
+    try { webView.PostMessage(name, JSON.stringify(value)); } catch {}
+  }
+  function sendWebLook() {
+    if (current.bg && bgShown !== current.bg) return; // comes again once the picture is decoded
+    const [dim] = BG_LOOK[current.bgView];
+    const [x, y, zoom] = cropOf(current.bg);
+    webPost('LyraBackground', { id: current.bg, view: current.bgView, dim: Math.round(dim + Math.max(0, bgLuma - 0.35) * 45), blur: current.bgBlur, x: x * 100, y: y * 100, zoom });
+  }
+  async function sendWebPicture(id) {
+    if (!id || id !== current.bg) return;
+    if (webPic?.id !== id) {
+      const rec = await bgRecord(id);
+      if (!rec) return;
+      const bmp = await createImageBitmap(rec.still || rec.blob);
+      const k = Math.min(1, WEB_BG_MAX / Math.max(bmp.width, bmp.height));
+      const canvas = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k)));
+      canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      bmp.close();
+      const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 });
+      const data = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(blob);
+      });
+      webPic = { id, data };
+    }
+    const n = Math.ceil(webPic.data.length / WEB_BG_PART);
+    for (let i = 0; i < n; i++) webPost('LyraBackgroundPart', { id, i, n, s: webPic.data.slice(i * WEB_BG_PART, (i + 1) * WEB_BG_PART) });
+  }
+  function onWebMessage(name, text) {
+    if (name !== 'LyraBackground' || webView === null) return;
+    webHeard = true;
+    let want = '';
+    try { want = String(JSON.parse(text)?.want || ''); } catch { return; }
+    if (want) sendWebPicture(want).catch((err) => console.warn('[Lyra] store background', err));
+    else sendWebLook();
+  }
+  // The first page after a start loads before Millennium is ready for it, and its content policy keeps our script out: load it once more
+  function wakeFirstPage(tries = 0) {
+    if (webHeard || !webView || !current.bg || performance.now() > 30000) return;
+    if (webManager()?.m_bLoading || !webIsSteam()) { if (tries < 20) webTimer = setTimeout(wakeFirstPage, 500, tries + 1); return; }
+    try { webView.Reload(); } catch {}
+  }
+  function linkWeb(tries = 0) {
+    const m = webManager();
+    if (!m) { if (tries < 240) webTimer = setTimeout(linkWeb, 1000, tries + 1); return; }
+    webView = m.m_browser;
+    webView.on('message', onWebMessage);
+    sendWebLook();
+    webTimer = setTimeout(wakeFirstPage, 1500);
+  }
+
+  // Main colour of a picture: the hue with the most colour in it, light enough for derivePalette
+  function pictureColor(bmp) {
+    const N = 64, BINS = 36;
+    const ctx = new OffscreenCanvas(N, N).getContext('2d');
+    ctx.drawImage(bmp, 0, 0, N, N);
+    const px = ctx.getImageData(0, 0, N, N).data;
+    const bins = Array.from({ length: BINS }, () => ({ w: 0, x: 0, y: 0, s: 0 }));
+    let vivid = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const [r, g, b, a] = [px[i], px[i + 1], px[i + 2], px[i + 3]];
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      if (a < 128 || chroma < 28) continue;
+      vivid++;
+      const [h, s] = rgbToHsl(r, g, b);
+      const w = (chroma / 255) ** 1.5; // strong colours count more than a large pale area
+      const bin = bins[Math.floor(h / (360 / BINS)) % BINS];
+      bin.w += w;
+      bin.x += w * Math.cos((h * Math.PI) / 180);
+      bin.y += w * Math.sin((h * Math.PI) / 180);
+      bin.s += w * s;
+    }
+    if (vivid < N * N * 0.02) return '#dcdfe4'; // black and white
+    // Together with its neighbours, so a colour on the edge of two bins is not split
+    const group = (i) => [i + BINS - 1, i, i + 1].map((k) => bins[k % BINS]);
+    const sum = (list, key) => list.reduce((n, bin) => n + bin[key], 0);
+    let best = 0;
+    for (let i = 1; i < BINS; i++) if (sum(group(i), 'w') > sum(group(best), 'w')) best = i;
+    const top = group(best);
+    const hue = (Math.atan2(sum(top, 'y'), sum(top, 'x')) * 180) / Math.PI;
+    return hslToHex(hue, Math.max(45, Math.min(92, sum(top, 's') / sum(top, 'w'))), 68);
+  }
+  const wearColor = (hex) => ({ palette: 'custom', customHex: hex, bgColors: true, bgOwn: current.bgOwn || `${current.palette}|${current.customHex}` });
+  function ownColors() {
+    if (!current.bgOwn) return {};
+    const [palette, customHex] = current.bgOwn.split('|');
+    return { palette, customHex, bgOwn: '' };
+  }
+  async function setBgColors(on) {
+    if (!on) { save({ ...current, ...ownColors(), bgColors: false }); return; }
+    const id = current.bg;
+    const hex = await colorOf(await bgRecord(id));
+    if (!hex || current.bg !== id) return;
+    save({ ...current, ...wearColor(hex) });
+  }
+  async function colorOf(rec) {
+    if (!rec) return '';
+    if (rec.color) return rec.color;
+    const bmp = await createImageBitmap(rec.still || rec.blob);
+    const hex = pictureColor(bmp);
+    bmp.close();
+    return hex;
+  }
+  // A colour chosen by hand wins over the one from the picture
+  function patch(partial) {
+    const next = { ...current, ...partial };
+    if (next.palette !== current.palette || next.customHex !== current.customHex) Object.assign(next, { bgColors: next.bg ? false : next.bgColors, bgOwn: '' });
+    save(next);
+  }
+
+  const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
+  const wait = (node, good, ms = 10000) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    node.addEventListener(good, () => { clearTimeout(timer); resolve(); }, { once: true });
+    node.addEventListener('error', () => { clearTimeout(timer); reject(new Error('not playable')); }, { once: true });
+  });
+  // One picture out of the video: shown until it plays, in Store and Community, and used for the colours
+  async function videoStill(file) {
+    const url = URL.createObjectURL(file);
+    const film = document.createElement('video');
+    film.muted = true;
+    film.preload = 'auto';
+    try {
+      const ready = wait(film, 'loadeddata');
+      film.src = url;
+      await ready;
+      if (!film.videoWidth) throw new Error('no picture');
+      const at = Math.min(1, (Number.isFinite(film.duration) ? film.duration : 0) / 4);
+      if (at > 0) { const there = wait(film, 'seeked'); film.currentTime = at; await there; }
+      return await createImageBitmap(film);
+    } finally { film.removeAttribute('src'); film.load(); URL.revokeObjectURL(url); }
+  }
+  async function shrink(bmp, side, quality) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
     const canvas = new OffscreenCanvas(Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k)));
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const probe = new OffscreenCanvas(32, 32).getContext('2d');
-    probe.drawImage(bmp, 0, 0, 32, 32);
-    bmp.close();
-    const px = probe.getImageData(0, 0, 32, 32).data;
-    let sum = 0;
-    for (let i = 0; i < px.length; i += 4) sum += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) * px[i + 3];
-    const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.9 });
-    const id = String(Date.now());
-    await bgStore('readwrite', (s) => s.put({ id, blob, luma: sum / (1024 * 255 * 255) }, 'current'));
-    save({ ...current, bg: id });
+    return canvas.convertToBlob({ type: 'image/webp', quality });
+  }
+  // Throws when the file is not a picture or video Steam can show
+  async function makeRecord(file, id) {
+    const video = /^video\//.test(file.type) || /\.(?:mp4|webm|m4v)$/i.test(file.name || '');
+    if (video && file.size > VIDEO_MAX_BYTES) throw new Error('too big');
+    const bmp = video ? await videoStill(file) : await createImageBitmap(file);
+    try {
+      const probe = new OffscreenCanvas(32, 32).getContext('2d');
+      probe.drawImage(bmp, 0, 0, 32, 32);
+      const px = probe.getImageData(0, 0, 32, 32).data;
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) sum += (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) * px[i + 3];
+      const still = await shrink(bmp, BG_MAX, 0.9);
+      const rec = { id, blob: still, luma: sum / (1024 * 255 * 255), color: pictureColor(bmp), thumb: await shrink(bmp, 240, 0.8) };
+      if (video) Object.assign(rec, { video: true, still, blob: new Blob([await file.arrayBuffer()], { type: file.type || 'video/mp4' }) });
+      return rec;
+    } finally { bmp.close(); }
+  }
+  // Adds files and shows the first new one. Resolves to { added, failed }; throws when none could be used
+  async function addBackgrounds(files) {
+    const ids = [];
+    let failed = 0;
+    let color = '';
+    let error = null;
+    let next = Date.now();
+    for (const file of [...files].slice(0, Math.max(0, BG_COUNT - current.bgList.length))) {
+      const id = String(next++);
+      try {
+        const rec = await makeRecord(file, id);
+        await bgStore('readwrite', (s) => s.put(rec, id));
+        color ||= rec.color;
+        ids.push(id);
+      } catch (err) { failed++; error = err; }
+    }
+    if (!ids.length) throw error || new Error('full');
+    save({ ...current, bgList: [...current.bgList, ...ids], bg: ids[0], ...(current.bgColors ? wearColor(color) : {}) });
+    return { added: ids.length, failed };
+  }
+  async function pickBackground(id) {
+    if (id === current.bg) return;
+    if (!id) { save({ ...current, ...ownColors(), bg: '' }); return; }
+    if (!current.bgList.includes(id)) return;
+    const hex = current.bgColors ? await colorOf(await bgRecord(id)).catch(() => '') : '';
+    if (!current.bgList.includes(id)) return;
+    save({ ...current, bg: id, ...(hex && current.bgColors ? wearColor(hex) : {}) });
+  }
+  // [{ id, video, thumb }] for Lyra Studio; thumb is a small picture
+  async function readBackgrounds() {
+    const out = [];
+    for (const id of current.bgList) {
+      const rec = await bgRecord(id).catch(() => null);
+      if (!rec) { out.push({ id, video: false, thumb: null }); continue; }
+      if (!rec.thumb) {
+        const bmp = await createImageBitmap(rec.still || rec.blob);
+        rec.thumb = await shrink(bmp, 240, 0.8);
+        bmp.close();
+        await bgStore('readwrite', (s) => s.put(rec, id)); // from the old place to its own
+        await bgStore('readwrite', (s) => s.delete('current'));
+      }
+      out.push({ id, video: Boolean(rec.video), thumb: rec.thumb });
+    }
+    return out;
+  }
+
+  const setCrop = (id, crop) => save({ ...current, bgCrop: { ...current.bgCrop, [id]: crop } });
+  // For the crop tool: the file itself, and the shape of the main window (which writes it down, Lyra Studio is a window of its own)
+  async function readBackground() {
+    const rec = await bgRecord(current.bg);
+    return rec && { id: rec.id, video: Boolean(rec.video), blob: rec.blob, crop: cropOf(rec.id) };
+  }
+  const SHAPE_KEY = 'lyra-window-shape';
+  let shapeTimer = 0;
+  function noteShape() {
+    clearTimeout(shapeTimer);
+    shapeTimer = setTimeout(() => {
+      if (innerWidth > 300 && innerHeight > 200) try { localStorage.setItem(SHAPE_KEY, String(innerWidth / innerHeight)); } catch {}
+    }, 300);
+  }
+  function windowShape() {
+    let n = isMainWindow ? innerWidth / innerHeight : 0;
+    try { n ||= Number(localStorage.getItem(SHAPE_KEY)); } catch {}
+    return n > 0.2 && n < 8 ? n : 16 / 9;
   }
 
   function dropBackground() {
-    bgStore('readwrite', (s) => s.delete('current')).catch(() => {});
+    bgStore('readwrite', (s) => s.clear()).catch(() => {});
   }
 
-  function removeBackground() {
-    save({ ...current, bg: '' });
-    dropBackground();
+  // One of them, or all without an id
+  async function removeBackground(id) {
+    const left = id ? current.bgList.filter((x) => x !== id) : [];
+    if (!left.length) { save({ ...current, ...ownColors(), bg: '', bgList: [], bgMix: 'off' }); dropBackground(); return; }
+    if (id === current.bg) await pickBackground(left[0]);
+    save({ ...current, bgList: current.bgList.filter((x) => x !== id) });
+    bgStore('readwrite', (s) => s.delete(id)).catch(() => {});
+  }
+
+  // Changing backgrounds, main window only. By day: the first one from 6 in the morning, the others spread over the rest of the day
+  let mixSlot = '';
+  let mixTimer = 0;
+  function mixBackground() {
+    const n = current.bgList.length;
+    if (!isMainWindow || current.bgMix !== 'day' || n < 2 || current.plan.length) { mixSlot = ''; return; }
+    const now = new Date();
+    const hour = (now.getHours() + now.getMinutes() / 60 + 18) % 24;
+    const at = Math.floor((hour / 24) * n);
+    const slot = `${at}|${current.bgList.join()}`;
+    if (slot === mixSlot) return; // one picked by hand stays until the next change
+    mixSlot = slot;
+    pickBackground(current.bgList[at]).catch((err) => console.warn('[Lyra] background', err));
+  }
+  function startMix() {
+    let fresh = true; // once per Steam start, not when only this window reloads
+    try { const w = window.opener || window; fresh = !w.__LYRA_BG_TURN__; w.__LYRA_BG_TURN__ = true; } catch {}
+    const list = current.bgList;
+    if (fresh && current.bgMix === 'start' && list.length > 1 && !current.plan.length) pickBackground(list[(list.indexOf(current.bg) + 1) % list.length]).catch((err) => console.warn('[Lyra] background', err));
+    mixBackground();
+    checkPlan();
+    mixTimer = setInterval(() => { mixBackground(); checkPlan(); if (fxKind() !== fxShown) applyFx(); }, 30000);
+  }
+
+  // ---------- Sharing the look: a short text, without pictures, sound and anything about this PC ----------
+  const SHARE_KEYS = ['palette', 'customHex', 'surface', 'veil', 'ovDock', 'header', 'urlbar', 'nav', 'bar', 'dynamic', 'list', 'gameList', 'home', 'whatsnew', 'ripple', 'intro', 'bgView', 'bgBlur', 'bgGame', 'fx', 'fxLevel', 'island'];
+  function shareCode() {
+    const out = {};
+    for (const k of SHARE_KEYS) if (current[k] !== DEFAULTS[k] && (k !== 'customHex' || current.palette === 'custom')) out[k] = current[k];
+    return `LYRA-${btoa(JSON.stringify(out)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  }
+  // ---------- Saved looks: colours, layout, effect and which background shows. Kept apart from the settings, a reset leaves them ----------
+  const LOOKS_KEY = 'lyra-looks-v1';
+  const LOOKS_MAX = 12;
+  const LOOK_KEYS = [...SHARE_KEYS, 'bg', 'bgColors', 'bgOwn'];
+  function readLooks() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LOOKS_KEY) || '[]');
+      return (Array.isArray(list) ? list : []).filter((l) => l && typeof l.name === 'string' && l.name && l.set && typeof l.set === 'object').slice(0, LOOKS_MAX);
+    } catch { return []; }
+  }
+  function writeLooks(list) {
+    try { localStorage.setItem(LOOKS_KEY, JSON.stringify(list)); } catch { return false; }
+    notify();
+    return true;
+  }
+  // A look with the same name is replaced. false: no room
+  function saveLook(name) {
+    const clean = String(name || '').trim().slice(0, 32);
+    if (!clean) return false;
+    const list = readLooks();
+    const look = { name: clean, set: Object.fromEntries(LOOK_KEYS.map((k) => [k, current[k]])) };
+    const at = list.findIndex((l) => l.name.toLowerCase() === clean.toLowerCase());
+    if (at >= 0) list[at] = look;
+    else if (list.length >= LOOKS_MAX) return false;
+    else list.push(look);
+    return writeLooks(list);
+  }
+  function dropLook(name) {
+    writeLooks(readLooks().filter((l) => l.name !== name));
+    if (current.plan.some((p) => p.look === name)) save({ ...current, plan: current.plan.filter((p) => p.look !== name) });
+  }
+  // What the settings become with this look. A background deleted meanwhile: the one on screen stays, the colours are the saved ones
+  function withLook(look) {
+    const next = { ...current };
+    for (const k of LOOK_KEYS) next[k] = look.set[k] ?? DEFAULTS[k];
+    if (next.bg && !current.bgList.includes(next.bg)) Object.assign(next, { bg: current.bg, bgColors: false, bgOwn: '' });
+    return sanitize(next);
+  }
+  function useLook(name) {
+    const look = readLooks().find((l) => l.name === name);
+    if (look) save(withLook(look));
+  }
+  // [{ name, on, bg, palette }] for Lyra Studio
+  const listLooks = () => readLooks().map((l) => {
+    const cfg = withLook(l);
+    return {
+      name: l.name,
+      on: LOOK_KEYS.every((k) => cfg[k] === current[k]),
+      bg: cfg.bg,
+      palette: cfg.palette === 'custom' ? derivePalette(cfg.customHex, cfg.surface) : PRESETS[cfg.palette],
+    };
+  });
+
+  // Looks by time of day, main window only: the last entry before now counts, before the first one it is the last of yesterday.
+  // A look picked by hand stays until the next entry
+  let planSlot = '';
+  function checkPlan() {
+    if (!isMainWindow) return;
+    const looks = readLooks();
+    const list = current.plan.filter((p) => looks.some((l) => l.name === p.look)).sort((a, b) => (a.at < b.at ? -1 : 1));
+    if (!list.length) { planSlot = ''; return; }
+    const d = new Date();
+    const now = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const p = list.filter((x) => x.at <= now).pop() || list[list.length - 1];
+    const slot = `${p.at}|${p.look}`;
+    if (slot === planSlot) return;
+    planSlot = slot;
+    useLook(p.look);
+  }
+
+  // ---------- Backup: settings, looks, notes, backgrounds and sound in one file ----------
+  // 'LYRA-BACKUP-1\n', length of the JSON (10 digits), '\n', JSON, then the files one after the other
+  const BACKUP_MARK = 'LYRA-BACKUP-1\n';
+  const BACKUP_KEYS = [LOOKS_KEY, GAMES_KEY, 'lyra-island-pins', 'lyra-countdowns-v1', 'lyra-week-v1'];
+  async function makeBackup() {
+    const parts = [];
+    let at = 0;
+    const pack = (blob) => { if (!blob) return null; parts.push(blob); at += blob.size; return [at - blob.size, blob.size, blob.type]; };
+    const head = { made: new Date().toISOString(), settings: current, keys: {}, bgs: [], sound: null };
+    for (const k of BACKUP_KEYS) { const v = localStorage.getItem(k); if (v) head.keys[k] = v; }
+    await readBackgrounds(); // gives old records their small picture and place
+    for (const id of current.bgList) {
+      const rec = await bgRecord(id);
+      if (rec) head.bgs.push({ id, luma: rec.luma, color: rec.color, video: Boolean(rec.video), blob: pack(rec.blob), thumb: pack(rec.thumb), still: rec.video ? pack(rec.still) : null });
+    }
+    if (current.sound) {
+      const rec = await bgStore('readonly', (s) => s.get('current'), 'lyra-sound');
+      if (rec?.id === current.sound) head.sound = { id: rec.id, blob: pack(rec.blob) };
+    }
+    const json = new Blob([JSON.stringify(head)]);
+    return new Blob([BACKUP_MARK, String(json.size).padStart(10, '0'), '\n', json, ...parts], { type: 'application/octet-stream' });
+  }
+  // Checks the file first; resolves to { made, backgrounds, use() }. Throws when it is not a complete backup
+  async function readBackup(file) {
+    const lead = BACKUP_MARK.length + 11;
+    const top = await file.slice(0, lead).text();
+    const size = Number(top.slice(BACKUP_MARK.length, lead - 1));
+    if (!top.startsWith(BACKUP_MARK) || !(size > 0 && size < 2e7)) throw new Error('no backup');
+    const head = JSON.parse(await file.slice(lead, lead + size).text());
+    const base = lead + size;
+    const part = (p) => {
+      if (!Array.isArray(p) || !(p[0] >= 0) || !(p[1] > 0) || base + p[0] + p[1] > file.size) throw new Error('incomplete');
+      return { from: base + p[0], to: base + p[0] + p[1], type: /^(?:image|video|audio)\/[\w.+-]+$/.test(p[2]) ? p[2] : '' };
+    };
+    const bgs = (Array.isArray(head.bgs) ? head.bgs : []).filter((b) => /^\d{1,16}$/.test(b?.id)).slice(0, BG_COUNT)
+      .map((b) => ({ id: b.id, luma: Number(b.luma) || 0, color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#8fd0ff', video: b.video === true, blob: part(b.blob), thumb: b.thumb && part(b.thumb), still: b.video === true ? part(b.still) : null }));
+    const sound = head.sound && /^\d{1,16}$/.test(head.sound.id) ? { id: head.sound.id, blob: part(head.sound.blob) } : null;
+    const keys = {};
+    for (const k of BACKUP_KEYS) if (typeof head.keys?.[k] === 'string') { JSON.parse(head.keys[k]); keys[k] = head.keys[k]; }
+    if (!head.settings || typeof head.settings !== 'object') throw new Error('no settings');
+    const load = async (p) => (p ? new Blob([await file.slice(p.from, p.to).arrayBuffer()], { type: p.type }) : null);
+    async function use() {
+      for (const b of bgs) {
+        const rec = { id: b.id, luma: b.luma, color: b.color, blob: await load(b.blob), thumb: await load(b.thumb) };
+        if (b.video) Object.assign(rec, { video: true, still: await load(b.still) });
+        await bgStore('readwrite', (s) => s.put(rec, b.id));
+      }
+      if (sound) { const blob = await load(sound.blob); await bgStore('readwrite', (s) => s.put({ id: sound.id, blob }, 'current'), 'lyra-sound'); }
+      const old = current.bgList;
+      for (const k of BACKUP_KEYS) { if (keys[k]) localStorage.setItem(k, keys[k]); else localStorage.removeItem(k); }
+      const has = (id) => bgs.some((b) => b.id === id);
+      const raw = head.settings;
+      stopSound();
+      save({ ...raw, bg: has(raw.bg) ? raw.bg : '', bgList: (Array.isArray(raw.bgList) ? raw.bgList : []).filter(has), ...(sound ? {} : { sound: '', soundName: '' }) });
+      for (const id of old) if (!has(id)) bgStore('readwrite', (s) => s.delete(id)).catch(() => {});
+    }
+    return { made: String(head.made || ''), backgrounds: bgs.length, use };
+  }
+
+  // ---------- Effect over the background: its script is only loaded once one is wanted ----------
+  let fxLoad = null;
+  let fxShown = 'off';
+  function fxKind() {
+    if (current.calm) return 'off';
+    if (current.fx !== 'season') return current.fx;
+    const m = new Date().getMonth();
+    return m < 2 || m === 11 ? 'snow' : m < 5 ? 'petals' : m < 8 ? 'fireflies' : 'leaves';
+  }
+  function applyFx() {
+    if (!isMainWindow) return;
+    fxShown = fxKind();
+    if (window.__LYRA_FX__) { window.__LYRA_FX__.set(fxShown, current.fxLevel, gameRuns); return; }
+    if (fxShown === 'off' || fxLoad || !SELF_SRC) return;
+    const el = fxLoad = document.createElement('script');
+    el.src = new URL('lyra-fx.js', SELF_SRC).href;
+    el.addEventListener('load', () => { fxLoad = null; if (document.body) applyFx(); else document.addEventListener('DOMContentLoaded', applyFx, { once: true }); });
+    el.addEventListener('error', () => { fxLoad = null; console.warn('[Lyra] effect script'); });
+    (document.head || root).appendChild(el);
+  }
+
+  // false when the text holds no look
+  function useCode(text) {
+    const m = /LYRA-([A-Za-z0-9_-]{2,2000})/.exec(String(text || ''));
+    if (!m) return false;
+    let raw;
+    try { raw = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return false; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    const safe = sanitize(raw); // unknown values fall back to the defaults
+    patch(Object.fromEntries(SHARE_KEYS.map((k) => [k, safe[k]])));
+    return true;
+  }
+
+  // ---------- Own welcome sound (played by js/lyra-intro.js when Steam opens) ----------
+  const SOUND_MAX_BYTES = 40 * 1024 * 1024;
+  const SOUND_VOL = { low: 0.25, normal: 0.55, high: 1 };
+  let soundNow = null;
+  let soundInfo = { id: '', length: 0, peaks: null };
+  let soundTurn = 0; // a newer play or stop overtakes one that is still loading
+  // The main window and the Studio window each have this file: only one of them plays, both know it
+  let soundElsewhere = false;
+  const soundTalk = new BroadcastChannel('lyra-sound');
+  const soundSay = (word) => { try { soundTalk.postMessage(word); } catch {} };
+  const soundChanged = () => window.dispatchEvent(new Event('lyra-sound'));
+  soundTalk.onmessage = (e) => {
+    if (e.data === 'stop' || e.data === 'on') endSound();
+    soundElsewhere = e.data === 'on';
+    soundChanged();
+  };
+
+  function endSound() {
+    if (!soundNow) return false;
+    const { audio, url, timer } = soundNow;
+    soundNow = null;
+    clearInterval(timer);
+    audio.pause();
+    URL.revokeObjectURL(url);
+    return true;
+  }
+  function stopSound() {
+    soundTurn++;
+    if (endSound()) soundSay('off');
+    else if (soundElsewhere) soundSay('stop');
+    soundElsewhere = false;
+    soundChanged();
+  }
+  const soundOn = () => Boolean(soundNow) || soundElsewhere;
+
+  const metadata = (audio) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), 8000);
+    audio.onloadedmetadata = () => { clearTimeout(timer); if (audio.duration > 0) resolve(audio.duration); else reject(new Error('empty')); };
+    audio.onerror = () => { clearTimeout(timer); reject(new Error('not playable')); };
+  });
+
+  // Loudness along the song in n steps (0 to 1), for the drawing; null when the file cannot be read that way
+  async function readPeaks(blob, length, n = 240) {
+    if (!(length > 0) || length > 1200) return null; // long files: too much memory for a drawing
+    try {
+      const buf = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(await blob.arrayBuffer());
+      const data = buf.getChannelData(0);
+      const step = data.length / n;
+      const peaks = Array.from({ length: n }, (_, i) => {
+        let sum = 0, k = 0;
+        for (let j = Math.floor(i * step); j < Math.floor((i + 1) * step); j++, k++) sum += data[j] * data[j];
+        return Math.sqrt(sum / Math.max(1, k));
+      });
+      const top = Math.max(...peaks) || 1;
+      return peaks.map((p) => p / top);
+    } catch { return null; }
+  }
+
+  // { length, peaks } of the stored song
+  async function readSound() {
+    const id = current.sound;
+    if (!id) return { length: 0, peaks: null };
+    if (soundInfo.id === id) return soundInfo;
+    const rec = await bgStore('readonly', (s) => s.get('current'), 'lyra-sound');
+    if (rec?.id !== id) return { length: 0, peaks: null };
+    const url = URL.createObjectURL(rec.blob);
+    try {
+      const got = await metadata(new Audio(url));
+      const length = Number.isFinite(got) ? got : 0;
+      soundInfo = { id, length, peaks: await readPeaks(rec.blob, length) };
+      return soundInfo;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  // Second of the song that is heard now; -1 when this window plays nothing
+  const soundAt = () => (soundNow ? soundNow.audio.currentTime : -1);
+
+  // part: { from, long } to hear another part than the saved one
+  async function playSound(part) {
+    const id = current.sound;
+    if (!id) return false;
+    const turn = ++soundTurn;
+    const rec = await bgStore('readonly', (s) => s.get('current'), 'lyra-sound');
+    if (rec?.id !== id || current.sound !== id || turn !== soundTurn) return false;
+    endSound();
+    const from = part?.from ?? current.soundStart;
+    const long = part?.long ?? current.soundLen;
+    const url = URL.createObjectURL(rec.blob);
+    const audio = new Audio(url);
+    const loud = SOUND_VOL[current.soundVol];
+    audio.volume = from ? 0 : loud; // in the middle of a song: a short fade in instead of a crack
+    const me = soundNow = { audio, url, timer: 0 };
+    const done = () => { if (soundNow === me) stopSound(); };
+    audio.addEventListener('ended', done);
+    try {
+      if (from) { await metadata(audio); if (from < audio.duration) audio.currentTime = from; }
+      if (soundNow !== me) return false;
+      await audio.play();
+    } catch (err) {
+      if (soundNow !== me) return false; // stopped or replaced meanwhile
+      stopSound();
+      throw err;
+    }
+    if (soundNow !== me) return false;
+    const begin = audio.currentTime;
+    const out = Math.min(2, long / 3);
+    me.timer = setInterval(() => {
+      const at = audio.currentTime - begin;
+      if (at >= long) { done(); return; }
+      audio.volume = loud * Math.max(0, Math.min(1, from ? at / 0.4 : 1, (long - at) / out));
+    }, 50);
+    soundElsewhere = false;
+    soundSay('on');
+    soundChanged();
+    return true;
+  }
+
+  // Throws when Steam cannot play the file or it cannot be stored
+  async function setSound(file) {
+    if (file.size > SOUND_MAX_BYTES) throw new Error('too big');
+    const url = URL.createObjectURL(file);
+    try {
+      await metadata(new Audio(url));
+    } finally { URL.revokeObjectURL(url); }
+    const id = String(Date.now());
+    const blob = new Blob([await file.arrayBuffer()], { type: file.type });
+    await bgStore('readwrite', (s) => s.put({ id, blob }, 'current'), 'lyra-sound');
+    save({ ...current, sound: id, soundName: file.name, soundStart: 0, soundLen: DEFAULTS.soundLen });
+  }
+
+  function dropSound() {
+    stopSound();
+    bgStore('readwrite', (s) => s.delete('current'), 'lyra-sound').catch(() => {});
+  }
+
+  function removeSound() {
+    save({ ...current, sound: '', soundName: '', soundStart: 0, soundLen: DEFAULTS.soundLen });
+    dropSound();
   }
 
   // Context menus and toasts: apply the palette/surface and follow later changes, nothing else. Steam creates the menu
@@ -540,7 +1304,10 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch {}
     applyToDocument(document, current);
     applyBackground();
+    applyFx();
     notify();
+    mixBackground();
+    checkPlan();
     scheduleRootColorSync();
     scheduleStoreSync();
   }
@@ -606,7 +1373,7 @@
   async function syncRootColors() {
     if (!isMainWindow) return; // single writer; other windows reach it via the storage event
     if (rootSyncBusy) return scheduleRootColorSync();
-    const pal = current.palette === 'custom' ? derivePalette(current.customHex) : (PRESETS[current.palette] || PRESETS.vega);
+    const pal = current.palette === 'custom' ? derivePalette(current.customHex, current.surface) : (PRESETS[current.palette] || PRESETS.vega);
     const base = obsidianBaseline();
     const surf = SURFACE_ROOT[current.surface] || {};
     const pairs = ROOT_SYNC_MAP.map(([name, key]) => [name, String(pal[key] || '').toLowerCase()])
@@ -641,17 +1408,21 @@
   }
 
   function onStorage(e) {
+    if (e.key === GAMES_KEY) { applyBackground(); return; }
     if (e.key !== STORAGE_KEY && e.key !== null) return;
     current = readSettings();
     applyToDocument(document, current);
     applyBackground();
+    applyFx();
     notify();
+    mixBackground();
+    checkPlan();
     scheduleRootColorSync();
     if (isMainWindow) scheduleStoreSync();
   }
   window.addEventListener('storage', onStorage);
   applyBackground();
-  if (isMainWindow) { scheduleRootColorSync(2500); scheduleStoreSync(); }
+  if (isMainWindow) { applyFx(); noteShape(); window.addEventListener('resize', noteShape); startMix(); watchGameRoute(); linkWeb(); scheduleRootColorSync(2500); scheduleStoreSync(); }
 
   // ---------- Lazy Studio UI Loader (zero boot cost until first click) ----------
   let uiLoadPromise = null;
@@ -798,11 +1569,34 @@
     readWebState,
     setWebCondition,
     get: () => ({ ...current }),
-    set: (key, val) => save({ ...current, [key]: val }),
-    patch: (partial) => save({ ...current, ...partial }),
-    setBackground,
+    set: (key, val) => patch({ [key]: val }),
+    patch,
+    setBgColors,
+    addBackgrounds,
+    pickBackground,
+    readBackgrounds,
+    readBackground,
+    setCrop,
+    windowShape,
     removeBackground,
-    reset: () => { save({ ...DEFAULTS }); dropBackground(); return resetWebConditions(); },
+    listLooks,
+    saveLook,
+    useLook,
+    dropLook,
+    gameInfo,
+    setGameInfo,
+    makeBackup,
+    readBackup,
+    shareCode,
+    useCode,
+    setSound,
+    removeSound,
+    playSound,
+    stopSound,
+    soundOn,
+    readSound,
+    soundAt,
+    reset: () => { save({ ...DEFAULTS }); dropBackground(); dropSound(); return resetWebConditions(); },
     subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
     open: openStudio,
   };
@@ -933,7 +1727,19 @@
   window.__AURA_STUDIO_CLEANUP__ = () => {
     clearTimeout(rootSyncTimer);
     clearTimeout(storeSyncTimer);
+    clearTimeout(webTimer);
+    clearInterval(mixTimer);
+    clearTimeout(shapeTimer);
+    disposed = true;
+    clearTimeout(gameRouteTimer);
+    try { routeStop?.(); } catch {}
+    window.__LYRA_FX__?.stop();
+    delete window.__LYRA_FX__;
+    window.removeEventListener('resize', noteShape);
+    webView = null;
     bgWanted = '';
+    stopSound();
+    soundTalk.close();
     clearBackground();
     if (injectRaf) cancelAnimationFrame(injectRaf);
     mo?.disconnect();

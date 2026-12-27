@@ -8,12 +8,8 @@
   window.__PB_APP__ = true;
 
   const root = document.documentElement;
-  const LANG = (() => {
-    let raw = '';
-    try { raw = root.lang || navigator.language || ''; } catch {}
-    return /^it/i.test(String(raw)) ? 'it' : 'en';
-  })();
-  const LOCALE = LANG === 'it' ? 'it-IT' : 'en-US';
+  const LANG = /^de/i.test(document.documentElement.lang || navigator.language || '') ? 'de' : 'en';
+  const LOCALE = LANG === 'de' ? 'de-DE' : 'en-US';
   const I18N = Object.freeze({
     en: Object.freeze({
       inLibrary: 'In your library',
@@ -56,46 +52,46 @@
       reviewsNav: 'Reviews',
       similar: 'Similar',
     }),
-    it: Object.freeze({
-      inLibrary: 'Nella tua libreria',
-      notAvailable: 'Non ancora disponibile',
-      notForSale: 'Non acquistabile',
-      play: 'Gioca',
-      playFree: 'Gioca gratis',
-      buy: 'Acquista',
-      wishlist: 'Lista dei desideri',
-      played: 'giocate',
-      lastTwoWeeks: 'ultime 2 sett.',
-      ofReviews: (n) => `di ${n} recensioni`,
-      positive: 'positive',
-      reviews: 'recensioni',
-      last30Days: 'ultimi 30 giorni',
-      achievements: 'achievement',
-      unmuteTrailer: 'Attiva audio trailer',
-      muteTrailer: 'Disattiva audio trailer',
-      pauseTrailer: 'Metti in pausa trailer',
-      playTrailer: 'Riproduci trailer',
-      close: 'Chiudi',
-      prev: 'Precedente',
-      next: 'Successivo',
+    de: Object.freeze({
+      inLibrary: 'In deiner Bibliothek',
+      notAvailable: 'Noch nicht erhältlich',
+      notForSale: 'Nicht zu kaufen',
+      play: 'Spielen',
+      playFree: 'Kostenlos spielen',
+      buy: 'Kaufen',
+      wishlist: 'Wunschliste',
+      played: 'gespielt',
+      lastTwoWeeks: 'letzte 2 Wochen',
+      ofReviews: (n) => `von ${n} Rezensionen`,
+      positive: 'positiv',
+      reviews: 'Rezensionen',
+      last30Days: 'letzte 30 Tage',
+      achievements: 'Errungenschaften',
+      unmuteTrailer: 'Ton an',
+      muteTrailer: 'Ton aus',
+      pauseTrailer: 'Trailer anhalten',
+      playTrailer: 'Trailer abspielen',
+      close: 'Schließen',
+      prev: 'Zurück',
+      next: 'Weiter',
       trailers: 'Trailer',
-      screenshots: 'Screenshot',
-      youSave: 'Risparmi',
-      onSale: 'In offerta',
-      ends: 'Scadenza',
-      endsIn: (v) => `tra ${v}`,
-      historicalLow: 'Minimo storico',
-      lowestEver: 'Prezzo più basso di sempre',
-      seenOn: (at, d, n) => `${at ? 'già visto' : 'visto'} il ${d}${n > 1 ? ` · ${n} volte` : ''}`,
-      yourActivity: 'La tua attività',
-      media: 'Media',
-      aboutGame: 'Informazioni sul gioco',
-      sysReq: 'Requisiti di sistema',
-      overview: 'Panoramica',
-      info: 'Info',
-      requirements: 'Requisiti',
-      reviewsNav: 'Recensioni',
-      similar: 'Simili',
+      screenshots: 'Screenshots',
+      youSave: 'Du sparst',
+      onSale: 'Im Angebot',
+      ends: 'Endet',
+      endsIn: (v) => `in ${v}`,
+      historicalLow: 'Bisheriger Tiefstpreis',
+      lowestEver: 'So günstig wie nie',
+      seenOn: (at, d, n) => `${at ? 'gab es schon' : 'zuletzt'} am ${d}${n > 1 ? ` · ${n}-mal` : ''}`,
+      yourActivity: 'Deine Aktivität',
+      media: 'Bilder & Videos',
+      aboutGame: 'Über dieses Spiel',
+      sysReq: 'Systemanforderungen',
+      overview: 'Übersicht',
+      info: 'Infos',
+      requirements: 'Systemanforderungen',
+      reviewsNav: 'Rezensionen',
+      similar: 'Ähnliche Spiele',
     }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
@@ -235,7 +231,7 @@
     const hours = txt($('.hours_played'));
     const soon = Boolean($('#game_area_purchase .game_area_comingsoon'));
     return {
-      name: txt($(APP_SEL.appTitle)) || document.title.replace(/ su Steam$| on Steam$/, ''),
+      name: txt($(APP_SEL.appTitle)) || document.title.replace(/ (?:su|on|auf|bei) Steam$/, ''),
       devs: $$('#developers_list a').map(txt).filter(Boolean),
       date: txt($('.release_date .date')),
       tags: $$('.glance_tags a.app_tag').map(txt).filter(Boolean).slice(0, 3),
@@ -248,7 +244,7 @@
       hours: hours.match(/\d[\d.,]*[.,]\d+/g) || hours.match(/\d[\d.,]*/g) || [],
       final,
       // Steam's own free-game block, or a price of 0; the words are only a fallback
-      free: Boolean(box?.querySelector('#freeGameBtn, [id^="game_area_purchase_section_free_"]')) || (priced ? Number(priced.dataset.priceFinal) === 0 : /grat|free/i.test(final)),
+      free: Boolean(box?.querySelector('#freeGameBtn, [id^="game_area_purchase_section_free_"]')) || (priced ? Number(priced.dataset.priceFinal) === 0 : /grat|free|kostenlos/i.test(final)),
       soon,
       // Nothing to buy and no release ahead: withdrawn, or not sold in this country (Steam's notice says which)
       gone: !boxes.length && !soon,
@@ -354,8 +350,8 @@
   function navStats(d) {
     const items = [];
     if (d.owned && d.hours.length) {
-      items.push([`${d.hours[d.hours.length - 1]} h`, t('played'), true]);
-      if (d.hours.length > 1) items.push([`${d.hours[0]} h`, t('lastTwoWeeks')]);
+      items.push([`${d.hours[d.hours.length - 1]} ${LANG === 'de' ? 'Std.' : 'h'}`, t('played'), true]);
+      if (d.hours.length > 1) items.push([`${d.hours[0]} ${LANG === 'de' ? 'Std.' : 'h'}`, t('lastTwoWeeks')]);
     }
     if (d.all?.pct != null) items.push([`${d.all.pct}%`, d.all.count ? t('ofReviews')(d.all.count) : t('positive'), false, d.all.tone]);
     else if (d.all?.count) items.push([d.all.count, t('reviews')]);
@@ -627,7 +623,7 @@
     card.innerHTML =
       `<div class="pb-deal-top"><span class="pb-deal-k">${esc(save > 0 ? t('youSave') : t('onSale'))}</span><b class="pb-deal-save">${esc(save > 0 ? money(save, d.orig) : d.final)}</b><span class="pb-deal-pct">${esc(d.pct)}</span></div>` +
       '<dl class="pb-deal-rows">' +
-      (until ? `<div><dt>${esc(t('ends'))}</dt><dd>${esc(until.replace(/^.*?(?:termina|ends)\s+(il giorno |in data |il |on )?/i, ''))}</dd></div>` : '') +
+      (until ? `<div><dt>${esc(t('ends'))}</dt><dd>${esc(until.replace(/^.*?(?:termina|ends|endet)\s+(il giorno |in data |il |on |am )?/i, ''))}</dd></div>` : '') +
       (d.clock ? `<div class="pb-deal-clock" hidden><dt>${esc(t('ends'))}</dt><dd></dd></div>` : '') +
       `<div class="pb-deal-low" hidden><dt>${esc(t('historicalLow'))}</dt><dd></dd></div>` +
       '</dl>';

@@ -16,10 +16,10 @@
 
   // [short label under the icon, accessible name]
   const TEXT = {
-    it: {
-      steam: ['Menu', 'Menu di Steam'], studio: ['Tema', 'Lyra Studio, impostazioni del tema'], restart: ['Riavvia', 'Riavvia Steam'], news: ['Novità', 'Novità da Steam'],
-      bell: ['Notifiche', 'Notifiche'], account: ['', 'Account'], add: ['Aggiungi', 'Aggiungi un gioco'], downloads: ['Download', 'Gestisci i download'],
-      friends: ['Amici', 'Amici e chat'], vr: ['', 'Modalità VR'], bigPicture: ['', 'Modalità Big Picture'], back: ['', 'Indietro'], forward: ['', 'Avanti'],
+    de: {
+      steam: ['Menü', 'Steam-Menü'], studio: ['Theme', 'Lyra Studio, Einstellungen'], restart: ['Neustart', 'Steam neu starten'], news: ['News', 'Neuigkeiten von Steam'],
+      bell: ['Meldungen', 'Benachrichtigungen'], account: ['', 'Account'], add: ['Spiel +', 'Spiel hinzufügen'], downloads: ['Downloads', 'Downloads verwalten'],
+      friends: ['Freunde', 'Freunde und Chat'], vr: ['', 'VR-Modus'], bigPicture: ['', 'Big-Picture-Modus'], back: ['', 'Zurück'], forward: ['', 'Vor'],
     },
     en: {
       steam: ['Menu', 'Steam menu'], studio: ['Theme', 'Lyra Studio, theme settings'], restart: ['Restart', 'Restart Steam'], news: ['News', 'Steam news'],

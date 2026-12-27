@@ -24,20 +24,10 @@
 
   const LANG = (() => {
     let raw = '';
-    try {
-      const sh = (() => { try { return window.opener || null; } catch { return null; } })();
-      raw =
-        window.LocalizationManager?.m_strLanguage ||
-        sh?.LocalizationManager?.m_strLanguage ||
-        new URLSearchParams(location.search).get('LANGUAGE') ||
-        root.lang ||
-        navigator.language ||
-        '';
-    } catch {}
-    return /^it/i.test(String(raw)) ? 'it' : 'en';
+    try { raw = window.LocalizationManager?.m_strLanguage || window.opener?.LocalizationManager?.m_strLanguage || root.lang || navigator.language || ''; } catch {}
+    return /^(?:de|german)/i.test(String(raw)) ? 'de' : 'en';
   })();
-  const IS_IT = LANG === 'it';
-  const LOCALE = IS_IT ? 'it-IT' : 'en-US';
+  const LOCALE = LANG === 'de' ? 'de-DE' : 'en-US';
 
   const I18N = Object.freeze({
     en: Object.freeze({
@@ -68,35 +58,41 @@
       yesterday: 'Yesterday',
       daysAgo: (n) => `${n} days ago`,
       weeksAgo: (n) => `${n} weeks ago`,
+      homeName: 'Lyra Library Home',
+      h: 'h',
+      min: 'min',
     }),
-    it: Object.freeze({
-      continuePlaying: 'Continua a giocare',
-      running: 'In esecuzione',
-      installed: 'Installato',
-      inLibrary: 'In libreria',
-      play: 'Gioca',
-      stop: 'Ferma',
-      stopSure: 'Confermi?',
-      stopWarn: 'I progressi non salvati andranno persi',
-      install: 'Installa',
-      gamePage: 'Pagina gioco',
-      lastTwoWeeks: 'Ultime 2 settimane',
-      replayTag: 'Attività libreria',
-      hoursUnit: 'ore giocate',
-      minsUnit: 'minuti giocati',
-      noRecentPlay: 'Nessuna attività recente',
-      topGamePrefix: 'Top:',
-      totalHoursLbl: 'Ore totali',
-      games2w: 'Giochi (2 sett)',
-      installedLbl: 'Installati',
-      libraryTotal: 'Totale libreria',
-      recentlyPlayed: 'Giocati di recente',
-      totalPlaytime: (h) => `${h} totali`,
-      neverPlayed: 'Mai avviato',
-      today: 'Oggi',
-      yesterday: 'Ieri',
-      daysAgo: (n) => `${n} giorni fa`,
-      weeksAgo: (n) => `${n} settimane fa`,
+    de: Object.freeze({
+      continuePlaying: 'Weiterspielen',
+      running: 'Läuft gerade',
+      installed: 'Installiert',
+      inLibrary: 'In der Bibliothek',
+      play: 'Spielen',
+      stop: 'Beenden',
+      stopSure: 'Sicher?',
+      stopWarn: 'Was nicht gespeichert ist, geht verloren',
+      install: 'Installieren',
+      gamePage: 'Spielseite',
+      lastTwoWeeks: 'Letzte 2 Wochen',
+      replayTag: 'Dein Rückblick',
+      hoursUnit: 'Stunden gespielt',
+      minsUnit: 'Minuten gespielt',
+      noRecentPlay: 'In letzter Zeit nichts gespielt',
+      topGamePrefix: 'Am meisten:',
+      totalHoursLbl: 'Insgesamt',
+      games2w: 'Spiele (2 Wo.)',
+      installedLbl: 'Installiert',
+      libraryTotal: 'Alle Spiele',
+      recentlyPlayed: 'Zuletzt gespielt',
+      totalPlaytime: (h) => `${h} insgesamt`,
+      neverPlayed: 'Noch nie gespielt',
+      today: 'Heute',
+      yesterday: 'Gestern',
+      daysAgo: (n) => `Vor ${n} Tagen`,
+      weeksAgo: (n) => `Vor ${n} Wochen`,
+      homeName: 'Startseite der Bibliothek von Lyra',
+      h: 'Std.',
+      min: 'Min.',
     }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
@@ -123,10 +119,10 @@
   const CDN = (id) => `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}`;
   const fmtPlaytime = (minutes) => {
     const m = Math.max(0, Number(minutes) || 0);
-    if (m <= 0) return '0 h';
-    if (m < 60) return `${Math.round(m)} min`;
+    if (m <= 0) return `0 ${t('h')}`;
+    if (m < 60) return `${Math.round(m)} ${t('min')}`;
     const h = m / 60;
-    return `${h >= 100 ? Math.round(h).toLocaleString(LOCALE) : (Math.round(h * 10) / 10).toLocaleString(LOCALE)} h`;
+    return `${h >= 100 ? Math.round(h).toLocaleString(LOCALE) : (Math.round(h * 10) / 10).toLocaleString(LOCALE)} ${t('h')}`;
   };
   const dateFmtShort = (() => { try { return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' }); } catch { return null; } })();
   const dateFmtFull = (() => { try { return new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return null; } })();
@@ -524,7 +520,7 @@
 
     const el = existing || document.createElement('section');
     el.className = 'pb-home';
-    el.setAttribute('aria-label', 'Lyra Library Home');
+    el.setAttribute('aria-label', t('homeName'));
     el.innerHTML = `
       <div class="pb-home-bento">
         <article class="pb-home-hero">

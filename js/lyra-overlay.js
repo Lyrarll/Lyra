@@ -39,18 +39,6 @@
   };
 
   const L10N = {
-    it: {
-      game: 'Gioco',
-      session: 'Sessione attuale',
-      since: 'dalle',
-      total: 'Ore totali',
-      weeks: '2s',
-      ach: 'Obiettivi',
-      net: 'Server e rete',
-      online: 'Steam Online · Sessione locale',
-      offline: 'Modalità Offline',
-      min: 'min',
-    },
     en: {
       game: 'Game',
       session: 'Current session',
@@ -62,6 +50,20 @@
       online: 'Steam Online · Local session',
       offline: 'Offline mode',
       min: 'min',
+      h: 'h',
+    },
+    de: {
+      game: 'Spiel',
+      session: 'Diese Sitzung',
+      since: 'seit',
+      total: 'Spielzeit insgesamt',
+      weeks: '2 Wo.',
+      ach: 'Errungenschaften',
+      net: 'Server & Netzwerk',
+      online: 'Steam online · Lokale Sitzung',
+      offline: 'Offline-Modus',
+      min: 'Min.',
+      h: 'Std.',
     },
   };
 
@@ -73,16 +75,16 @@
   }
 
   const lang = (() => {
-    let l = '';
+    let raw = '';
     try {
-      l = document.documentElement.lang || navigator.language || 'en';
+      raw = (W.LocalizationManager && W.LocalizationManager.m_strLanguage) || document.documentElement.lang || navigator.language || '';
     } catch (e) {
-      l = 'en';
+      /* English */
     }
-    return /^it/i.test(l) ? 'it' : 'en';
+    return /^(?:de|german)/i.test(String(raw)) ? 'de' : 'en';
   })();
   const T = L10N[lang];
-  const locale = lang === 'it' ? 'it-IT' : 'en-US';
+  const locale = lang === 'de' ? 'de-DE' : 'en-US';
 
   const q = (sel, root) => {
     if (!sel) return null;
@@ -252,13 +254,13 @@
     m = Math.max(0, Math.floor(m));
     if (m < 60) return m + ' ' + T.min;
     const h = Math.floor(m / 60);
-    return h + ' h ' + String(m % 60).padStart(2, '0') + ' ' + T.min;
+    return h + ' ' + T.h + ' ' + String(m % 60).padStart(2, '0') + ' ' + T.min;
   };
 
   const fmtHours = (m) => {
     m = Math.max(0, Math.round(m));
     if (m < 60) return m + ' ' + T.min;
-    return (m / 60).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' h';
+    return (m / 60).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ' + T.h;
   };
 
   const fmtClock = (sec) => {

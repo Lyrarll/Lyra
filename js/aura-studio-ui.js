@@ -9,7 +9,7 @@
   const API = window.__AURA_STUDIO__;
   if (!API) return;
 
-  const LANG = API.LANG === 'it' ? 'it' : 'en';
+  const LANG = API.LANG === 'de' ? 'de' : 'en';
   const I18N = Object.freeze({
     en: Object.freeze({
       tabAppearance: 'Appearance',
@@ -25,19 +25,130 @@
       moodObsidian: 'Midnight · Signature',
       moodCool: 'Neon · Cool',
       moodWarm: 'Warm',
-      bgTitle: 'Background picture',
-      bgDesc: 'Use your own picture behind the Library and Downloads. It stays on this PC. Store and Community keep their own background.',
-      bgKw: 'background picture image wallpaper photo own custom',
-      bgChoose: 'Choose picture',
+      bgTitle: 'Backgrounds',
+      bgDesc: 'Your own pictures or short videos (mp4, webm) behind the whole window, up to 12. They stay on this PC. Store and Community show a video as a picture.',
+      bgKw: 'background video moving several picture image wallpaper photo own custom',
+      bgChoose: 'Choose files',
+      bgAdd: 'Add',
+      bgClear: 'Remove all',
+      bgFull12: 'All 12 places are taken',
+      bgSome: (n) => n === 1 ? '1 file does not work' : `${n} files do not work`,
+      bgListTitle: 'Your backgrounds',
+      bgListDesc: 'Click one to show it. A video rests while you play a game.',
+      bgUse: (n) => `Show background ${n}`,
+      bgDrop: (n) => `Remove background ${n}`,
+      bgVideo: 'Video',
+      bgNone: 'None',
+      bgGameTitle: 'Background per game',
+      bgGameDesc: 'On a game page the picture of that game becomes the background. In “Your rating” on the page you can give a game one of your own backgrounds instead.',
+      bgGameKw: 'background game page library hero picture per game',
+      fxSeason: 'Season',
+      fxPetals: 'Petals',
+      fxLeaves: 'Leaves',
+      planTitle: 'Looks by time',
+      planDesc: 'Lyra switches to a look by itself at the time you set. While this is in use, backgrounds do not change automatically on top of it.',
+      planKw: 'time schedule clock day night look automatic evening',
+      planAdd: 'Add a time',
+      planTime: 'Time',
+      planDrop: 'Remove this time',
+      calmTitle: 'Quiet mode',
+      calmDesc: 'Hides offers, news, friends in the island and effects. The moon in the island does the same.',
+      calmKw: 'quiet calm focus offers news friends effects hide',
+      backTitle: 'Backup',
+      backDesc: 'All of Lyra in one file: settings, looks, notes, pinned games, pictures, videos and sound. Loading a backup replaces what is there now.',
+      backKw: 'backup save restore export import file new pc',
+      backMake: 'Save backup',
+      backLoad: 'Load backup',
+      backBusy: 'Working …',
+      backDone: 'Saved',
+      backFail: 'Did not work',
+      backBad: 'Not a Lyra backup',
+      backSure: 'Replace everything?',
+      backUsed: 'Loaded',
+      fxTitle: 'Effect',
+      fxDesc: 'Moves over your background. Shows best with a background of your own at “Full” strength. It rests while you play. Store and Community do not show it.',
+      fxKw: 'effect snow rain stars fireflies particles animation background',
+      fxSnow: 'Snow',
+      fxRain: 'Rain',
+      fxStars: 'Stars',
+      fxFire: 'Fireflies',
+      fxLevelTitle: 'Effect strength',
+      fxLevelDesc: 'More to the right means more of it.',
+      looksTitle: 'Your looks',
+      looksDesc: 'Saves colors, layout, effect and the background on screen under a name. Click a look to switch to it. The same name replaces it.',
+      looksKw: 'look looks save preset profile switch theme',
+      looksName: 'Name of the look',
+      looksSave: 'Save current look',
+      looksFull: '12 is the limit',
+      looksUse: (n) => `Switch to ${n}`,
+      looksDrop: (n) => `Delete ${n}`,
+      looksSure: 'Delete?',
+      looksNew: (n) => `Look ${n}`,
+      cropTitle: 'Visible part',
+      cropDesc: 'The frame is your Steam window. Drag it to where you want it, pull a corner to zoom in. Every background keeps its own part.',
+      cropKw: 'crop cut part position move zoom frame video picture background',
+      cropFrame: 'Visible part, move it with the arrow keys',
+      cropZoom: 'Zoom',
+      cropReset: 'Center',
+      bgMixTitle: 'Change automatically',
+      bgMixDesc: 'At every Steam start the next one, or spread over the day: the first from 6 in the morning, the others after it.',
+      bgMixKw: 'background change automatic rotate day night start slideshow',
+      bgMixStart: 'Every start',
+      bgMixDay: 'Time of day',
+      mindTitle: 'Playtime reminder',
+      mindDesc: 'While a game runs, the island shows how long. Lyra can also remind you with a Steam message, again after the same time.',
+      mindKw: 'playtime time reminder break hours island',
+      mindH: (n) => `${n} h`,
+      shareTitle: 'Share your look',
+      shareDesc: 'Copies your colors and layout as a short code for friends with Lyra. Pictures, videos and sound are not included.',
+      shareKw: 'share look settings export import code friends copy',
+      shareCopy: 'Copy code',
+      shareCopied: 'Copied',
+      shareFail: 'Could not copy',
+      useTitle: 'Use a code',
+      useDesc: 'Paste a code from a friend. Your own colors and layout are replaced, your backgrounds and your sound stay.',
+      usePlace: 'LYRA-…',
+      useBtn: 'Apply',
+      useBad: 'This code does not work',
       bgChange: 'Change',
       bgRemove: 'Remove',
       bgBusy: 'Loading…',
       bgFail: 'This file does not work',
+      bgColorsTitle: 'Colors from the picture',
+      bgColorsDesc: 'Lyra uses the main color of your picture for buttons and accents. Turn it off to get your old colors back.',
+      bgColorsKw: 'colors automatic picture background accent',
+      surfMid: 'Midnight',
+      surfOled: 'OLED Pure',
+      surfTwi: 'Twilight',
+      on: 'On',
+      off: 'Off',
+      soundPlay: 'Preview',
       bgShowTitle: 'Picture strength',
       bgShowDesc: 'How clearly the picture shows behind the panels.',
       bgSoft: 'Subtle',
       bgStrong: 'Strong',
       bgFull: 'Full',
+      soundTitle: 'Welcome sound',
+      soundDesc: 'Your own sound when Steam opens. It stays on this PC. Below you set which part of a song plays.',
+      soundStop: 'Stop',
+      soundCutTitle: 'Part of the song',
+      soundCutDesc: 'Drag the bright part to move it, drag its edges to make it longer or shorter. You hear it when you let go.',
+      soundCutKw: 'length duration start seconds trim cut part song',
+      soundFrom: 'Start',
+      soundLong: 'Length',
+      soundEnd: 'End',
+      soundLess: 'less',
+      soundMore: 'more',
+      soundKw: 'welcome sound music audio startup song mp3 own custom',
+      soundChoose: 'Choose sound',
+      soundVolTitle: 'Sound volume',
+      soundVolDesc: 'How loud your welcome sound plays.',
+      soundLow: 'Quiet',
+      soundNormal: 'Normal',
+      soundHigh: 'Loud',
+      isleTitle: 'Island',
+      isleDesc: 'Clock in the title bar, with progress while downloading and your playtime in a game. Click it for downloads, your games, a random game and the current offers. Games from your wishlist come first if your wishlist is public.',
+      isleKw: 'random game dice wishlist island clock time games offers sale specials downloads',
       bgBlurTitle: 'Blur the picture',
       bgBlurDesc: 'Softens the picture, which keeps text calmer to read.',
       surfTitle: 'Surface',
@@ -131,7 +242,7 @@
       kind_new: 'New',
       kind_better: 'Improved',
       kind_fix: 'Fixed',
-      brandSub: 'Version 1.0.0 · Studio',
+      brandSub: 'Version 1.0.1 · Studio',
       searchPlaceholder: 'Search settings…',
       resetAll: 'Reset all',
       confirmReset: 'Confirm reset',
@@ -181,175 +292,286 @@
       fineTuning: 'Fine tuning',
       layoutDashboard: 'Layout & Dashboard',
     }),
-    it: Object.freeze({
-      tabAppearance: 'Aspetto',
-      tabAppearanceSub: 'Palette colori, profondità della superficie, header e feedback visivo.',
-      tabLibrary: 'Libreria',
-      tabLibrarySub: 'Posizione e densità della lista giochi, dashboard Home Bento e scaffale Novità.',
-      tabWeb: 'Negozio & Community',
-      tabWebTitle: 'Negozio e Community',
-      tabWebSub: 'Controlli Frame 0 gestiti nativamente da Millennium senza rallentare le pagine.',
-      tabShortcuts: 'Scorciatoie & Info',
-      tabShortcutsTitle: 'Scorciatoie e Accesso Rapido',
-      tabShortcutsSub: 'Accesso veloce a Millennium, Impostazioni Steam e scorciatoie da tastiera.',
-      moodObsidian: 'Mezzanotte · Firma',
-      moodCool: 'Neon · Freddi',
-      moodWarm: 'Caldi',
-      bgTitle: 'Immagine di sfondo',
-      bgDesc: 'Usa una tua immagine dietro Libreria e Download. Resta su questo PC. Negozio e Community mantengono il loro sfondo.',
-      bgKw: 'sfondo immagine foto wallpaper personalizzato',
-      bgChoose: 'Scegli immagine',
-      bgChange: 'Cambia',
-      bgRemove: 'Rimuovi',
-      bgBusy: 'Caricamento…',
-      bgFail: 'Questo file non funziona',
-      bgShowTitle: 'Intensità immagine',
-      bgShowDesc: 'Quanto si vede l’immagine dietro i pannelli.',
-      bgSoft: 'Leggera',
-      bgStrong: 'Forte',
-      bgFull: 'Intera',
-      bgBlurTitle: 'Sfoca l’immagine',
-      bgBlurDesc: 'Ammorbidisce l’immagine e rende il testo più riposante.',
-      surfTitle: 'Superficie',
-      surfDesc: 'Scegli la profondità dello sfondo per client, Libreria e menu.',
-      surfKw: 'superficie oled nero obsidian twilight tema sfondo',
-      veilTitle: 'Sfondo Overlay (Shift+Tab)',
-      veilDesc: 'Regola la trasparenza dello sfondo sopra il gioco. Si applica subito, anche con OLED e Twilight.',
-      veilKw: 'overlay shift tab velo sfondo trasparenza opacita gioco',
-      veilLight: 'Chiaro',
-      veilBalanced: 'Bilanciato',
-      veilDark: 'Scuro',
-      dockTitle: 'Plancia Overlay (Shift+Tab)',
-      dockDesc: 'Aggancia la plancia Shift+Tab (orologio, sessione, ore di gioco, obiettivi, rete, esci) a sinistra o a destra, oppure mantieni la barra classica in alto.',
-      dockKw: 'overlay shift tab plancia dock lato sinistra destra alto hud telemetria',
-      dockTop: 'In alto',
-      barTitle: 'Posizione della barra',
-      barDesc: 'In alto è l’header classico. A sinistra diventa una barra verticale di sole icone, che lascia più altezza a ogni pagina: i nomi compaiono passandoci sopra.',
-      barKw: 'posizione barra header laterale lato sinistra alto verticale colonna icone navigazione',
-      topOnly: 'Vale solo con la barra in alto.',
-      headerTitle: 'Header',
-      headerDesc: 'Etichette accanto alle icone nella capsula centrale. Con Normale le etichette passano a sole icone da sole quando manca spazio.',
-      headerKw: 'header capsula etichette icone testo barra superiore',
-      headerNormal: 'Normale',
-      headerIcons: 'Solo icone',
-      urlTitle: 'URL nell’header',
-      urlDesc: 'Mostra o nasconde la barra URL (con aggiorna ed estensioni) nell’header. Off libera lo spazio; la ricerca del Negozio si sposta a destra. Per il Negozio serve riavviare Steam.',
-      urlDescLeft: 'Mostra o nasconde la barra URL (con aggiorna ed estensioni) sopra le pagine web.',
-      urlKw: 'url barra indirizzo header ricerca negozio nascondi',
-      navTitle: 'Posizione navigazione',
-      navDesc: 'Dove stanno Negozio, Libreria, Comunità e Profilo. Sinistra: subito dopo i pulsanti Steam e impostazioni, con l’URL al centro. Centro: la navigazione al centro e l’URL a sinistra.',
-      navKw: 'navigazione pillole capsula sinistra centro posizione header negozio libreria',
-      left: 'Sinistra',
-      right: 'Destra',
-      center: 'Centro',
-      dynTitle: 'Living Game Aura',
-      dynDesc: 'Adatta dinamicamente accenti e glow dell’header ai colori del gioco aperto in Libreria.',
-      dynKw: 'living game aura dinamico colori gioco copertina',
-      dynAria: 'Colore dinamico dal gioco',
-      ripTitle: 'Effetto Ripple Material 3',
-      ripDesc: 'Onda tattile morbida al clic sui tab dell’header e sui pulsanti delle finestre.',
-      ripKw: 'ripple onda animazione clic material',
-      ripAria: 'Effetto onda al clic',
-      listTitle: 'Posizione lista giochi',
-      listDesc: 'Sposta istantaneamente la barra laterale dei giochi a sinistra o a destra.',
-      listKw: 'lista giochi sidebar sinistra destra colonna',
-      densTitle: 'Densità lista giochi',
-      densDesc: 'Compatta usa righe più basse e icone più piccole per mostrare circa il 30% di giochi in più. Utile con librerie grandi.',
-      densKw: 'lista giochi compatta densita righe altezza sidebar piccola',
-      densNormal: 'Normale',
-      densCompact: 'Compatta',
-      homeTitle: 'Dashboard Home Libreria',
-      homeDesc: 'Usa la dashboard Bento con statistiche e Continua oppure la Home nativa di Steam.',
-      homeKw: 'home libreria dashboard bento steam statistiche',
-      newsTitle: 'Scaffale "Novità"',
-      newsDesc: 'Mostra o nascondi la fascia degli aggiornamenti in cima alla Home della Libreria.',
-      newsKw: 'novita whats new aggiornamenti scaffale',
-      hidden: 'Nascosto',
-      visible: 'Visibile',
-      webAutoTitle: 'Trailer autoplay (/app/)',
-      webAutoDesc: 'Riproduce il trailer in background nella pagina gioco oppure mostra solo la copertina.',
-      webAutoOn: 'Attivo',
-      webAutoCover: 'Solo copertina',
-      webAutoKw: 'trailer autoplay video copertina negozio',
-      webBlurTitle: 'Sfocatura sfondo Hero (/app/)',
-      webBlurDesc: 'Mantiene nitido lo sfondo nelle pagine gioco dello Store oppure sfoca trailer e copertina.',
-      webBlurSharp: 'Nitido',
-      webBlurSoft: 'Sfocato',
-      webBlurKw: 'blur sfocatura nitido sfondo hero video negozio app',
-      webMasonryTitle: 'Masonry Community Hub',
-      webMasonryDesc: 'Griglia Bento a 4 colonne sull’Hub Community oppure griglia standard di Steam.',
-      webMasonryBento: 'Bento 4 col',
-      webMasonryGrid: 'Griglia',
-      webMasonryKw: 'masonry community hub griglia bento',
-      webPerfTitle: 'Performance chip Community',
-      webPerfDesc: 'Ultra Fast toglie le ultime sfocature nelle pagine Hub e Workshop (intestazione e pulsante per tornare su), per uno scroll più leggero.',
-      webPerfBal: 'Bilanciato',
-      webPerfFast: 'Ultra Fast',
-      webPerfKw: 'performance blur chip ultra fast workshop hub',
-      introTitle: 'Animazione di avvio',
-      introDesc: 'Una lira di luce nei tuoi colori mentre Steam si prepara. Clicca o premi un tasto per saltarla.',
-      introKw: 'avvio animazione intro lira corde splash',
-      introPlay: 'Anteprima',
-      introAria: 'Animazione di avvio',
-      curtainTitle: 'Avvio pulito',
-      curtainDesc: 'Niente lampo della finestra normale di Steam. Aggiungi -silent al collegamento di Steam: Steam si carica nascosto e Lyra apre la finestra quando è pronta. Se è attivo, Steam apre la finestra anche quando parte con Windows.',
-      curtainKw: 'avvio pulito silent lampo flash nascosto barra collegamento',
-      tabNews: 'Novità',
-      tabNewsSub: 'Cosa è cambiato in Lyra, versione per versione.',
-      newsLoading: 'Caricamento…',
-      newsError: 'Impossibile caricare le novità.',
-      kind_new: 'Nuovo',
-      kind_better: 'Migliorato',
-      kind_fix: 'Corretto',
-      brandSub: 'Versione 1.0.0 · Studio',
-      searchPlaceholder: 'Cerca impostazioni…',
-      resetAll: 'Ripristina tutto',
-      confirmReset: 'Conferma ripristino',
-      close: 'Chiudi',
-      closeTip: 'Chiudi (Esc)',
-      colorsPalette: 'Colori e Palette',
-      custom: 'Personalizzato',
-      customColorTip: 'Scegli un colore personalizzato',
-      customColorTitle: 'Colore personalizzato',
-      customColorDesc: 'Deriva automaticamente CTA, contenitori, glow e contrasto leggibile.',
-      pickArea: 'Saturazione e luminosità',
-      pickHue: 'Tonalità',
-      pickHex: 'Codice esadecimale',
-      pickRed: 'Rosso',
-      pickGreen: 'Verde',
-      pickBlue: 'Blu',
-      saving: 'Salvataggio…',
-      savedRestart: 'Salvato · Riavvia Steam per applicare le modifiche Web',
-      saveError: 'Errore salvataggio',
-      saved: 'Salvato',
-      loadingMillennium: 'Caricamento stato Millennium…',
-      apiMissing: 'API Millennium non rilevata',
-      activateTheme: 'Attiva Lyra in Millennium per modificare le opzioni Web',
-      directWebOpts: 'Opzioni Web dirette (Store & Community)',
-      webDescActive: 'Le modifiche vengono salvate direttamente in Millennium. Per applicare le opzioni Web (Store e Community) è necessario riavviare Steam.',
-      webDescInactive: 'Puoi comunque gestirle dal pannello Millennium › Temi › ▾ Modifica tema.',
-      restartSteam: 'Riavvia Steam',
-      restartSteamDesc: 'Chiude Steam e lo riapre. Così si caricano anche le modifiche al tema.',
-      restartConfirm: 'Clicca di nuovo',
-      openMillennium: 'Apri Millennium',
-      webControlsLabel: 'Controlli Store & Community',
-      quickAccess: 'Accesso Rapido',
-      open: 'Apri',
-      millenniumRowTitle: 'Millennium › Temi & Plugin',
-      millenniumRowDesc: 'Gestisci temi, plugin, Quick CSS e opzioni Web.',
-      steamSettingsTitle: 'Impostazioni Steam',
-      steamSettingsDesc: 'Account, download, interfaccia e schermo.',
-      shortcutsLabel: 'Scorciatoie da tastiera',
-      openStudioTitle: 'Apri Lyra Studio',
-      openStudioDesc: 'Richiama questa finestra da qualsiasi pagina di Steam.',
-      quickSearchTitle: 'Ricerca rapida giochi',
-      quickSearchDesc: 'Porta il focus nella barra di ricerca della Libreria.',
-      searchResults: 'Risultati ricerca',
-      filterFor: (q) => `Filtro attivo per "${q}"`,
-      clientSettingsLive: 'Impostazioni Client (live)',
-      noSettingsFound: 'Nessuna impostazione trovata.',
-      fineTuning: 'Regolazione fine',
-      layoutDashboard: 'Layout e Dashboard',
+    de: Object.freeze({
+      tabAppearance: 'Aussehen',
+      tabAppearanceSub: 'Farben, Hintergrund, Leiste und Sound.',
+      tabLibrary: 'Bibliothek',
+      tabLibrarySub: 'Spieleliste, Startseite der Bibliothek und Neuigkeiten.',
+      tabWeb: 'Shop & Community',
+      tabWebTitle: 'Shop & Community',
+      tabWebSub: 'Einstellungen für die Seiten von Shop und Community. Millennium speichert sie.',
+      tabShortcuts: 'Kürzel & Infos',
+      tabShortcutsTitle: 'Tastenkürzel & Schnellzugriff',
+      tabShortcutsSub: 'Schnell zu Millennium und den Steam-Einstellungen, dazu alle Tastenkürzel.',
+      moodObsidian: 'Mitternacht',
+      moodCool: 'Kühl',
+      moodWarm: 'Warm',
+      bgTitle: 'Hintergründe',
+      bgDesc: 'Deine eigenen Bilder oder kurzen Videos (mp4, webm) hinter dem ganzen Fenster, bis zu 12. Sie bleiben auf diesem PC. Shop und Community zeigen ein Video als Bild.',
+      bgKw: 'hintergrund hintergründe video bewegt mehrere bild foto wallpaper eigenes',
+      bgChoose: 'Dateien auswählen',
+      bgAdd: 'Hinzufügen',
+      bgClear: 'Alle entfernen',
+      bgFull12: 'Alle 12 Plätze sind belegt',
+      bgSome: (n) => n === 1 ? '1 Datei geht nicht' : `${n} Dateien gehen nicht`,
+      bgListTitle: 'Deine Hintergründe',
+      bgListDesc: 'Klick einen an, um ihn zu zeigen. Ein Video pausiert, während du spielst.',
+      bgUse: (n) => `Hintergrund ${n} zeigen`,
+      bgDrop: (n) => `Hintergrund ${n} entfernen`,
+      bgVideo: 'Video',
+      bgNone: 'Ohne',
+      bgGameTitle: 'Hintergrund pro Spiel',
+      bgGameDesc: 'Auf der Seite eines Spiels wird dessen Bild zum Hintergrund. Unter „Deine Wertung“ kannst du einem Spiel dort auch einen eigenen Hintergrund geben.',
+      bgGameKw: 'hintergrund spiel spieleseite bibliothek bild pro spiel',
+      fxSeason: 'Jahreszeit',
+      fxPetals: 'Blüten',
+      fxLeaves: 'Blätter',
+      planTitle: 'Looks nach Uhrzeit',
+      planDesc: 'Lyra wechselt zur eingestellten Uhrzeit von selbst zu einem Look. Solange du das nutzt, wechseln die Hintergründe nicht zusätzlich automatisch.',
+      planKw: 'uhrzeit zeitplan tag nacht abend look automatisch wechseln',
+      planAdd: 'Uhrzeit hinzufügen',
+      planTime: 'Uhrzeit',
+      planDrop: 'Diese Uhrzeit entfernen',
+      calmTitle: 'Ruhemodus',
+      calmDesc: 'Blendet Angebote, Neuigkeiten, die Freunde in der Insel und Effekte aus. Der Mond in der Insel macht dasselbe.',
+      calmKw: 'ruhe ruhemodus fokus angebote neuigkeiten freunde effekte ausblenden',
+      backTitle: 'Sicherung',
+      backDesc: 'Alles von Lyra in einer Datei: Einstellungen, Looks, Notizen, angeheftete Spiele, Bilder, Videos und Sound. Eine geladene Sicherung ersetzt, was jetzt da ist.',
+      backKw: 'sicherung backup speichern wiederherstellen export import datei neuer pc',
+      backMake: 'Sicherung speichern',
+      backLoad: 'Sicherung laden',
+      backBusy: 'Moment …',
+      backDone: 'Gespeichert',
+      backFail: 'Hat nicht geklappt',
+      backBad: 'Keine Lyra-Sicherung',
+      backSure: 'Alles ersetzen?',
+      backUsed: 'Geladen',
+      fxTitle: 'Effekt',
+      fxDesc: 'Bewegt sich über deinem Hintergrund. Am besten zu sehen mit eigenem Hintergrund und Stärke „Voll“. Er pausiert, während du spielst. Im Shop und in der Community ist er nicht zu sehen.',
+      fxKw: 'effekt effekte schnee regen sterne glühwürmchen animation hintergrund',
+      fxSnow: 'Schnee',
+      fxRain: 'Regen',
+      fxStars: 'Sterne',
+      fxFire: 'Glühwürmchen',
+      fxLevelTitle: 'Stärke des Effekts',
+      fxLevelDesc: 'Weiter rechts heißt mehr davon.',
+      looksTitle: 'Deine Looks',
+      looksDesc: 'Speichert Farben, Aufbau, Effekt und den gezeigten Hintergrund unter einem Namen. Klick einen Look an, um zu wechseln. Derselbe Name ersetzt ihn.',
+      looksKw: 'look looks speichern vorlage profil wechseln design',
+      looksName: 'Name des Looks',
+      looksSave: 'Look speichern',
+      looksFull: 'Mehr als 12 geht nicht',
+      looksUse: (n) => `Zu ${n} wechseln`,
+      looksDrop: (n) => `${n} löschen`,
+      looksSure: 'Löschen?',
+      looksNew: (n) => `Look ${n}`,
+      cropTitle: 'Ausschnitt',
+      cropDesc: 'Der Rahmen ist dein Steam-Fenster. Zieh ihn dahin, wo du ihn haben willst, und zieh an einer Ecke, um näher heranzugehen. Jeder Hintergrund merkt sich seinen eigenen Ausschnitt.',
+      cropKw: 'ausschnitt zuschneiden crop position verschieben zoom rahmen video bild hintergrund',
+      cropFrame: 'Ausschnitt, mit den Pfeiltasten verschieben',
+      cropZoom: 'Zoom',
+      cropReset: 'Zurücksetzen',
+      bgMixTitle: 'Automatisch wechseln',
+      bgMixDesc: 'Bei jedem Steam-Start der nächste oder über den Tag verteilt: der erste ab 6 Uhr morgens, danach die anderen.',
+      bgMixKw: 'hintergrund wechseln automatisch tageszeit tag nacht start',
+      bgMixStart: 'Bei jedem Start',
+      bgMixDay: 'Nach Tageszeit',
+      mindTitle: 'Spielzeit-Erinnerung',
+      mindDesc: 'Während ein Spiel läuft, zeigt die Insel, wie lange schon. Auf Wunsch erinnert dich Lyra mit einer Steam-Meldung, nach derselben Zeit wieder.',
+      mindKw: 'spielzeit zeit erinnerung pause stunden insel',
+      mindH: (n) => `${n} Std.`,
+      shareTitle: 'Deinen Look teilen',
+      shareDesc: 'Kopiert deine Farben und deinen Aufbau als kurzen Code für Freunde, die Lyra haben. Bilder, Videos und Sound sind nicht dabei.',
+      shareKw: 'teilen look einstellungen export import code freunde kopieren',
+      shareCopy: 'Code kopieren',
+      shareCopied: 'Kopiert',
+      shareFail: 'Kopieren ging nicht',
+      useTitle: 'Code einfügen',
+      useDesc: 'Füg den Code von Freunden ein. Er ersetzt deine Farben und deinen Aufbau. Deine Hintergründe und dein Sound bleiben.',
+      usePlace: 'LYRA-…',
+      useBtn: 'Übernehmen',
+      useBad: 'Dieser Code geht nicht',
+      bgChange: 'Ändern',
+      bgRemove: 'Entfernen',
+      bgBusy: 'Lädt…',
+      bgFail: 'Diese Datei geht nicht',
+      bgColorsTitle: 'Farben aus dem Bild',
+      bgColorsDesc: 'Lyra nimmt die Hauptfarbe deines Bilds für Knöpfe und Akzente. Schaltest du es aus, kommen deine alten Farben zurück.',
+      bgColorsKw: 'farben automatisch bild hintergrund akzent',
+      bgShowTitle: 'Stärke des Bilds',
+      bgShowDesc: 'Wie deutlich das Bild hinter den Flächen zu sehen ist.',
+      bgSoft: 'Dezent',
+      bgStrong: 'Stark',
+      bgFull: 'Voll',
+      soundTitle: 'Willkommens-Sound',
+      soundDesc: 'Dein eigener Sound, wenn Steam aufgeht. Er bleibt auf diesem PC. Darunter stellst du ein, welcher Teil spielt.',
+      soundStop: 'Stopp',
+      soundCutTitle: 'Teil des Lieds',
+      soundCutDesc: 'Zieh den hellen Teil, um ihn zu verschieben. Zieh an den Rändern, um ihn länger oder kürzer zu machen. Beim Loslassen hörst du ihn.',
+      soundCutKw: 'länge dauer start sekunden schneiden kürzen lied teil',
+      soundFrom: 'Start',
+      soundLong: 'Länge',
+      soundEnd: 'Ende',
+      soundLess: 'weniger',
+      soundMore: 'mehr',
+      soundKw: 'willkommen sound musik ton start lied song mp3 eigener',
+      soundChoose: 'Sound auswählen',
+      soundVolTitle: 'Lautstärke',
+      soundVolDesc: 'Wie laut dein Willkommens-Sound spielt.',
+      soundLow: 'Leise',
+      soundNormal: 'Normal',
+      soundHigh: 'Laut',
+      isleTitle: 'Insel',
+      isleDesc: 'Uhr in der Titelleiste, beim Laden mit Fortschritt, im Spiel mit Spielzeit. Ein Klick zeigt Downloads, deine Spiele, ein Zufallsspiel und die Angebote. Spiele von deiner Wunschliste stehen vorn, wenn die Liste öffentlich ist.',
+      isleKw: 'zufallsspiel zufall würfel wunschliste insel uhr zeit spiele angebote downloads herunterladen',
+      bgBlurTitle: 'Bild weichzeichnen',
+      bgBlurDesc: 'Macht das Bild unscharf, damit sich Text ruhiger liest.',
+      surfTitle: 'Grundton',
+      surfDesc: 'Wie dunkel Fenster, Bibliothek und Menüs sind.',
+      surfKw: 'grundton oled schwarz mitternacht dämmerung hintergrund dunkel',
+      surfMid: 'Mitternacht',
+      surfOled: 'Tiefschwarz',
+      surfTwi: 'Dämmerung',
+      veilTitle: 'Overlay-Hintergrund (Umschalt+Tab)',
+      veilDesc: 'Wie stark das Spiel hinter dem Overlay abgedunkelt wird. Gilt sofort.',
+      veilKw: 'overlay umschalt shift tab hintergrund durchsichtig dunkel spiel',
+      veilLight: 'Hell',
+      veilBalanced: 'Mittel',
+      veilDark: 'Dunkel',
+      dockTitle: 'Overlay-Leiste (Umschalt+Tab)',
+      dockDesc: 'Wo im Overlay die Leiste mit Uhr, Spielzeit, Erfolgen, Netzwerk und Beenden sitzt: links, rechts oder wie früher oben.',
+      dockKw: 'overlay umschalt shift tab leiste seite links rechts oben',
+      dockTop: 'Oben',
+      barTitle: 'Position der Leiste',
+      barDesc: 'Oben ist die normale Leiste. Links ist eine schmale Leiste mit Symbolen, die jeder Seite mehr Höhe lässt. Die Namen siehst du, wenn du darauf zeigst.',
+      barKw: 'leiste position seite links oben senkrecht symbole navigation',
+      topOnly: 'Gilt nur für die Leiste oben.',
+      headerTitle: 'Beschriftung',
+      headerDesc: 'Namen neben den Symbolen in der Leiste. Bei „Normal“ verschwinden sie nur, wenn der Platz knapp wird.',
+      headerKw: 'leiste beschriftung symbole text oben header',
+      headerNormal: 'Normal',
+      headerIcons: 'Nur Symbole',
+      urlTitle: 'Adresse in der Leiste',
+      urlDesc: 'Zeigt oder versteckt die Adresse mit Neu laden und Erweiterungen. Aus schafft Platz, die Shop-Suche rückt dann nach rechts. Im Shop gilt es nach einem Steam-Neustart.',
+      urlDescLeft: 'Zeigt oder versteckt die Adresse mit Neu laden und Erweiterungen über den Webseiten.',
+      urlKw: 'url adresse leiste header suche shop verstecken',
+      navTitle: 'Position der Navigation',
+      navDesc: 'Wo Shop, Bibliothek, Community und Profil sitzen. Links: gleich neben Steam und den Einstellungen. Mitte: in der Mitte, die Adresse rückt nach links.',
+      navKw: 'navigation links mitte position leiste shop bibliothek',
+      left: 'Links',
+      right: 'Rechts',
+      center: 'Mitte',
+      on: 'An',
+      off: 'Aus',
+      dynTitle: 'Farben des Spiels',
+      dynDesc: 'Die Leiste leuchtet in den Farben des Spiels, das in der Bibliothek offen ist.',
+      dynKw: 'farben spiel dynamisch leuchten cover living game aura',
+      dynAria: 'Farben des Spiels',
+      ripTitle: 'Welle beim Klicken',
+      ripDesc: 'Eine sanfte Welle, wenn du auf Reiter und Knöpfe klickst.',
+      ripKw: 'welle klick animation ripple material',
+      ripAria: 'Welle beim Klicken',
+      listTitle: 'Position der Spieleliste',
+      listDesc: 'Schiebt die Liste deiner Spiele nach links oder rechts.',
+      listKw: 'spieleliste seite links rechts spalte',
+      densTitle: 'Höhe der Spieleliste',
+      densDesc: 'Kompakt hat niedrigere Zeilen und kleinere Symbole und zeigt etwa 30 % mehr Spiele. Gut bei vielen Spielen.',
+      densKw: 'spieleliste kompakt dicht zeilen höhe klein',
+      densNormal: 'Normal',
+      densCompact: 'Kompakt',
+      homeTitle: 'Startseite der Bibliothek',
+      homeDesc: 'Die Startseite von Lyra mit Statistik und „Weiterspielen“ oder die normale von Steam.',
+      homeKw: 'startseite bibliothek bento steam statistik',
+      newsTitle: 'Reihe „Neuigkeiten“',
+      newsDesc: 'Zeigt oder versteckt die Neuigkeiten oben auf der Startseite der Bibliothek.',
+      newsKw: 'neuigkeiten updates reihe news',
+      hidden: 'Versteckt',
+      visible: 'Sichtbar',
+      webAutoTitle: 'Trailer automatisch abspielen',
+      webAutoDesc: 'Spielt auf Spielseiten im Shop den Trailer im Hintergrund ab oder zeigt nur das Bild.',
+      webAutoOn: 'An',
+      webAutoCover: 'Nur Bild',
+      webAutoKw: 'trailer video automatisch bild shop',
+      webBlurTitle: 'Hintergrund der Spielseiten',
+      webBlurDesc: 'Lässt Trailer und Bild hinter den Spielseiten im Shop scharf oder zeichnet sie weich.',
+      webBlurSharp: 'Scharf',
+      webBlurSoft: 'Weich',
+      webBlurKw: 'unscharf weich scharf hintergrund video shop',
+      webMasonryTitle: 'Raster in der Community',
+      webMasonryDesc: 'Vier Spalten auf den Community-Seiten der Spiele oder das normale Raster von Steam.',
+      webMasonryBento: '4 Spalten',
+      webMasonryGrid: 'Normal',
+      webMasonryKw: 'raster spalten community hub',
+      webPerfTitle: 'Tempo in der Community',
+      webPerfDesc: '„Schnell“ nimmt auf Community- und Workshop-Seiten die letzten Unschärfen weg. Das Scrollen wird leichter.',
+      webPerfBal: 'Normal',
+      webPerfFast: 'Schnell',
+      webPerfKw: 'tempo leistung schnell unschärfe workshop community',
+      introTitle: 'Startanimation',
+      introDesc: 'Eine Lyra aus Licht in deinen Farben, während Steam lädt. Ein Klick oder eine Taste überspringt sie.',
+      introKw: 'start animation intro lyra saiten',
+      introPlay: 'Ansehen',
+      introAria: 'Startanimation',
+      soundPlay: 'Anhören',
+      curtainTitle: 'Sauberer Start',
+      curtainDesc: 'Kein kurzes Aufblitzen des normalen Steam-Fensters. Häng dafür -silent an deine Steam-Verknüpfung: Steam lädt versteckt, und Lyra öffnet das Fenster, wenn alles fertig ist. Ist das an, öffnet sich Steam auch beim Start mit Windows.',
+      curtainKw: 'start sauber silent aufblitzen versteckt verknüpfung',
+      tabNews: 'Neuigkeiten',
+      tabNewsSub: 'Was sich in Lyra geändert hat, Version für Version.',
+      newsLoading: 'Lädt…',
+      newsError: 'Die Neuigkeiten konnten nicht geladen werden.',
+      kind_new: 'Neu',
+      kind_better: 'Besser',
+      kind_fix: 'Behoben',
+      brandSub: 'Version 1.0.1 · Studio',
+      searchPlaceholder: 'Einstellungen suchen…',
+      resetAll: 'Alles zurücksetzen',
+      confirmReset: 'Wirklich zurücksetzen?',
+      close: 'Schließen',
+      closeTip: 'Schließen (Esc)',
+      colorsPalette: 'Farben',
+      custom: 'Eigene',
+      customColorTip: 'Eigene Farbe auswählen',
+      customColorTitle: 'Eigene Farbe',
+      customColorDesc: 'Lyra macht daraus passende Farben für Knöpfe, Flächen und Leuchten und achtet darauf, dass Text lesbar bleibt.',
+      pickArea: 'Sättigung und Helligkeit',
+      pickHue: 'Farbton',
+      pickHex: 'Farbcode',
+      pickRed: 'Rot',
+      pickGreen: 'Grün',
+      pickBlue: 'Blau',
+      saving: 'Speichert…',
+      savedRestart: 'Gespeichert · Gilt nach einem Steam-Neustart',
+      saveError: 'Speichern hat nicht geklappt',
+      saved: 'Gespeichert',
+      loadingMillennium: 'Frage Millennium ab…',
+      apiMissing: 'Millennium wurde nicht gefunden',
+      activateTheme: 'Schalte Lyra in Millennium ein, um diese Einstellungen zu ändern',
+      directWebOpts: 'Shop und Community',
+      webDescActive: 'Änderungen werden in Millennium gespeichert. Sie gelten nach einem Steam-Neustart.',
+      webDescInactive: 'Du findest sie auch in Millennium › Themes › ▾ Theme bearbeiten.',
+      restartSteam: 'Steam neu starten',
+      restartSteamDesc: 'Schließt Steam und öffnet es wieder. So werden auch Änderungen am Theme geladen.',
+      restartConfirm: 'Nochmal klicken',
+      openMillennium: 'Millennium öffnen',
+      webControlsLabel: 'Seiten von Shop & Community',
+      quickAccess: 'Schnellzugriff',
+      open: 'Öffnen',
+      millenniumRowTitle: 'Millennium › Themes & Plugins',
+      millenniumRowDesc: 'Themes, Plugins, Quick CSS und Web-Einstellungen verwalten.',
+      steamSettingsTitle: 'Steam-Einstellungen',
+      steamSettingsDesc: 'Account, Downloads, Oberfläche und Anzeige.',
+      shortcutsLabel: 'Tastenkürzel',
+      openStudioTitle: 'Lyra Studio öffnen',
+      openStudioDesc: 'Öffnet dieses Fenster von jeder Steam-Seite aus.',
+      quickSearchTitle: 'Spiel schnell suchen',
+      quickSearchDesc: 'Springt in die Suche der Bibliothek.',
+      searchResults: 'Suchergebnisse',
+      filterFor: (q) => `Gesucht: „${q}“`,
+      clientSettingsLive: 'Einstellungen (gelten sofort)',
+      noSettingsFound: 'Keine Einstellung gefunden.',
+      fineTuning: 'Feineinstellungen',
+      layoutDashboard: 'Aufbau & Startseite',
     }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
@@ -372,6 +594,7 @@
     sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/></svg>`,
     video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
     grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    sound: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
     key: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>`,
     lyra: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="ly-mark-studio" x1="5" y1="1" x2="19" y2="23" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:var(--aura-accent,#8fd0ff)"/><stop offset="1" style="stop-color:var(--aura-play-bg,#1f6ae0)"/></linearGradient></defs><g stroke="url(#ly-mark-studio)" stroke-linecap="round"><path d="M12 22C5.6 22 2.9 17.8 3.6 13.6 4.1 10.6 6.5 9 5.5 5.9 5.1 4.7 3.9 4.4 3 5.2M12 22C18.4 22 21.1 17.8 20.4 13.6 19.9 10.6 17.5 9 18.5 5.9 18.9 4.7 20.1 4.4 21 5.2" stroke-width="2"/><path d="M5.6 8.4H18.4" stroke-width="1.6"/><path d="M9 8.8V18.6M12 8.8V19.4M15 8.8V18.6" stroke-width="1.1"/></g><path d="M12 .6C12.3 2.7 12.9 3.3 15 3.6 12.9 3.9 12.3 4.5 12 6.6 11.7 4.5 11.1 3.9 9 3.6 11.1 3.3 11.7 2.7 12 .6Z" fill="#fff"/></svg>`,
   };
@@ -393,13 +616,72 @@
   // Searchable client setting rows
   const SETTINGS_SPEC = [
     {
+      tab: 'looks',
+      id: 'looks',
+      icon: ICONS.spark,
+      title: t('looksTitle'),
+      desc: t('looksDesc'),
+      keywords: t('looksKw'),
+      render: (doc) => makeLooks(doc),
+    },
+    {
+      tab: 'looks',
+      id: 'plan',
+      when: (cfg) => cfg.plan.length || API.listLooks().length,
+      icon: ICONS.spark,
+      title: t('planTitle'),
+      desc: t('planDesc'),
+      keywords: t('planKw'),
+      render: (doc, cfg) => makePlan(doc, cfg),
+    },
+    {
       tab: 'appearance',
       id: 'bg',
       icon: ICONS.layers,
       title: t('bgTitle'),
       desc: t('bgDesc'),
       keywords: t('bgKw'),
-      render: (doc, cfg) => makeBackgroundControl(doc, cfg.bg),
+      render: (doc, cfg) => makeBackgroundControl(doc, cfg.bgList.length),
+    },
+    {
+      tab: 'appearance',
+      id: 'bglist',
+      when: (cfg) => cfg.bgList.length,
+      icon: ICONS.grid,
+      title: t('bgListTitle'),
+      desc: t('bgListDesc'),
+      keywords: t('bgKw'),
+      render: (doc, cfg) => makeBackgroundList(doc, cfg),
+    },
+    {
+      tab: 'appearance',
+      id: 'bgcrop',
+      when: (cfg) => cfg.bg,
+      icon: ICONS.grid,
+      title: t('cropTitle'),
+      desc: t('cropDesc'),
+      keywords: t('cropKw'),
+      render: (doc) => makeCropControl(doc),
+    },
+    {
+      tab: 'appearance',
+      id: 'bgmix',
+      when: (cfg) => cfg.bgList.length > 1,
+      icon: ICONS.spark,
+      title: t('bgMixTitle'),
+      desc: t('bgMixDesc'),
+      keywords: t('bgMixKw'),
+      render: (doc, cfg) => makeSegmented(doc, [['off', t('off')], ['start', t('bgMixStart')], ['day', t('bgMixDay')]], cfg.bgMix, (v) => API.set('bgMix', v)),
+    },
+    {
+      tab: 'appearance',
+      id: 'bgcolors',
+      when: (cfg) => cfg.bg,
+      icon: ICONS.palette,
+      title: t('bgColorsTitle'),
+      desc: t('bgColorsDesc'),
+      keywords: t('bgColorsKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.bgColors, (v) => API.setBgColors(v).catch((err) => console.warn('[Lyra Studio] colors', err)), t('bgColorsTitle')),
     },
     {
       tab: 'appearance',
@@ -423,12 +705,44 @@
     },
     {
       tab: 'appearance',
+      id: 'bggame',
+      icon: ICONS.layers,
+      title: t('bgGameTitle'),
+      desc: t('bgGameDesc'),
+      keywords: t('bgGameKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.bgGame, (v) => API.set('bgGame', v), t('bgGameTitle')),
+    },
+    {
+      tab: 'appearance',
+      id: 'fx',
+      icon: ICONS.spark,
+      title: t('fxTitle'),
+      desc: t('fxDesc'),
+      keywords: t('fxKw'),
+      render: (doc, cfg) => {
+        const seg = makeSegmented(doc, [['off', t('off')], ['season', t('fxSeason')], ['snow', t('fxSnow')], ['rain', t('fxRain')], ['stars', t('fxStars')], ['fireflies', t('fxFire')], ['petals', t('fxPetals')], ['leaves', t('fxLeaves')]], cfg.fx, (v) => API.set('fx', v));
+        seg.classList.add('is-wide');
+        return seg;
+      },
+    },
+    {
+      tab: 'appearance',
+      id: 'fxlevel',
+      when: (cfg) => cfg.fx !== 'off',
+      icon: ICONS.sliders,
+      title: t('fxLevelTitle'),
+      desc: t('fxLevelDesc'),
+      keywords: t('fxKw'),
+      render: (doc, cfg) => makeLevel(doc, cfg.fxLevel, 5, 100, t('fxLevelTitle'), (v) => API.set('fxLevel', v)),
+    },
+    {
+      tab: 'appearance',
       id: 'surface',
       icon: ICONS.layers,
       title: t('surfTitle'),
       desc: t('surfDesc'),
       keywords: t('surfKw'),
-      render: (doc, cfg) => makeSegmented(doc, [['obsidian', 'Midnight'], ['oled', 'OLED Pure'], ['twilight', 'Twilight']], cfg.surface, (v) => API.set('surface', v)),
+      render: (doc, cfg) => makeSegmented(doc, [['obsidian', t('surfMid')], ['oled', t('surfOled')], ['twilight', t('surfTwi')]], cfg.surface, (v) => API.set('surface', v)),
     },
     {
       tab: 'appearance',
@@ -475,7 +789,7 @@
       desc: t('urlDesc'),
       descLeft: t('urlDescLeft'),
       keywords: t('urlKw'),
-      render: (doc, cfg) => makeSegmented(doc, [['on', 'On'], ['off', 'Off']], cfg.urlbar, (v) => API.set('urlbar', v)),
+      render: (doc, cfg) => makeSegmented(doc, [['on', t('on')], ['off', t('off')]], cfg.urlbar, (v) => API.set('urlbar', v)),
     },
     {
       tab: 'appearance',
@@ -524,6 +838,90 @@
         box.appendChild(makeSwitch(doc, cfg.intro !== 'off', (v) => API.set('intro', v ? 'strings' : 'off'), t('introAria')));
         return box;
       },
+    },
+    {
+      tab: 'appearance',
+      id: 'sound',
+      icon: ICONS.sound,
+      title: t('soundTitle'),
+      desc: t('soundDesc'),
+      keywords: t('soundKw'),
+      render: (doc, cfg) => makeSoundControl(doc, cfg),
+    },
+    {
+      tab: 'appearance',
+      id: 'soundcut',
+      when: (cfg) => cfg.sound,
+      icon: ICONS.sound,
+      title: t('soundCutTitle'),
+      desc: t('soundCutDesc'),
+      keywords: t('soundCutKw'),
+      render: (doc, cfg) => makeSoundCut(doc, cfg),
+    },
+    {
+      tab: 'appearance',
+      id: 'soundvol',
+      when: (cfg) => cfg.sound,
+      icon: ICONS.sound,
+      title: t('soundVolTitle'),
+      desc: t('soundVolDesc'),
+      keywords: t('soundKw'),
+      render: (doc, cfg) => makeSegmented(doc, [['low', t('soundLow')], ['normal', t('soundNormal')], ['high', t('soundHigh')]], cfg.soundVol, (v) => { API.set('soundVol', v); API.playSound().catch(() => {}); }),
+    },
+    {
+      tab: 'appearance',
+      id: 'island',
+      icon: ICONS.spark,
+      title: t('isleTitle'),
+      desc: t('isleDesc'),
+      keywords: t('isleKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.island, (v) => API.set('island', v), t('isleTitle')),
+    },
+    {
+      tab: 'appearance',
+      id: 'calm',
+      icon: ICONS.veil,
+      title: t('calmTitle'),
+      desc: t('calmDesc'),
+      keywords: t('calmKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.calm, (v) => API.set('calm', v), t('calmTitle')),
+    },
+    {
+      tab: 'appearance',
+      id: 'mind',
+      when: (cfg) => cfg.island,
+      icon: ICONS.spark,
+      title: t('mindTitle'),
+      desc: t('mindDesc'),
+      keywords: t('mindKw'),
+      render: (doc, cfg) => makeSegmented(doc, [[0, t('off')], ...[60, 120, 180].map((n) => [n, t('mindH')(n / 60)])], cfg.playMind, (v) => API.set('playMind', v)),
+    },
+    {
+      tab: 'appearance',
+      id: 'share',
+      icon: ICONS.palette,
+      title: t('shareTitle'),
+      desc: t('shareDesc'),
+      keywords: t('shareKw'),
+      render: (doc) => makeShareControl(doc),
+    },
+    {
+      tab: 'appearance',
+      id: 'usecode',
+      icon: ICONS.palette,
+      title: t('useTitle'),
+      desc: t('useDesc'),
+      keywords: t('shareKw'),
+      render: (doc) => makeCodeControl(doc),
+    },
+    {
+      tab: 'appearance',
+      id: 'backup',
+      icon: ICONS.layers,
+      title: t('backTitle'),
+      desc: t('backDesc'),
+      keywords: t('backKw'),
+      render: (doc) => makeBackupControl(doc),
     },
     {
       tab: 'appearance',
@@ -652,24 +1050,439 @@
     return box;
   }
 
+  // Thumbnails: click to show, x to remove
+  function makeBackgroundList(doc, cfg) {
+    const box = el(doc, 'div', 'aura-bgs');
+    box.setAttribute('role', 'group');
+    const urls = (doc.defaultView || window).URL;
+    const none = el(doc, 'div', 'aura-bg');
+    const plain = el(doc, 'button', 'aura-bg-pick is-none', t('bgNone'));
+    plain.type = 'button';
+    plain.setAttribute('aria-pressed', String(!cfg.bg));
+    plain.addEventListener('click', () => API.pickBackground(''));
+    none.appendChild(plain);
+    const cells = cfg.bgList.map((id, i) => {
+      const cell = el(doc, 'div', 'aura-bg');
+      const pick = el(doc, 'button', 'aura-bg-pick');
+      pick.type = 'button';
+      pick.setAttribute('aria-label', t('bgUse')(i + 1));
+      pick.setAttribute('aria-pressed', String(id === cfg.bg));
+      pick.addEventListener('click', () => API.pickBackground(id).catch((err) => console.warn('[Lyra Studio] background', err)));
+      const drop = el(doc, 'button', 'aura-bg-drop');
+      drop.type = 'button';
+      drop.innerHTML = ICONS.close;
+      drop.title = t('bgRemove');
+      drop.setAttribute('aria-label', t('bgDrop')(i + 1));
+      drop.addEventListener('click', () => API.removeBackground(id).catch((err) => console.warn('[Lyra Studio] background', err)));
+      cell.append(pick, drop);
+      box.appendChild(cell);
+      return pick;
+    });
+    box.appendChild(none);
+    API.readBackgrounds().then((list) => {
+      if (!box.isConnected) return;
+      list.forEach((bg, i) => {
+        if (!bg.thumb || !cells[i]) return;
+        const img = el(doc, 'img');
+        img.alt = '';
+        img.src = urls.createObjectURL(bg.thumb);
+        img.addEventListener('load', () => urls.revokeObjectURL(img.src), { once: true });
+        cells[i].appendChild(img);
+        if (bg.video) cells[i].appendChild(el(doc, 'span', 'aura-bg-tag', t('bgVideo')));
+      });
+    }).catch((err) => console.warn('[Lyra Studio] backgrounds', err));
+    return box;
+  }
+
+  // A slider; the page is not rebuilt while it moves
+  function makeLevel(doc, now, min, max, name, onChange) {
+    const box = el(doc, 'label', 'aura-crop-zoom aura-level');
+    const range = el(doc, 'input');
+    Object.assign(range, { type: 'range', min: String(min), max: String(max), step: '1' });
+    range.value = String(now);
+    range.setAttribute('aria-label', name);
+    const value = el(doc, 'b', '', `${now} %`);
+    let timer = 0;
+    range.addEventListener('input', () => {
+      value.textContent = `${range.value} %`;
+      timer ||= setTimeout(() => {
+        timer = 0;
+        savingCut = true;
+        try { onChange(Number(range.value)); } finally { savingCut = false; }
+      }, 80);
+    });
+    box.append(range, value);
+    return box;
+  }
+
+  function makeLooks(doc) {
+    const box = el(doc, 'div', 'aura-looks');
+    box.setAttribute('role', 'group');
+    const looks = API.listLooks();
+    const urls = (doc.defaultView || window).URL;
+    const grid = el(doc, 'div', 'aura-bgs');
+    const cells = looks.map((look) => {
+      const cell = el(doc, 'div', 'aura-bg aura-look');
+      const pick = el(doc, 'button', 'aura-bg-pick');
+      pick.type = 'button';
+      pick.setAttribute('aria-label', t('looksUse')(look.name));
+      pick.setAttribute('aria-pressed', String(look.on));
+      const dots = el(doc, 'span', 'aura-look-dots');
+      for (const c of [look.palette.play, look.palette.accent]) dots.appendChild(el(doc, 'i')).style.background = c;
+      pick.style.setProperty('--look', look.palette.play);
+      pick.append(dots, el(doc, 'span', 'aura-bg-tag', look.name));
+      pick.addEventListener('click', () => API.useLook(look.name));
+      const drop = el(doc, 'button', 'aura-bg-drop');
+      drop.type = 'button';
+      drop.innerHTML = ICONS.close;
+      drop.title = t('looksDrop')(look.name);
+      drop.setAttribute('aria-label', t('looksDrop')(look.name));
+      let armed = 0;
+      drop.addEventListener('click', () => {
+        if (armed) { clearTimeout(armed); API.dropLook(look.name); return; }
+        drop.classList.add('is-armed');
+        drop.textContent = t('looksSure');
+        armed = setTimeout(() => { armed = 0; drop.classList.remove('is-armed'); drop.innerHTML = ICONS.close; }, 3000);
+      });
+      cell.append(pick, drop);
+      grid.appendChild(cell);
+      return pick;
+    });
+    if (looks.some((l) => l.bg)) {
+      API.readBackgrounds().then((list) => {
+        if (!box.isConnected) return;
+        looks.forEach((look, i) => {
+          const thumb = list.find((b) => b.id === look.bg)?.thumb;
+          if (!thumb) return;
+          const img = el(doc, 'img');
+          img.alt = '';
+          img.src = urls.createObjectURL(thumb);
+          img.addEventListener('load', () => urls.revokeObjectURL(img.src), { once: true });
+          cells[i].prepend(img);
+        });
+      }).catch((err) => console.warn('[Lyra Studio] looks', err));
+    }
+    const row = el(doc, 'div', 'aura-looks-new');
+    const input = el(doc, 'input', 'aura-code-input');
+    let n = 1;
+    while (looks.some((l) => l.name === t('looksNew')(n))) n++;
+    Object.assign(input, { type: 'text', maxLength: 32, spellcheck: false, placeholder: t('looksNew')(n) });
+    input.setAttribute('aria-label', t('looksName'));
+    const btn = el(doc, 'button', 'aura-action-btn is-primary', t('looksSave'));
+    btn.type = 'button';
+    const store = () => {
+      if (API.saveLook(input.value.trim() || t('looksNew')(n))) return; // the page is rebuilt
+      btn.textContent = t('looksFull');
+      setTimeout(() => { btn.textContent = t('looksSave'); }, 3000);
+    };
+    btn.addEventListener('click', store);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') store(); });
+    row.append(input, btn);
+    if (looks.length) box.append(grid);
+    box.append(row);
+    return box;
+  }
+
+  // Up to four times of day, each with one of the saved looks
+  function makePlan(doc, cfg) {
+    const box = el(doc, 'div', 'aura-plan');
+    box.setAttribute('role', 'group');
+    const looks = API.listLooks();
+    cfg.plan.forEach((entry, i) => {
+      const row = el(doc, 'div', 'aura-plan-row');
+      const time = el(doc, 'input', 'aura-code-input');
+      time.type = 'time';
+      time.value = entry.at;
+      time.setAttribute('aria-label', t('planTime'));
+      const change = (part) => API.set('plan', API.get().plan.map((p, k) => (k === i ? { ...p, ...part } : p)));
+      time.addEventListener('change', () => {
+        if (!time.value) return;
+        savingCut = true; // the field is still being typed in
+        try { change({ at: time.value }); } finally { savingCut = false; }
+      });
+      const seg = makeSegmented(doc, looks.map((l) => [l.name, l.name]), entry.look, (name) => change({ look: name }));
+      const drop = el(doc, 'button', 'aura-action-btn', '×');
+      drop.type = 'button';
+      drop.title = t('planDrop');
+      drop.setAttribute('aria-label', t('planDrop'));
+      drop.addEventListener('click', () => API.set('plan', API.get().plan.filter((_, k) => k !== i)));
+      row.append(time, seg, drop);
+      box.appendChild(row);
+    });
+    if (cfg.plan.length < 4 && looks.length) {
+      const add = el(doc, 'button', 'aura-action-btn', t('planAdd'));
+      add.type = 'button';
+      add.addEventListener('click', () => {
+        const plan = API.get().plan;
+        const used = plan.map((p) => p.look);
+        const at = ['08:00', '20:00', '14:00', '23:00'].find((h) => !plan.some((p) => p.at === h)) || '12:00';
+        API.set('plan', [...plan, { at, look: (looks.find((l) => !used.includes(l.name)) || looks[0]).name }]);
+      });
+      box.appendChild(add);
+    }
+    return box;
+  }
+
+  function makeBackupControl(doc) {
+    const win = doc.defaultView || window;
+    const box = el(doc, 'div', 'aura-control-group');
+    box.setAttribute('role', 'group');
+    const make = el(doc, 'button', 'aura-action-btn', t('backMake'));
+    const load = el(doc, 'button', 'aura-action-btn', t('backLoad'));
+    make.type = load.type = 'button';
+    const input = el(doc, 'input');
+    input.type = 'file';
+    input.accept = '.lyra';
+    input.style.display = 'none';
+    const tell = (btn, text, back) => { btn.disabled = false; btn.textContent = text; setTimeout(() => { btn.textContent = back; }, 3500); };
+    make.addEventListener('click', async () => {
+      const d = new Date();
+      const name = `Lyra-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.lyra`;
+      make.disabled = true;
+      make.textContent = t('backBusy');
+      try {
+        // Asks where to save; where Steam does not offer that, the file goes to the downloads folder
+        let place = null;
+        if (typeof win.showSaveFilePicker === 'function') {
+          try { place = await win.showSaveFilePicker({ suggestedName: name }); } catch (err) {
+            if (err?.name === 'AbortError') { make.disabled = false; make.textContent = t('backMake'); return; }
+          }
+        }
+        const file = await API.makeBackup();
+        if (place) {
+          const out = await place.createWritable();
+          await out.write(file);
+          await out.close();
+        } else {
+          const link = el(doc, 'a');
+          const url = link.href = win.URL.createObjectURL(file);
+          link.download = name;
+          doc.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => win.URL.revokeObjectURL(url), 120000);
+        }
+        tell(make, t('backDone'), t('backMake'));
+      } catch (err) {
+        console.warn('[Lyra Studio] backup', err);
+        tell(make, t('backFail'), t('backMake'));
+      }
+    });
+    let ready = null;
+    let armed = 0;
+    const calmDown = () => { clearTimeout(armed); ready = null; load.classList.remove('is-primary'); load.textContent = t('backLoad'); };
+    load.addEventListener('click', async () => {
+      if (!ready) { input.value = ''; input.click(); return; }
+      const { use } = ready;
+      calmDown();
+      load.disabled = true;
+      load.textContent = t('backBusy');
+      try { await use(); tell(load, t('backUsed'), t('backLoad')); } catch (err) {
+        console.warn('[Lyra Studio] backup', err);
+        tell(load, t('backFail'), t('backLoad'));
+      }
+    });
+    input.addEventListener('change', async () => {
+      if (!input.files?.[0]) return;
+      try {
+        ready = await API.readBackup(input.files[0]);
+        load.textContent = t('backSure');
+        load.classList.add('is-primary');
+        armed = setTimeout(calmDown, 10000);
+      } catch (err) {
+        console.warn('[Lyra Studio] backup', err);
+        tell(load, t('backBad'), t('backLoad'));
+      }
+    });
+    box.append(input, make, load);
+    return box;
+  }
+
+  // The whole picture or video with a frame in the shape of the Steam window: what is inside the frame is the background
+  function makeCropControl(doc) {
+    const win = doc.defaultView || window;
+    const box = el(doc, 'div', 'aura-crop');
+    box.setAttribute('role', 'group');
+    const stage = el(doc, 'div', 'aura-crop-stage');
+    const frame = el(doc, 'div', 'aura-crop-frame');
+    frame.tabIndex = 0;
+    frame.setAttribute('role', 'group');
+    frame.setAttribute('aria-label', t('cropFrame'));
+    for (const c of ['nw', 'ne', 'sw', 'se']) frame.appendChild(el(doc, 'i', `is-${c}`)).dataset.corner = c;
+    stage.appendChild(frame);
+    const foot = el(doc, 'div', 'aura-crop-foot');
+    const zoom = el(doc, 'label', 'aura-crop-zoom');
+    const range = el(doc, 'input');
+    Object.assign(range, { type: 'range', min: '1', max: '4', step: '0.01' });
+    const value = el(doc, 'b');
+    zoom.append(el(doc, 'span', '', t('cropZoom')), range, value);
+    const reset = el(doc, 'button', 'aura-action-btn', t('cropReset'));
+    reset.type = 'button';
+    foot.append(zoom, reset);
+    box.append(stage, foot);
+
+    let id = '';
+    let [x, y, z] = [0.5, 0.5, 1];
+    let [baseW, baseH] = [1, 1]; // share of the picture the window shows at zoom 1
+    const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+    const draw = () => {
+      const [w, h] = [baseW / z, baseH / z];
+      Object.assign(frame.style, { width: `${w * 100}%`, height: `${h * 100}%`, left: `${x * (1 - w) * 100}%`, top: `${y * (1 - h) * 100}%` });
+      range.value = String(z);
+      value.textContent = `${Math.round(z * 100)} %`;
+    };
+    // The window behind follows while dragging, but not at every single step
+    let timer = 0;
+    const store = () => {
+      timer = 0;
+      if (!id) return;
+      savingCut = true;
+      try { API.setCrop(id, [x, y, z]); } finally { savingCut = false; }
+    };
+    const change = () => { draw(); timer ||= setTimeout(store, 80); };
+    const middle = () => { const [w, h] = [baseW / z, baseH / z]; return [x * (1 - w) + w / 2, y * (1 - h) + h / 2]; };
+    // Puts the middle of the frame there; an axis without room stays centred
+    const aim = (cx, cy) => {
+      const [w, h] = [baseW / z, baseH / z];
+      x = w > 0.999 ? 0.5 : clamp((cx - w / 2) / (1 - w), 0, 1);
+      y = h > 0.999 ? 0.5 : clamp((cy - h / 2) / (1 - h), 0, 1);
+    };
+    const scale = (next, at = middle()) => { z = clamp(next, 1, 4); aim(...at); change(); };
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!id || e.button !== 0) return;
+      e.preventDefault();
+      frame.focus({ preventScroll: true });
+      const r = stage.getBoundingClientRect();
+      const at = (ev) => [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height];
+      const corner = e.target.dataset?.corner;
+      const start = at(e);
+      let from = middle();
+      if (!corner && !frame.contains(e.target)) { aim(...start); from = middle(); change(); } // beside the frame: it jumps there
+      // A corner resizes: the opposite one stays where it is
+      const [w0, h0] = [baseW / z, baseH / z];
+      const dir = corner && [corner[1] === 'e' ? 1 : -1, corner[0] === 's' ? 1 : -1];
+      const fix = dir && [from[0] - (dir[0] * w0) / 2, from[1] - (dir[1] * h0) / 2];
+      const room = dir && Math.min((dir[0] > 0 ? 1 - fix[0] : fix[0]) / baseW, (dir[1] > 0 ? 1 - fix[1] : fix[1]) / baseH);
+      const move = (ev) => {
+        const p = at(ev);
+        if (dir) {
+          const k = Math.min(room, Math.max(((p[0] - fix[0]) * dir[0]) / baseW, ((p[1] - fix[1]) * dir[1]) / baseH));
+          z = clamp(1 / Math.max(k, 0.25), 1, 4);
+          aim(fix[0] + (dir[0] * baseW) / z / 2, fix[1] + (dir[1] * baseH) / z / 2);
+        } else aim(from[0] + p[0] - start[0], from[1] + p[1] - start[1]);
+        change();
+      };
+      const end = () => {
+        stage.removeEventListener('pointermove', move);
+        stage.removeEventListener('pointerup', end);
+        stage.removeEventListener('pointercancel', end);
+        stage.classList.remove('is-moving');
+      };
+      try { stage.setPointerCapture(e.pointerId); } catch {}
+      stage.classList.add('is-moving');
+      stage.addEventListener('pointermove', move);
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
+    });
+    frame.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key];
+      if (step) { const m = middle(); aim(m[0] + step[0], m[1] + step[1]); change(); }
+      else if (e.key === '+' || e.key === '-') scale(z * (e.key === '+' ? 1.08 : 1 / 1.08));
+      else return;
+      e.preventDefault();
+    });
+    range.addEventListener('input', () => scale(Number(range.value)));
+    reset.addEventListener('click', () => { [x, y, z] = [0.5, 0.5, 1]; change(); });
+
+    API.readBackground().then(async (bg) => {
+      if (!bg || !box.isConnected) return;
+      const url = win.URL.createObjectURL(bg.blob);
+      const pic = el(doc, bg.video ? 'video' : 'img');
+      const sized = new Promise((resolve, reject) => {
+        pic.addEventListener(bg.video ? 'loadedmetadata' : 'load', resolve, { once: true });
+        pic.addEventListener('error', () => reject(new Error('not playable')), { once: true });
+      });
+      if (bg.video) Object.assign(pic, { muted: true, loop: true, autoplay: true, playsInline: true });
+      else pic.alt = '';
+      pic.draggable = false;
+      pic.src = url;
+      // The row is rebuilt on changes: free the file once this copy has left the page
+      const tidy = setInterval(() => {
+        if (box.isConnected) return;
+        clearInterval(tidy);
+        if (bg.video) { pic.pause(); pic.removeAttribute('src'); pic.load(); }
+        URL.revokeObjectURL(url);
+      }, 3000);
+      await sized;
+      const shape = bg.video ? pic.videoWidth / pic.videoHeight : pic.naturalWidth / pic.naturalHeight;
+      const windowIs = API.windowShape();
+      [baseW, baseH] = [Math.min(1, windowIs / shape), Math.min(1, shape / windowIs)];
+      [x, y, z] = bg.crop;
+      id = bg.id;
+      stage.style.aspectRatio = String(shape);
+      stage.style.maxWidth = `${Math.round(300 * shape)}px`; // upright films stay low enough to see at once
+      stage.prepend(pic);
+      box.classList.add('is-ready');
+      draw();
+    }).catch((err) => console.warn('[Lyra Studio] crop', err));
+    return box;
+  }
+
+  function makeShareControl(doc) {
+    const btn = el(doc, 'button', 'aura-action-btn', t('shareCopy'));
+    btn.type = 'button';
+    btn.addEventListener('click', async () => {
+      let ok = true;
+      try { await (doc.defaultView || window).navigator.clipboard.writeText(API.shareCode()); } catch (err) { ok = false; console.warn('[Lyra Studio] copy', err); }
+      btn.textContent = t(ok ? 'shareCopied' : 'shareFail');
+      setTimeout(() => { btn.textContent = t('shareCopy'); }, 2500);
+    });
+    return btn;
+  }
+
+  function makeCodeControl(doc) {
+    const box = el(doc, 'div', 'aura-control-group');
+    box.setAttribute('role', 'group');
+    const input = el(doc, 'input', 'aura-code-input');
+    Object.assign(input, { type: 'text', placeholder: t('usePlace'), spellcheck: false });
+    input.setAttribute('aria-label', t('useTitle'));
+    const btn = el(doc, 'button', 'aura-action-btn', t('useBtn'));
+    btn.type = 'button';
+    const use = () => {
+      if (!input.value.trim() || API.useCode(input.value)) return; // applied: the page is rebuilt
+      btn.textContent = t('useBad');
+      setTimeout(() => { btn.textContent = t('useBtn'); }, 3000);
+    };
+    btn.addEventListener('click', use);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') use(); });
+    box.append(input, btn);
+    return box;
+  }
+
+  let bgNote = ''; // shown on the button after it was rebuilt
   function makeBackgroundControl(doc, active) {
     const box = el(doc, 'div', 'aura-control-group');
     box.setAttribute('role', 'group');
     const input = el(doc, 'input');
     input.type = 'file';
-    input.accept = '.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif';
+    input.accept = '.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.mp4,.m4v,.webm';
+    input.multiple = true;
     input.style.display = 'none';
-    const label = t(active ? 'bgChange' : 'bgChoose');
-    const pick = el(doc, 'button', active ? 'aura-action-btn' : 'aura-action-btn is-primary', label);
+    const label = t(active >= 12 ? 'bgFull12' : active ? 'bgAdd' : 'bgChoose');
+    const pick = el(doc, 'button', active ? 'aura-action-btn' : 'aura-action-btn is-primary', bgNote || label);
+    if (bgNote) { bgNote = ''; setTimeout(() => { pick.textContent = label; }, 3500); }
     pick.type = 'button';
+    pick.disabled = active >= 12;
     pick.addEventListener('click', () => { input.value = ''; input.click(); });
     input.addEventListener('change', async () => {
-      const file = input.files?.[0];
-      if (!file) return;
+      const files = [...(input.files || [])];
+      if (!files.length) return;
       pick.disabled = true;
       pick.textContent = t('bgBusy');
       try {
-        await API.setBackground(file); // rebuilds this row
+        const { failed } = await API.addBackgrounds(files); // rebuilds this row
+        if (failed) { bgNote = t('bgSome')(failed); API.patch({}); }
       } catch (err) {
         console.warn('[Lyra Studio] background', err);
         pick.disabled = false;
@@ -679,11 +1492,270 @@
     });
     box.append(input, pick);
     if (active) {
-      const drop = el(doc, 'button', 'aura-action-btn', t('bgRemove'));
+      const drop = el(doc, 'button', 'aura-action-btn', t(active > 1 ? 'bgClear' : 'bgRemove'));
       drop.type = 'button';
       drop.addEventListener('click', () => API.removeBackground());
       box.appendChild(drop);
     }
+    return box;
+  }
+
+  function makeSoundControl(doc, cfg) {
+    const box = el(doc, 'div', 'aura-control-group');
+    box.setAttribute('role', 'group');
+    const input = el(doc, 'input');
+    input.type = 'file';
+    input.accept = '.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.webm';
+    input.style.display = 'none';
+    const label = t(cfg.sound ? 'bgChange' : 'soundChoose');
+    const pick = el(doc, 'button', cfg.sound ? 'aura-action-btn' : 'aura-action-btn is-primary', label);
+    pick.type = 'button';
+    pick.addEventListener('click', () => { input.value = ''; input.click(); });
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      pick.disabled = true;
+      pick.textContent = t('bgBusy');
+      try {
+        await API.setSound(file); // rebuilds this row
+        previewed = true;
+        await API.playSound();
+      } catch (err) {
+        console.warn('[Lyra Studio] sound', err);
+        pick.disabled = false;
+        pick.textContent = t('bgFail');
+        setTimeout(() => { pick.textContent = label; }, 3500);
+      }
+    });
+    box.append(input);
+    if (cfg.sound) {
+      const play = el(doc, 'button', 'aura-action-btn', t('soundPlay'));
+      play.type = 'button';
+      play.title = cfg.soundName;
+      const show = () => { play.textContent = t(API.soundOn() ? 'soundStop' : 'soundPlay'); };
+      show();
+      // The row is rebuilt on changes: a button that has left the page stops listening
+      const onSound = () => { if (play.isConnected) show(); else window.removeEventListener('lyra-sound', onSound); };
+      setTimeout(() => { show(); window.addEventListener('lyra-sound', onSound); }, 0);
+      play.addEventListener('click', () => {
+        previewed = true;
+        if (API.soundOn()) API.stopSound();
+        else API.playSound().catch((err) => console.warn('[Lyra Studio] sound', err));
+      });
+      box.append(play);
+    }
+    box.append(pick);
+    if (cfg.sound) {
+      const drop = el(doc, 'button', 'aura-action-btn', t('bgRemove'));
+      drop.type = 'button';
+      drop.addEventListener('click', () => API.removeSound());
+      box.appendChild(drop);
+    }
+    return box;
+  }
+
+  const clockText = (s) => {
+    const n = Math.round(s * 10);
+    return `${Math.floor(n / 600)}:${String(Math.floor((n % 600) / 10)).padStart(2, '0')}${n % 10 ? `.${n % 10}` : ''}`;
+  };
+  // "1:05", "65", "1:05.5" or "1:05,5" to seconds; NaN for anything else
+  const readClock = (text) => {
+    const m = /^\s*(?:(\d+):)?(\d+(?:[.,]\d+)?)\s*s?\s*$/.exec(text);
+    return m ? Number(m[1] || 0) * 60 + Number(m[2].replace(',', '.')) : NaN;
+  };
+  let savingCut = false; // our own change: the page stays as it is
+  let previewed = false; // a sound started here stops with the Studio
+
+  // The whole song as a strip with the part that plays marked in it: drag the part, drag its edges, or type the times
+  function makeSoundCut(doc, cfg) {
+    const win = doc.defaultView || window;
+    const box = el(doc, 'div', 'aura-cut is-loading');
+    const wave = el(doc, 'div', 'aura-wave');
+    const canvas = el(doc, 'canvas');
+    const part = el(doc, 'div', 'aura-wave-part');
+    const needle = el(doc, 'i', 'aura-wave-needle');
+    const edge = (side, name) => {
+      const n = el(doc, 'div', `aura-wave-edge is-${side}`);
+      n.tabIndex = 0;
+      n.setAttribute('role', 'slider');
+      n.setAttribute('aria-label', name);
+      part.appendChild(n);
+      return n;
+    };
+    const left = edge('left', t('soundFrom'));
+    const right = edge('right', t('soundEnd'));
+    wave.append(canvas, part, needle);
+    const foot = el(doc, 'div', 'aura-cut-foot');
+    const range = el(doc, 'output', 'aura-cut-range');
+    box.append(wave, foot);
+
+    const MIN = 1;
+    const STEP = 0.5;
+    let total = 0;
+    let peaks = null;
+    let from = cfg.soundStart;
+    let long = cfg.soundLen;
+    const round = (s) => Math.round(s * 10) / 10;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function paint() {
+      const w = wave.clientWidth, h = wave.clientHeight;
+      if (!w || !total) return;
+      const k = win.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(w * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const n = Math.max(1, Math.floor(w / 4));
+      const accent = win.getComputedStyle(wave).color;
+      for (let i = 0; i < n; i++) {
+        const at = ((i + 0.5) / n) * total;
+        const p = peaks ? peaks[Math.min(peaks.length - 1, Math.floor(((i + 0.5) / n) * peaks.length))] : 0.35;
+        const bar = Math.max(3, p * (h - 14));
+        ctx.fillStyle = at >= from && at <= from + long ? accent : 'rgba(255, 255, 255, 0.24)';
+        ctx.fillRect(i * (w / n) + 0.5, (h - bar) / 2, 2.5, bar);
+      }
+    }
+    function draw() {
+      part.style.left = `${(from / total) * 100}%`;
+      part.style.width = `${(long / total) * 100}%`;
+      for (const [n, v, lo, hi] of [[left, from, 0, from + long - MIN], [right, from + long, from + MIN, total]]) {
+        n.setAttribute('aria-valuemin', String(round(lo)));
+        n.setAttribute('aria-valuemax', String(round(hi)));
+        n.setAttribute('aria-valuenow', String(round(v)));
+        n.setAttribute('aria-valuetext', clockText(v));
+      }
+      range.textContent = `${clockText(from)} – ${clockText(from + long)} / ${clockText(total)}`;
+      for (const f of [startField, longField]) if (doc.activeElement !== f.input) f.show();
+      paint();
+    }
+    // Moves the part; it always stays inside the song
+    function set(nextFrom, nextLong) {
+      long = round(clamp(nextLong, Math.min(MIN, total), total));
+      from = round(clamp(nextFrom, 0, Math.max(0, total - long)));
+      draw();
+    }
+    let playTimer = 0;
+    function save(end) {
+      savingCut = true;
+      try { API.patch({ soundStart: from, soundLen: long }); } finally { savingCut = false; }
+      win.clearTimeout(playTimer);
+      // After a change at the end, hear the end
+      const tail = end && long > 5 ? { from: from + long - 4, long: 4 } : undefined;
+      playTimer = win.setTimeout(() => {
+        if (!box.isConnected) return;
+        previewed = true;
+        API.playSound(tail).catch((err) => console.warn('[Lyra Studio] sound', err));
+      }, 300);
+    }
+    const quiet = () => { win.clearTimeout(playTimer); if (API.soundOn()) API.stopSound(); };
+
+    function field(name, get, put, atEnd) {
+      const cell = el(doc, 'div', 'aura-cut-field');
+      const input = el(doc, 'input');
+      Object.assign(input, { type: 'text', spellcheck: false, autocomplete: 'off' });
+      input.setAttribute('aria-label', name);
+      const show = () => { input.value = clockText(get()); };
+      const step = (sign) => {
+        const btn = el(doc, 'button', '', sign < 0 ? '−' : '+');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `${name}: ${t(sign < 0 ? 'soundLess' : 'soundMore')}`);
+        const go = () => put(round(get() + sign * STEP));
+        let hold = 0;
+        const stop = () => { if (!hold) return; win.clearTimeout(hold); hold = 0; save(atEnd); };
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button || !total) return;
+          btn.setPointerCapture(e.pointerId);
+          quiet();
+          go();
+          const again = () => { go(); hold = win.setTimeout(again, 70); };
+          hold = win.setTimeout(again, 400);
+        });
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('lostpointercapture', stop);
+        btn.addEventListener('click', (e) => { if (!e.detail && total) { go(); save(atEnd); } }); // keyboard
+        return btn;
+      };
+      const take = () => {
+        const v = readClock(input.value);
+        if (total && Number.isFinite(v) && round(v) !== round(get())) { put(v); save(atEnd); }
+        show();
+      };
+      input.addEventListener('focus', () => input.select());
+      input.addEventListener('blur', take);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { take(); input.select(); return; }
+        if (!total || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+        e.preventDefault();
+        put(round(get() + (e.key === 'ArrowUp' ? STEP : -STEP)));
+        show();
+        save(atEnd);
+      });
+      cell.append(el(doc, 'span', '', name), step(-1), input, step(1));
+      return { cell, input, show };
+    }
+    const startField = field(t('soundFrom'), () => from, (v) => set(v, long), false);
+    const longField = field(t('soundLong'), () => long, (v) => set(from, Math.min(v, total - from)), true);
+    foot.append(startField.cell, longField.cell, range);
+
+    const moveLeft = (to) => { const end = from + long; const at = clamp(to, 0, end - MIN); set(at, end - at); };
+    const moveRight = (to) => set(from, clamp(to, from + MIN, total) - from);
+    for (const [n, go] of [[left, (d) => moveLeft(from + d)], [right, (d) => moveRight(from + long + d)]]) {
+      n.addEventListener('keydown', (e) => {
+        const d = { ArrowLeft: -STEP, ArrowDown: -STEP, ArrowRight: STEP, ArrowUp: STEP, PageDown: -5, PageUp: 5 }[e.key];
+        if (!d || !total) return;
+        e.preventDefault();
+        go(d);
+        save(n === right);
+      });
+    }
+    wave.addEventListener('pointerdown', (e) => {
+      if (e.button || !total) return;
+      e.preventDefault();
+      doc.activeElement?.blur?.();
+      quiet();
+      const r = wave.getBoundingClientRect();
+      const timeAt = (x) => ((x - r.left) / r.width) * total;
+      const what = e.target === left ? 'left' : e.target === right ? 'right' : 'part';
+      // A press beside the part brings its start there
+      if (what === 'part' && e.target !== part) set(timeAt(e.clientX), long);
+      const grab = timeAt(e.clientX) - (what === 'right' ? from + long : from);
+      wave.setPointerCapture(e.pointerId);
+      box.dataset.drag = what;
+      const move = (ev) => {
+        const at = timeAt(ev.clientX) - grab;
+        if (what === 'left') moveLeft(at); else if (what === 'right') moveRight(at); else set(at, long);
+      };
+      const done = () => {
+        wave.removeEventListener('pointermove', move);
+        wave.removeEventListener('lostpointercapture', done);
+        delete box.dataset.drag;
+        save(what === 'right');
+      };
+      wave.addEventListener('pointermove', move);
+      wave.addEventListener('lostpointercapture', done); // also after pointerup
+    });
+
+    // The needle runs along while the song plays
+    let seen = false;
+    const run = win.setInterval(() => {
+      if (!box.isConnected) { if (seen) { win.clearInterval(run); size.disconnect(); } return; }
+      seen = true;
+      const at = API.soundAt();
+      needle.hidden = at < 0 || !total;
+      if (!needle.hidden) needle.style.left = `${Math.min(100, (at / total) * 100)}%`;
+    }, 50);
+    needle.hidden = true;
+    const size = new win.ResizeObserver(paint);
+    size.observe(wave);
+
+    API.readSound().then((info) => {
+      total = Math.floor(info.length * 10) / 10;
+      peaks = info.peaks;
+      box.classList.remove('is-loading');
+      if (total < 2) { total = 0; box.classList.add('is-off'); return; }
+      set(from, long);
+    }).catch((err) => console.warn('[Lyra Studio] sound', err));
     return box;
   }
 
@@ -873,7 +1945,7 @@
     const themeVer = (() => {
       try { return window.opener?.PLUGIN_LIST?.core?.activeTheme?.data?.version || window.PLUGIN_LIST?.core?.activeTheme?.data?.version || ''; } catch { return ''; }
     })();
-    const brandSubText = themeVer ? `${LANG === 'it' ? 'Versione' : 'Version'} ${themeVer} · Studio` : t('brandSub');
+    const brandSubText = themeVer ? `Version ${themeVer} · Studio` : t('brandSub');
     bText.append(
       el(doc, 'div', 'aura-studio-brand-title', 'Lyra'),
       el(doc, 'div', 'aura-studio-brand-sub', brandSubText)
@@ -989,7 +2061,7 @@
     container.appendChild(dialog);
 
     function renderPaletteSection(cfg) {
-      const activePal = cfg.palette === 'custom' ? API.derivePalette(cfg.customHex) : (API.PRESETS[cfg.palette] || API.PRESETS.vega);
+      const activePal = cfg.palette === 'custom' ? API.derivePalette(cfg.customHex, cfg.surface) : (API.PRESETS[cfg.palette] || API.PRESETS.vega);
       const wrap = el(doc, 'div');
       const sh = el(doc, 'div', 'aura-studio-section-head');
       sh.append(
@@ -1392,7 +2464,7 @@
       const cfg = API.get();
       // A colour from the picker: refresh around it, never rebuild the controls in use
       if (picking && body.querySelector('.aura-color-panel')) {
-        const pal = API.derivePalette(cfg.customHex);
+        const pal = API.derivePalette(cfg.customHex, cfg.surface);
         body.querySelectorAll('.aura-mini-card').forEach((card) => {
           card.setAttribute('aria-pressed', String(cfg.palette === card.dataset.presetKey));
         });
@@ -1439,6 +2511,7 @@
       headSub.textContent = tab.sub;
 
       if (tab.id === 'appearance') {
+        renderSpecList(t('looksTitle'), SETTINGS_SPEC.filter((s) => s.tab === 'looks'), cfg);
         renderPaletteSection(cfg);
         renderSpecList(t('fineTuning'), SETTINGS_SPEC.filter((s) => s.tab === 'appearance'), cfg);
       } else if (tab.id === 'library') {
@@ -1479,6 +2552,7 @@
     doc.addEventListener('keydown', onKey, true);
 
     const unsub = API.subscribe((cfg) => {
+      if (savingCut) return;
       if (doc !== document) API.applyToDocument(doc, cfg);
       if (!picking) pickNext = '';
       render();
@@ -1487,6 +2561,7 @@
 
     return () => {
       mounted = false;
+      if (previewed) { previewed = false; API.stopSound(); }
       if (resetTimer) clearTimeout(resetTimer);
       unsub();
       savePick();

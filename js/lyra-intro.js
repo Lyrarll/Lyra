@@ -16,6 +16,7 @@
   const MAX_MS = 5500;
   const SLOW_MS = 12000; // slow start: longest wait for the theme's own style sheets
   const OUT_MS = 900;
+  const SHOWN_MS = 5000; // hidden for longer than this after the window was made: a start in the tray
   const PAGE_MS = 500; // into the exit, once the gap is already wide
   const SEEN_KEY = 'lyra-seen-version';
 
@@ -200,7 +201,7 @@
   }
 
   // ready(): may the strings part? onOpen(): the gap is wide enough for Steam's own page view
-  function play(doc, { ready = () => true, hold = () => false, onOpen, onEnd, date, egg = roll() } = {}) {
+  function play(doc, { ready = () => true, hold = () => false, onStart, onOpen, onEnd, date, egg = roll() } = {}) {
     active?.end();
     const win = doc.defaultView;
     const el = doc.createElement('div');
@@ -309,6 +310,7 @@
       started = true;
       t0 = win.performance.now();
       el.classList.add('is-on');
+      onStart?.();
       check();
     };
     win.requestAnimationFrame(() => win.requestAnimationFrame(start));
@@ -336,21 +338,37 @@
     window.__AURA_STUDIO__?.open?.(document, 'news');
   }
 
+  // The own welcome sound, once per start. aura-studio.js holds it and can arrive after this file.
+  function welcomeSound(tries = 0) {
+    if (!settings().sound) return;
+    const studio = window.__AURA_STUDIO__;
+    if (!studio?.playSound) { if (tries < 50) setTimeout(() => welcomeSound(tries + 1), 100); return; }
+    studio.playSound().catch((err) => {
+      if (err?.name !== 'NotAllowedError') { console.warn('[Lyra] sound', err); return; }
+      // Sound before the first click refused: play it on that click, if it comes soon
+      const go = () => { studio.playSound().catch(() => {}); };
+      window.addEventListener('pointerdown', go, { once: true, capture: true });
+      setTimeout(() => window.removeEventListener('pointerdown', go, true), 15000);
+    });
+  }
+
   window.__PB_INTRO__ = { play };
 
   if (performance.now() > BOOT_WINDOW_MS) {
     root.setAttribute('data-pb-intro', 'done');
     return;
   }
+  function launch() {
   const curtain = document.hidden && settings().curtain === true;
   const show = () => {
     if (!curtain || !document.hidden) return;
     try { window.SteamClient['Window']['ShowWindow'](); window.SteamClient['Window']['BringToFront'](); } catch {}
   };
   const plain = settings().intro === 'off';
+  console.info('[Lyra] intro', plain ? 'off' : document.hidden && !curtain ? 'skipped, window hidden' : 'plays', Math.round(performance.now()));
   if ((document.hidden && !curtain) || (plain && !curtain)) {
     root.setAttribute('data-pb-intro', 'done');
-    if (!document.hidden) setTimeout(whatsNew, 2500);
+    if (!document.hidden) { welcomeSound(); setTimeout(whatsNew, 2500); }
     return;
   }
   const waitFrom = performance.now();
@@ -365,6 +383,7 @@
   const boot = () => play(document, {
     ready: firstPageReady,
     hold: () => !styled(),
+    onStart: () => welcomeSound(),
     onOpen: () => root.setAttribute('data-pb-intro', 'done'),
     onEnd: () => setTimeout(whatsNew, 700),
   });
@@ -379,6 +398,7 @@
     if (plain) {
       root.setAttribute('data-pb-intro', 'done');
       show();
+      welcomeSound();
       setTimeout(whatsNew, 2500);
       return;
     }
@@ -394,4 +414,19 @@
     try { boot(); } catch { release(); }
     show();
   })();
+  }
+
+  // Steam creates its window hidden and shows it a moment later; only one that stays hidden is a start in the tray
+  if (!document.hidden || settings().curtain === true) { launch(); return; }
+  let launched = false;
+  const go = () => {
+    if (launched) return;
+    launched = true;
+    document.removeEventListener('visibilitychange', onShown);
+    clearTimeout(giveUp);
+    launch();
+  };
+  const onShown = () => { if (!document.hidden) go(); };
+  const giveUp = setTimeout(go, SHOWN_MS);
+  document.addEventListener('visibilitychange', onShown);
 })();

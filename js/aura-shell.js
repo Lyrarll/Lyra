@@ -49,14 +49,38 @@
     bell: "._56LqNWkTRfo-",
     bellFace: ".NrXJnE7n0oc-",
     account: ".VqBHOVNze5M-",
+    accountFace: ".smhvevvCFp8-",
     vr: ".W0GGATzCRKQ-",
     bigPicture: "._-7-qiduVay0-",
     add: ".HlivdmRReCw-",
     downloads: ".sefPSwJDinI-",
     friends: ".h6ztqgqtW-M-",
   });
-  const SHELL_OPTIONAL = new Set(["urlBar", "urlText", "navActive", "news", "bell", "bellFace", "account", "vr", "bigPicture"]);
+  const SHELL_OPTIONAL = new Set(["urlBar", "urlText", "navActive", "news", "bell", "bellFace", "account", "accountFace", "vr", "bigPicture"]);
   window.__AURA_SHELL_SEL__ = SHELL_SEL;
+
+  // The profile picture opens the profile (the link of Steam's own menu entry), a right click on it the account menu.
+  // Name and arrow keep Steam's menu.
+  const pictureOf = (e) => (e.isTrusted && e.target instanceof Element && e.target.closest(SHELL_SEL.accountFace)?.closest(SHELL_SEL.account)) || null;
+  function onPicture(e) {
+    const account = pictureOf(e);
+    if (!account) return;
+    if (e.type === "click") {
+      const api = [window, (() => { try { return window.opener; } catch { return null; } })()]
+        .map((w) => { try { return w?.SteamClient?.["URL"]; } catch { return null; } })
+        .find((a) => typeof a?.ExecuteSteamURL === "function");
+      if (!api) return; // then Steam's menu opens as before
+      e.preventDefault();
+      e.stopPropagation();
+      api.ExecuteSteamURL("steam://url/SteamIDMyProfile");
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    account.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY }));
+  }
+  document.addEventListener("click", onPicture, true);
+  document.addEventListener("contextmenu", onPicture, true);
   window.__AURA_SHELL_SELFCHECK__ = () => {
     const results = {};
     const missingRequired = [];
@@ -81,11 +105,11 @@
         navigator.language ||
         "";
     } catch {}
-    return /^it/i.test(String(raw)) ? "it" : "en";
+    return /^(?:de|german)/i.test(String(raw)) ? "de" : "en";
   })();
   const I18N = Object.freeze({
     en: Object.freeze({ studioTip: "Lyra Studio — Theme settings (Ctrl+Shift+A)" }),
-    it: Object.freeze({ studioTip: "Lyra Studio — Impostazioni tema (Ctrl+Shift+A)" }),
+    de: Object.freeze({ studioTip: "Lyra Studio: Einstellungen (Strg+Umschalt+A)" }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
 
@@ -125,12 +149,9 @@
   const RESTART_ICON =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 3.6v5h-5"/></svg>';
-  const RESTART_TEXT = (() => {
-    const raw = String(window.LocalizationManager?.m_strLanguage || (() => { try { return window.opener?.LocalizationManager?.m_strLanguage; } catch { return ""; } })() || navigator.language || "");
-    if (/^(?:de|german)/i.test(raw)) return ["Steam neu starten", "Nochmal klicken: Steam startet neu"];
-    if (LANG === "it") return ["Riavvia Steam", "Clicca di nuovo per riavviare Steam"];
-    return ["Restart Steam", "Click again to restart Steam"];
-  })();
+  const RESTART_TEXT = LANG === "de"
+    ? ["Steam neu starten", "Nochmal klicken: Steam startet neu"]
+    : ["Restart Steam", "Click again to restart Steam"];
   let restartArmTimer = null;
 
   function armRestart(btn, on) {
@@ -183,7 +204,7 @@
   const COPY_BTN_ID = "lyra-copy-id";
   const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
   const DONE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const COPY_TEXT = RESTART_TEXT[0].startsWith("Steam") ? ["Kopieren: ", "Kopiert"] : LANG === "it" ? ["Copia: ", "Copiato"] : ["Copy: ", "Copied"];
+  const COPY_TEXT = LANG === "de" ? ["Kopieren: ", "Kopiert"] : ["Copy: ", "Copied"];
   let urlObserver = null;
   let watchedWeb = null;
   let copyTimer = null;
@@ -339,6 +360,30 @@
   }
   let railReady = false;
 
+  // The island (js/lyra-island.js) gets a place in the free part of the header. Returns what is left of it for the URL pill.
+  const isWebShown = () => !!document.querySelector(SHELL_SEL.webHost)?.checkVisibility();
+  function placeIsland(lo, hi, liftedCtn, liftedBar) {
+    const isle = window.__LYRA_ISLAND__;
+    if (!isle) return hi;
+    // Steam's update notice stands left of the lifted bar
+    let end = hi;
+    for (const n of liftedCtn?.children || []) if (n !== liftedBar && !n.contains(liftedBar)) end -= n.offsetWidth ? n.offsetWidth + 8 : 0;
+    const url = !isUrlOff() && !isNavCenter() && isWebShown();
+    const w = isle.fit(end - lo - (url ? 150 : 0));
+    const x = url ? end - w / 2 : Math.max(lo + w / 2, Math.min(end - w / 2, window.innerWidth / 2));
+    isle.place(x, w);
+    return url && w ? end - w - 10 : hi;
+  }
+  function placeIslandRail() {
+    const isle = window.__LYRA_ISLAND__;
+    if (!isle) return;
+    const url = !isUrlOff() && isWebShown() ? document.querySelector(SHELL_SEL.urlBar)?.getBoundingClientRect() : null;
+    const lo = url?.width ? url.right + 8 : 90;
+    const hi = window.innerWidth - 150;
+    const w = isle.fit(hi - lo);
+    isle.place(url?.width ? lo + w / 2 : Math.min(hi - w / 2, window.innerWidth / 2 + 35), w, 4, 28);
+  }
+
   // True once the side bar is drawn: the header has nothing left to measure
   function layoutRail() {
     if (!railReady) { loadRail(); return false; }
@@ -359,7 +404,8 @@
     const W = window.innerWidth;
     const left = leftAnchorRight + 10;
     const right = rightClusterLeft - 8 - (liftedW > 0 ? liftedW + 8 : 0) - 4;
-    const fits = navLeft ? (w) => left + w + 12 + (isUrlOff() ? 0 : 170) <= right : (w) => W / 2 - w / 2 >= left && W / 2 + w / 2 <= right;
+    const isleW = window.__LYRA_ISLAND__?.fit(1e4) ? window.__LYRA_ISLAND__.MINI + 10 : 0;
+    const fits = navLeft ? (w) => left + w + 12 + (isUrlOff() ? 0 : 170) + isleW <= right : (w) => W / 2 - w / 2 >= left && W / 2 + w / 2 <= right;
     const forced = root.getAttribute("data-aura-header") === "icons";
 
     const count = nav.childElementCount;
@@ -429,6 +475,7 @@
       root.setAttribute("data-aura-shell-fallback", "1");
       root.classList.remove("aura-nav-icons", "aura-nav-shift");
       window.__PB_RAIL__?.unmount();
+      window.__LYRA_ISLAND__?.place(0, 0);
       return;
     }
     if (root.hasAttribute("data-aura-shell-fallback")) root.removeAttribute("data-aura-shell-fallback");
@@ -439,7 +486,7 @@
     const restartBtn = ensureRestartButton(studioBtn);
     syncCopyButton();
     if (isRailWanted()) {
-      if (layoutRail()) return;
+      if (layoutRail()) { placeIslandRail(); return; }
     } else window.__PB_RAIL__?.unmount();
 
     // Batch all geometry reads BEFORE writes (zero forced synchronous layout on resize)
@@ -457,12 +504,19 @@
       setProp("--aura-bottombar-right", `${rightOffset}px`);
     }
 
+    let isleHi = null;
+    if (fitted && fitted.width > 0 && rightClusterLeft !== null) {
+      const hi = rightClusterLeft - 8 - (liftedW > 0 ? liftedW + 8 : 0) - 10;
+      const lo = navLeft ? fitted.left + fitted.width + 12 : nav.getBoundingClientRect().right + 12;
+      isleHi = placeIsland(lo, hi, liftedCtn, liftedBar);
+    }
+
     // 2b. Nav-left mode: URL pill centred in the window, computed from cached fitted capsule width (no post-write GBCR reflow!)
     if (isUrlOff()) lastUrlState = "";
     if (navLeft && !isUrlOff() && fitted && fitted.width > 0 && rightClusterLeft !== null) {
       const navR = fitted.left + fitted.width;
       const lo = navR + 12;
-      const hi = rightClusterLeft - 8 - (liftedW > 0 ? liftedW + 8 : 0) - 10;
+      const hi = isleHi;
       const room = Math.floor(hi - lo);
       const key = `nl|${Math.round(lo)}|${Math.round(hi)}|${window.innerWidth}`;
       if (key !== lastUrlState) {
@@ -538,6 +592,7 @@
   // The side bar follows the window with CSS alone
   function onResize() {
     if (!root.classList.contains("pb-rail")) schedule();
+    else placeIslandRail();
   }
 
   function onNavClick(event) {
@@ -594,6 +649,7 @@
     if (isRailWanted()) loadRail();
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("load", schedule);
+    window.addEventListener("lyra-layout", schedule);
     document.fonts?.ready?.then(schedule);
     schedule();
     settleTimerId = setTimeout(() => { settleTimerId = null; if (!disposed) schedule(); }, 600);
@@ -635,6 +691,8 @@
   }
 
   window.__AURA_SHELL_CLEANUP__ = () => {
+    document.removeEventListener("click", onPicture, true);
+    document.removeEventListener("contextmenu", onPicture, true);
     disposed = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (dndTimerId !== null) clearInterval(dndTimerId);
@@ -660,6 +718,7 @@
     window.removeEventListener("resize", onResize);
     window.__PB_RAIL__?.unmount();
     window.removeEventListener("load", schedule);
+    window.removeEventListener("lyra-layout", schedule);
     document.getElementById(STUDIO_BTN_ID)?.remove();
     clearTimeout(restartArmTimer);
     clearTimeout(copyTimer);

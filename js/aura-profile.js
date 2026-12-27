@@ -7,16 +7,10 @@
 (() => {
   if (!/^\/(id|profiles)\/[^/]+\/?$/.test(location.pathname)) return;
   if (/^\/+(?:login|openid|tradeoffer)(?:\/|$)/i.test(location.pathname)) return;
-  const LANG = (() => {
-    let raw = "";
-    try {
-      raw = document.documentElement?.lang || navigator.language || "";
-    } catch {}
-    return /^it/i.test(String(raw)) ? "it" : "en";
-  })();
+  const LANG = /^de/i.test(document.documentElement.lang || navigator.language || "") ? "de" : "en";
   const I18N = Object.freeze({
     en: Object.freeze({ more: "More", badges: "Badges", groups: "Groups", completion: "Completion" }),
-    it: Object.freeze({ more: "Altro", badges: "Medaglie", groups: "Gruppi", completion: "Completamento" }),
+    de: Object.freeze({ more: "Mehr", badges: "Abzeichen", groups: "Gruppen", completion: "Fortschritt" }),
   });
   const t = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
   function safeImgUrl(u) {
