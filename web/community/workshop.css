@@ -613,6 +613,7 @@ html:not(#aura) #workshop_appsRows .app .appNew::after {
   color: #ffffff;
   line-height: 1;
 }
+html:not(#aura):lang(de) #workshop_appsRows .app .appNew::after { content: "NEU"; }
 
 /* Showcase Island Footer Pagination Bar */
 html:not(#aura) .workshop_apps_paging {
