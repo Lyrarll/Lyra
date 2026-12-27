@@ -12,9 +12,11 @@ html:root[data-lyra-bg] body.DesktopUI::before {
       color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent),
       color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent)
     ),
-    var(--lyra-bg) center / cover no-repeat,
+    var(--lyra-bg) var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%) / cover no-repeat,
     var(--aura-canvas) !important;
-  filter: blur(var(--lyra-bg-blur, 0px)) !important;
+  filter: blur(calc(var(--lyra-bg-blur, 0px) / var(--lyra-bg-zoom, 1))) !important;
+  transform: scale(var(--lyra-bg-zoom, 1)) !important;
+  transform-origin: var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%) !important;
 }
 
 /* Steam's outer frames and its grey page gradients would cover the picture */
@@ -62,3 +64,34 @@ html:root[data-lyra-bg="full"].pb-rail.pb-rail body [data-pb-rail="bar"] {
 html:root[data-lyra-bg="full"] body.DesktopUI :is(.uht8-6ZJUF0- > .jsz9DAW75D8-, .OnJ8dHEJeWk- > ._5vCM-W9orgY-) {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
+
+/* A video as background: over the still picture above, with the same canvas colour on top */
+#lyra-bg-video {
+  position: fixed;
+  inset: calc(-2 * var(--lyra-bg-blur, 0px));
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(var(--lyra-bg-blur, 0px));
+  transition: opacity 500ms ease;
+}
+#lyra-bg-video.is-in { opacity: 1; }
+#lyra-bg-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%);
+  transform: scale(var(--lyra-bg-zoom, 1));
+  transform-origin: var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%);
+}
+#lyra-bg-video::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent);
+}
+
+/* Effects over the background (js/lyra-fx.js) */
+#lyra-fx { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }

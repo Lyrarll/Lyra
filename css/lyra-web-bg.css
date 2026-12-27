@@ -1,0 +1,40 @@
+/* Lyra: own background picture on Store and Community pages (js/lyra-web-bg.js sets html[data-lyra-bg] and the values).
+   The picture is a fixed layer behind the page. Only the page's plain outer frames turn clear; cards keep their surface,
+   and pages with their own artwork (game pages, sales, profiles) keep it on top. */
+html:root:root[data-lyra-bg]::before {
+  content: "" !important;
+  position: fixed !important;
+  z-index: -1 !important;
+  inset: calc(-2 * var(--lyra-bg-blur, 0px)) !important;
+  display: block !important;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent),
+      color-mix(in srgb, var(--aura-canvas) var(--lyra-bg-dim, 40%), transparent)
+    ),
+    var(--lyra-bg) var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%) / cover no-repeat !important;
+  filter: blur(calc(var(--lyra-bg-blur, 0px) / var(--lyra-bg-zoom, 1))) !important;
+  transform: scale(var(--lyra-bg-zoom, 1)) !important;
+  transform-origin: var(--lyra-bg-x, 50%) var(--lyra-bg-y, 50%) !important;
+  pointer-events: none !important;
+}
+
+html:root:root[data-lyra-bg] { background: var(--aura-canvas) !important; }
+
+html:root:root[data-lyra-bg]:not(#aura) body:not(#aura):not(#aura),
+html:root:root[data-lyra-bg]:not(#aura) body :is(
+  .responsive_page_frame, .responsive_page_content, .responsive_page_template_content,
+  .page_content_ctn, .home_page_body_ctn, .game_page_background,
+  .GRnRr6m2Ebs-, div.no_header.profile_page:not(.has_profile_background)
+) {
+  background-color: transparent !important;
+}
+html:root:root[data-lyra-bg]:not(#aura) body:not(.sale_page_background):not(#aura):not(#aura),
+html:root:root[data-lyra-bg]:not(#aura) body :is(.responsive_page_frame, .responsive_page_content, .page_content_ctn, .home_page_body_ctn) {
+  background-image: none !important;
+}
+
+/* Text that stands directly on the picture */
+html:root[data-lyra-bg] :is(h2, .home_page_content > h2, .home_section_title, .pageheader, .breadcrumbs) {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}

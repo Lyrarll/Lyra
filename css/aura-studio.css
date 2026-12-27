@@ -1193,3 +1193,108 @@ html.aura-studio-popup .aura-studio-head {
     transition: none !important;
   }
 }
+
+/* Part of the welcome song: the song as a strip, the part that plays marked in it */
+.aura-setting-row:has(> .aura-cut) { flex-direction: column; align-items: stretch; gap: 12px; }
+.aura-cut { transition: opacity 0.2s ease; }
+.aura-cut:is(.is-loading, .is-off) { opacity: 0.35; pointer-events: none; }
+.aura-wave {
+  position: relative; height: 64px; margin: 0 14px; color: var(--aura-accent); cursor: pointer; touch-action: none; user-select: none;
+}
+.aura-wave::before { content: ""; position: absolute; inset: 0 -14px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); }
+.aura-wave canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.aura-wave-part {
+  position: absolute; top: 0; bottom: 0; cursor: grab;
+  background: color-mix(in srgb, var(--aura-accent) 16%, transparent);
+  box-shadow: inset 0 2px 0 var(--aura-accent), inset 0 -2px 0 var(--aura-accent);
+}
+/* The edges sit outside the part, so even a very short part can be grabbed */
+.aura-wave-edge {
+  position: absolute; top: 0; bottom: 0; width: 14px; cursor: ew-resize; background: var(--aura-accent);
+}
+.aura-wave-edge.is-left { right: 100%; border-radius: 8px 0 0 8px; }
+.aura-wave-edge.is-right { left: 100%; border-radius: 0 8px 8px 0; }
+.aura-wave-edge::after { content: ""; position: absolute; inset: 22px 6px; border-radius: 1px; background: rgba(0, 0, 0, 0.6); }
+/* Easier to hit: a little more room on the outside */
+.aura-wave-edge::before { content: ""; position: absolute; inset: 0; }
+.aura-wave-edge.is-left::before { left: -10px; }
+.aura-wave-edge.is-right::before { right: -10px; }
+.aura-wave-edge:hover { filter: brightness(1.15); }
+.aura-wave-edge:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.aura-wave-needle { position: absolute; top: 4px; bottom: 4px; width: 2px; margin-left: -1px; border-radius: 1px; background: #fff; pointer-events: none; }
+.aura-wave-needle[hidden] { display: none; }
+.aura-cut[data-drag="part"] :is(.aura-wave, .aura-wave-part) { cursor: grabbing; }
+.aura-cut[data-drag]:not([data-drag="part"]) .aura-wave { cursor: ew-resize; }
+.aura-cut-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
+.aura-cut-field { display: flex; align-items: center; gap: 6px; color: var(--aura-text-muted, #8b94a6); font-size: 12px; font-weight: 500; }
+.aura-cut-field span { margin-right: 2px; }
+.aura-cut-field button {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: rgba(255, 255, 255, 0.1); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer;
+}
+.aura-cut-field button:hover { background: rgba(255, 255, 255, 0.18); }
+.aura-cut-field input {
+  width: 62px; height: 28px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 9px; background: rgba(0, 0, 0, 0.28); color: #fff;
+  font-family: inherit; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center;
+}
+.aura-cut-field :is(button, input):focus-visible { outline: 2px solid var(--aura-accent); outline-offset: 1px; }
+.aura-cut-range { margin-left: auto; color: var(--aura-text-muted, #8b94a6); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Own backgrounds: thumbnails */
+.aura-setting-row:has(> .aura-bgs) { flex-direction: column; align-items: stretch; gap: 12px; }
+.aura-bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; }
+.aura-bg { position: relative; aspect-ratio: 16 / 9; }
+.aura-bg-pick { all: unset; position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: rgba(255, 255, 255, 0.07); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); cursor: pointer; }
+.aura-bg-pick:hover { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.4); }
+.aura-bg-pick[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--aura-accent, #8fd0ff), 0 8px 20px -10px var(--aura-accent, #8fd0ff); }
+.aura-bg-pick img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.aura-bg-tag { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #ffffff; font-size: 10.5px; font-weight: 600; }
+.aura-bg-drop { all: unset; position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(0, 0, 0, 0.72); color: #ffffff; cursor: pointer; opacity: 0; transition: opacity 0.14s ease; }
+.aura-bg:hover .aura-bg-drop, .aura-bg-drop:focus-visible { opacity: 1; }
+.aura-bg-drop:hover { background: #000000; }
+.aura-bg-drop svg { width: 11px; height: 11px; }
+:is(.aura-bg-pick, .aura-bg-drop):focus-visible { outline: 2px solid var(--aura-accent, #8fd0ff); outline-offset: 2px; }
+.aura-code-input { all: unset; box-sizing: border-box; width: 170px; height: 34px; padding: 0 12px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(0, 0, 0, 0.34); color: var(--aura-text, #f0f3f9); font-size: 12px; font-weight: 500; }
+.aura-code-input:focus { border-color: var(--aura-accent, #8fd0ff); }
+.aura-code-input::placeholder { color: var(--aura-text-muted, #8b94a6); }
+.aura-action-btn:disabled { opacity: 0.6; pointer-events: none; }
+
+/* Visible part of a background */
+.aura-setting-row:has(> .aura-crop) { flex-direction: column; align-items: stretch; gap: 12px; }
+.aura-crop { min-height: 120px; opacity: 0.35; pointer-events: none; transition: opacity 0.2s ease; }
+.aura-crop.is-ready { opacity: 1; pointer-events: auto; }
+.aura-crop-stage { position: relative; width: 100%; margin: 0 auto; overflow: hidden; border-radius: 10px; background: #000000; touch-action: none; user-select: none; cursor: pointer; }
+.aura-crop-stage > :is(img, video) { display: block; width: 100%; height: 100%; pointer-events: none; }
+.aura-crop-frame { position: absolute; box-sizing: border-box; border: 2px solid var(--aura-accent, #8fd0ff); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62); cursor: grab; outline: none; }
+.aura-crop-frame:focus-visible { border-color: #ffffff; }
+.is-moving, .is-moving .aura-crop-frame { cursor: grabbing; }
+.aura-crop-frame i { position: absolute; width: 22px; height: 22px; box-sizing: border-box; border: 0 solid #ffffff; }
+.aura-crop-frame .is-nw { top: -2px; left: -2px; border-width: 4px 0 0 4px; border-radius: 4px 0 0 0; cursor: nwse-resize; }
+.aura-crop-frame .is-ne { top: -2px; right: -2px; border-width: 4px 4px 0 0; border-radius: 0 4px 0 0; cursor: nesw-resize; }
+.aura-crop-frame .is-sw { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; border-radius: 0 0 0 4px; cursor: nesw-resize; }
+.aura-crop-frame .is-se { right: -2px; bottom: -2px; border-width: 0 4px 4px 0; border-radius: 0 0 4px 0; cursor: nwse-resize; }
+.aura-crop-foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 12px; }
+.aura-crop-zoom { display: flex; flex: 1; align-items: center; gap: 10px; max-width: 340px; color: var(--aura-text-muted, #8b94a6); font-size: 12px; font-weight: 500; }
+.aura-crop-zoom input { flex: 1; min-width: 0; accent-color: var(--aura-play-bg, #4da3ff); cursor: pointer; }
+.aura-crop-zoom b { min-width: 44px; color: #ffffff; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Saved looks, "none" tile, sliders */
+.aura-bg-pick.is-none { display: grid; place-items: center; color: var(--aura-text-muted, #8b94a6); font-size: 12px; font-weight: 600; text-align: center; }
+.aura-setting-row:has(> .aura-looks) { flex-direction: column; align-items: stretch; gap: 12px; }
+.aura-looks { display: flex; flex-direction: column; gap: 12px; }
+.aura-looks-new { display: flex; gap: 10px; }
+.aura-looks-new .aura-code-input { width: 220px; }
+.aura-look .aura-bg-pick { background: linear-gradient(135deg, color-mix(in srgb, var(--look) 55%, #0b0f1a), #0b0f1a 78%); }
+.aura-look .aura-bg-tag { max-width: calc(100% - 12px); box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aura-look-dots { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+.aura-look-dots i { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6); }
+.aura-bg-drop.is-armed { width: auto; padding: 0 9px; border-radius: 11px; background: #c62839; font-size: 11px; font-weight: 600; opacity: 1; }
+.aura-level { flex: none; width: 250px; }
+
+/* Wide choices, looks by time */
+.aura-setting-row:has(> :is(.aura-plan, .aura-seg.is-wide)) { flex-direction: column; align-items: stretch; gap: 12px; }
+.aura-seg.is-wide { align-self: flex-start; flex-wrap: wrap; }
+.aura-plan { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.aura-plan-row { display: flex; align-items: center; gap: 10px; max-width: 100%; }
+.aura-plan-row .aura-code-input { flex: none; width: 104px; color-scheme: dark; }
+.aura-plan-row .aura-code-input::-webkit-calendar-picker-indicator { display: none; }
+.aura-plan-row .aura-seg { flex-wrap: wrap; min-width: 0; }

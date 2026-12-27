@@ -1329,3 +1329,22 @@ html.pb-lib .zvviLWT1IXY-.UA5NXAq55Ro- { color: #4cc552 !important; fill: #4cc55
 html.pb-lib .zvviLWT1IXY-._3ODNYbI-AJw- { color: #f0494f !important; fill: #f0494f !important; }
 html.pb-lib .zvviLWT1IXY-:is(.UA5NXAq55Ro-, ._3ODNYbI-AJw-) path { fill: currentColor !important; }
 html.pb-lib [data-pb-sec="review"] :is(button, [role="button"], .EyKhYMC02pU-) svg.zvviLWT1IXY-._3ODNYbI-AJw- { transform: rotate(180deg) scaleX(-1) !important; }
+
+/* ---------- Your rating, note and background of a game ---------- */
+.pb-mine-stars { display: flex; gap: 4px; margin: 0 0 12px -4px; }
+.pb-mine-stars button { all: unset; box-sizing: border-box; width: 32px; height: 32px; padding: 4px; color: rgba(255, 255, 255, 0.22); cursor: pointer; transition: transform 120ms ease, color 120ms ease; }
+.pb-mine-stars button:hover { transform: scale(1.14); }
+.pb-mine-stars button.is-on { color: #ffc94d; }
+.pb-mine-stars button:focus-visible, .pb-mine-bg:focus-visible { outline: 2px solid var(--pb-accent); outline-offset: 1px; border-radius: 8px; }
+.pb-mine-stars svg { display: block; width: 100%; height: 100%; fill: currentColor !important; stroke: none !important; }
+.pb-lib-mine textarea { display: block; box-sizing: border-box; width: 100%; min-height: 74px; padding: 10px 12px; border: 1px solid var(--pb-rim); border-radius: var(--pb-r-ui); background: rgba(0, 0, 0, 0.24); color: #fff; font: 500 13px/1.5 var(--aura-font-sans); resize: vertical; outline: none; user-select: text; }
+.pb-lib-mine textarea:focus { border-color: var(--pb-accent); }
+.pb-lib-mine textarea::placeholder { color: var(--pb-muted); }
+.pb-mine-k { margin: 14px 0 8px; color: var(--pb-muted); font-size: 12px; font-weight: 600; }
+.pb-mine-bgs { display: flex; flex-wrap: wrap; gap: 7px; }
+.pb-mine-bg { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 74px; height: 44px; overflow: hidden; border-radius: 8px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px var(--pb-rim); color: rgba(255, 255, 255, 0.84); font-size: 11px; font-weight: 600; cursor: pointer; }
+.pb-mine-bg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pb-mine-bg[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pb-accent); }
+
+/* Quiet mode (Lyra Studio): no news on game pages */
+html[data-lyra-calm] :is(.pb-lib-news, [data-pb-sec="news"], .pb-nav-a[data-pb-nav="news"]) { display: none !important; }

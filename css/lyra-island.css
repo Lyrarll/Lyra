@@ -1,0 +1,238 @@
+/* ==========================================================================
+   Lyra Island (js/lyra-island.js): pill in the title bar, opens to a panel.
+   Place and size come from the script as inline styles.
+   ========================================================================== */
+#lyra-island {
+  position: fixed;
+  z-index: 90;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--aura-glass-rim-strong);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--aura-canvas) 70%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+  color: var(--aura-text, #f0f3f9);
+  font-family: var(--aura-font-sans);
+  -webkit-app-region: no-drag;
+  transition: width 320ms var(--aura-ease-emphasized), height 320ms var(--aura-ease-emphasized), left 320ms var(--aura-ease-emphasized),
+    top 320ms var(--aura-ease-emphasized), border-radius 320ms var(--aura-ease-emphasized), box-shadow 320ms ease, border-color 160ms ease;
+}
+#lyra-island[hidden], #lyra-island [hidden] { display: none !important; }
+#lyra-island:not(.is-open):hover { border-color: color-mix(in srgb, var(--aura-accent) 55%, transparent); }
+#lyra-island.is-open {
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--aura-surface-low) 88%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 34px 70px -20px rgba(0, 0, 0, 0.8);
+}
+html[data-aura-surface="oled"] #lyra-island { background: #000; }
+
+#lyra-island button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+#lyra-island button:focus-visible { outline: 2px solid var(--aura-accent); outline-offset: 1px; }
+#lyra-island svg { display: block; width: 100%; height: 100%; }
+#lyra-island img { display: block; }
+
+/* ---------- Closed ---------- */
+#lyra-island .li-pill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 15px;
+  opacity: 1;
+  transition: opacity 180ms ease 120ms;
+}
+#lyra-island .li-pill:focus-visible { outline-offset: -3px; }
+#lyra-island.is-open .li-pill { opacity: 0; visibility: hidden; transition: opacity 90ms ease; }
+.li-time { flex: none; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.li-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--aura-accent); box-shadow: 0 0 8px var(--aura-accent); }
+/* While Steam downloads: percent and time left beside the clock, a line of progress below */
+.li-pload { flex: none; color: var(--aura-text-muted); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-load="mid"] .li-pload { font-size: 0; }
+[data-load="mid"] .li-pload::before { content: attr(data-short); font-size: 11.5px; }
+[data-load="line"] .li-pload { display: none; }
+.li-pbar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 2px 2px 0; background: var(--aura-accent); transition: width 600ms linear; }
+.is-held .li-pbar { opacity: 0.45; }
+
+/* While a game runs: how long already */
+.li-pplay { display: none; flex: none; color: var(--aura-accent); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-play="on"] .li-pplay { display: block; }
+.li-dot.is-wish { background: #ff5c8a; box-shadow: 0 0 8px #ff5c8a; }
+
+/* ---------- Open ---------- */
+.li-panel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  box-sizing: border-box;
+  max-height: 100%;
+  padding: 16px;
+  overflow: hidden auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%) scale(0.96);
+  transform-origin: 50% 0;
+  transition: opacity 110ms ease, transform 320ms var(--aura-ease-emphasized), visibility 0s 160ms;
+  scrollbar-width: none;
+}
+.is-open > .li-panel { opacity: 1; visibility: visible; transform: translateX(-50%); transition: opacity 200ms ease 100ms, transform 320ms var(--aura-ease-emphasized), visibility 0s; }
+
+.li-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.li-top .li-clock { flex: none; }
+.li-right, .li-tools { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.li-tools { flex: none; }
+.li-side { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
+.li-side::-webkit-scrollbar, .li-friends::-webkit-scrollbar, .li-games::-webkit-scrollbar { display: none; }
+#lyra-island .li-chip { position: relative; display: flex; flex: none; align-items: center; gap: 7px; height: 30px; box-sizing: border-box; padding: 0 11px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-size: 12px; white-space: nowrap; }
+#lyra-island button.li-chip:hover { background: color-mix(in srgb, var(--aura-accent) 24%, transparent); }
+.li-chip span { max-width: 120px; overflow: hidden; color: var(--aura-text-muted); font-weight: 500; text-overflow: ellipsis; }
+.li-chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+#lyra-island .li-chip.is-add { color: var(--aura-accent); font-weight: 600; }
+#lyra-island .li-cx { width: 16px; height: 16px; margin-right: -4px; padding: 3px; border-radius: 5px; color: var(--aura-text-muted); }
+#lyra-island .li-cx:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+#lyra-island .li-moon { flex: none; width: 30px; height: 30px; padding: 7px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: var(--aura-text-muted); }
+#lyra-island .li-moon:hover { color: #fff; }
+#lyra-island .li-moon.is-on { background: var(--aura-play-bg); color: var(--aura-play-text); }
+#lyra-island .li-side button:focus-visible { outline-offset: -2px; }
+
+.li-tabs { display: flex; gap: 4px; margin-left: -8px; }
+#lyra-island .li-tabs button { padding: 5px 9px; border-radius: 9px; color: var(--aura-text-muted); font-size: 13.5px; font-weight: 600; }
+#lyra-island .li-tabs button:hover { color: var(--aura-text); }
+#lyra-island .li-tabs button.is-on { color: var(--aura-text); background: rgba(255, 255, 255, 0.09); }
+
+.li-friends { display: flex; gap: 8px; height: 48px; margin-bottom: 14px; overflow: auto hidden; scrollbar-width: none; }
+#lyra-island .li-friend { display: flex; flex: none; align-items: center; gap: 9px; width: 158px; height: 48px; padding: 0 9px 0 7px; border-radius: 13px; background: rgba(255, 255, 255, 0.055); }
+#lyra-island .li-friend:hover { background: rgba(255, 255, 255, 0.11); }
+#lyra-island .li-friend:focus-visible { outline-offset: -2px; }
+.li-friend img { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--aura-surface-high); box-shadow: 0 0 0 2px #57cbde; }
+.li-friend.is-game img { box-shadow: 0 0 0 2px #90ba3c; }
+.li-friend.is-away img { opacity: 0.6; box-shadow: 0 0 0 2px rgba(87, 203, 222, 0.45); }
+.li-friend > span { min-width: 0; }
+.li-friend :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.li-friend b { font-size: 12px; font-weight: 600; line-height: 1.35; }
+.li-friend small { color: var(--aura-text-muted); font-size: 10.5px; font-weight: 500; line-height: 1.4; }
+.li-friend.is-game small { color: #b9dc6c; }
+.li-clock { display: flex; align-items: baseline; gap: 14px; padding: 2px 4px 0; }
+.li-clock b { font-size: 38px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.li-clock span { color: var(--aura-text-muted); font-size: 12.5px; font-weight: 500; }
+
+.li-load { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 74px; margin-bottom: 12px; padding: 10px 12px 10px 10px; border-radius: 15px; background: rgba(255, 255, 255, 0.055); }
+#lyra-island .li-lpic { flex: none; width: 36px; height: 54px; overflow: hidden; border-radius: 8px; background: var(--aura-surface-high); }
+.li-lpic img { width: 100%; height: 100%; object-fit: cover; }
+.li-ltext { flex: 1; min-width: 0; }
+.li-ltext b { display: block; overflow: hidden; font-size: 13px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.li-ltext span { display: block; overflow: hidden; color: var(--aura-text-muted); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.li-lbar { height: 5px; margin-top: 7px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.13); }
+.li-lbar i { display: block; height: 100%; border-radius: 3px; background: var(--aura-accent); transition: width 600ms linear; }
+.is-held .li-lbar i { opacity: 0.45; }
+#lyra-island .li-lbtn { flex: none; width: 36px; height: 36px; padding: 9px; border-radius: 50%; background: var(--aura-play-bg); color: var(--aura-play-text); }
+#lyra-island .li-lbtn:hover { filter: brightness(1.12); }
+#lyra-island .li-lbtn.is-busy { opacity: 0.5; pointer-events: none; }
+#lyra-island .li-load .li-link { flex: none; }
+
+.li-head { display: flex; align-items: center; justify-content: space-between; height: 30px; margin-bottom: 8px; }
+.li-head > b { font-size: 13.5px; font-weight: 600; }
+#lyra-island .li-link { padding: 4px 10px; border-radius: 9px; color: var(--aura-accent); font-size: 12px; font-weight: 600; }
+#lyra-island .li-link:hover { background: color-mix(in srgb, var(--aura-accent) 16%, transparent); }
+#lyra-island .li-dice { display: flex; align-items: center; gap: 7px; height: 30px; margin: 0 10px 0 auto; padding: 0 12px 0 9px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); font-size: 12px; font-weight: 600; white-space: nowrap; }
+#lyra-island .li-dice:hover { background: color-mix(in srgb, var(--aura-accent) 24%, transparent); }
+#lyra-island .li-dice svg { width: 17px; height: 17px; color: var(--aura-accent); }
+.li-find { display: flex; align-items: center; gap: 8px; width: 210px; height: 30px; box-sizing: border-box; padding: 0 11px; border-radius: 10px; background: var(--aura-well); color: var(--aura-text-muted); }
+.li-find:focus-within { box-shadow: 0 0 0 1.5px var(--aura-accent); }
+.li-find > span { flex: none; width: 14px; height: 14px; }
+#lyra-island .li-find input { all: unset; flex: 1; min-width: 0; color: var(--aura-text); font: 500 12px/30px var(--aura-font-sans); cursor: text; }
+#lyra-island .li-find input::placeholder { color: var(--aura-text-muted); opacity: 0.8; }
+.li-games.is-strip { display: flex; overflow: auto hidden; scrollbar-width: none; }
+.li-games.is-strip > .li-game { flex: 0 0 75px; }
+.li-week { justify-content: space-between; }
+.li-week .li-ptext { padding-left: 8px; }
+.li-week .li-pacts { margin: 6px 0 0 -10px; }
+.li-wtop { display: flex; gap: 10px; }
+#lyra-island .li-wtop button { width: 64px; }
+.li-wtop img { width: 48px; height: 66px; margin: 0 auto; border-radius: 8px; background: var(--aura-surface-high); object-fit: cover; }
+.li-wbar { display: block; height: 4px; margin: 6px 8px 4px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.13); }
+.li-wbar i { display: block; height: 100%; border-radius: 2px; background: var(--aura-accent); }
+.li-wtop small { display: block; color: var(--aura-text-muted); font-size: 10px; font-weight: 600; line-height: 14px; text-align: center; white-space: nowrap; }
+.li-count .li-ptext { flex: 1; padding: 0 8px; }
+.li-crow { display: flex; gap: 9px; }
+#lyra-island .li-crow input { all: unset; flex: 1; box-sizing: border-box; min-width: 0; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--aura-well); color: var(--aura-text); font: 500 12.5px/32px var(--aura-font-sans); color-scheme: dark; cursor: text; }
+#lyra-island .li-crow input[type="date"] { flex: 0 0 130px; }
+#lyra-island .li-crow input::-webkit-calendar-picker-indicator { display: none; }
+#lyra-island .li-crow input:focus { box-shadow: 0 0 0 1.5px var(--aura-accent); }
+.li-note { grid-column: 1 / -1; align-self: center; margin: 0; color: var(--aura-text-muted); font-size: 12.5px; text-align: center; width: 100%; }
+
+.li-games { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; height: 113px; margin-bottom: 14px; }
+.li-game { position: relative; height: 113px; border-radius: 11px; }
+#lyra-island .li-go { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: 11px; background: var(--aura-surface-high); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); }
+#lyra-island .li-go:focus-visible { outline-offset: 2px; }
+.li-name { padding: 6px; font-size: 10.5px; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.li-go img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: transform 260ms var(--aura-ease-emphasized); }
+.li-go img.is-in { opacity: 1; }
+.li-go:hover img { transform: scale(1.06); }
+.is-away .li-go:has(img.is-in) .li-name { visibility: hidden; }
+.is-away .li-go img.is-in { opacity: 0.5; }
+.li-pick { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; height: 113px; box-sizing: border-box; padding: 9px; border-radius: 15px; background: rgba(255, 255, 255, 0.055); }
+.li-ppic { flex: none; width: 63px; height: 95px; overflow: hidden; border-radius: 9px; background: var(--aura-surface-high); box-shadow: 0 0 0 2px var(--aura-accent), 0 0 18px -3px var(--aura-accent); }
+.is-rolling .li-ppic { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
+.li-ppic img { width: 100%; height: 100%; object-fit: cover; }
+.li-ppic img:not([src]) { visibility: hidden; }
+.li-ptext { min-width: 0; }
+.li-ptext > b { display: block; overflow: hidden; font-size: 17px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.li-ptext > span { display: block; min-height: 18px; color: var(--aura-text-muted); font-size: 12px; font-weight: 500; line-height: 18px; }
+.is-rolling .li-ptext > b { opacity: 0.6; }
+.li-pacts { display: flex; align-items: center; gap: 6px; margin-top: 9px; }
+#lyra-island .li-pgo { padding: 6px 18px; border-radius: 10px; background: var(--aura-play-bg); color: var(--aura-play-text); font-size: 12.5px; font-weight: 700; }
+#lyra-island .li-pgo:hover { filter: brightness(1.12); }
+#lyra-island .li-pgo:disabled { opacity: 0.45; pointer-events: none; }
+.li-act { position: absolute; left: 50%; bottom: 8px; width: 32px; height: 32px; box-sizing: border-box; margin-left: -16px; padding: 9px; border-radius: 50%; background: var(--aura-play-bg); color: var(--aura-play-text); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); opacity: 0; transform: translateY(6px); transition: opacity 140ms ease, transform 200ms var(--aura-ease-emphasized); }
+.li-go:is(:hover, :focus-visible) .li-act { opacity: 1; transform: none; }
+.is-on .li-act { display: none; }
+#lyra-island .is-on .li-go { box-shadow: 0 0 0 2px var(--aura-accent), 0 0 16px -2px var(--aura-accent); }
+#lyra-island .li-more { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 5px; border-radius: 7px; background: rgba(0, 0, 0, 0.72); color: #fff; opacity: 0; }
+#lyra-island .li-game:hover .li-more, #lyra-island .li-more:focus-visible { opacity: 1; }
+#lyra-island .li-more:hover { background: #000; }
+#lyra-island .li-pin { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; padding: 4.5px; border-radius: 7px; background: rgba(0, 0, 0, 0.72); color: #fff; opacity: 0; }
+#lyra-island .li-game:hover .li-pin, #lyra-island .li-pin:focus-visible { opacity: 1; }
+#lyra-island .li-pin.is-pin { background: var(--aura-play-bg); color: var(--aura-play-text); opacity: 1; }
+#lyra-island .li-pin:hover { filter: brightness(1.15); }
+
+.li-offers { display: flex; gap: 10px; height: 124px; overflow: auto hidden; scrollbar-width: none; }
+.li-offers::-webkit-scrollbar, .li-panel::-webkit-scrollbar { display: none; }
+#lyra-island .li-offer { position: relative; display: flex; flex: 0 0 158px; flex-direction: column; overflow: hidden; border-radius: 13px; background: rgba(255, 255, 255, 0.055); }
+#lyra-island .li-offer:hover { background: rgba(255, 255, 255, 0.11); }
+#lyra-island .li-offer:focus-visible { outline-offset: -2px; }
+.li-offer img { flex: none; width: 100%; height: 74px; object-fit: cover; }
+.li-offer.is-new::after { content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--aura-accent); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.65); }
+.li-wish { position: absolute; top: 6px; left: 6px; z-index: 1; width: 22px; height: 22px; box-sizing: border-box; padding: 4.5px; border-radius: 50%; background: rgba(0, 0, 0, 0.72); color: #ff5c8a; }
+.li-oname { padding: 5px 9px 0; overflow: hidden; font-size: 11.5px; font-weight: 600; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.li-price { display: flex; align-items: center; gap: 6px; padding: 2px 9px 0; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.li-price em { padding: 0 5px; border-radius: 5px; background: var(--aura-play-bg); color: var(--aura-play-text); font-style: normal; font-weight: 700; line-height: 17px; }
+.li-price s { color: var(--aura-text-muted); font-size: 10.5px; }
+.li-price b { font-weight: 700; }
+.li-offer.is-wait { animation: li-wait 1.1s ease-in-out infinite alternate; }
+@keyframes li-wait { to { opacity: 0.45; } }
+
+/* The native Store and Community view starts below the open island (Steam sizes it from this box) */
+html.lyra-isle-web .BrowserWrapper {
+  position: relative !important;
+  top: var(--lyra-web-top) !important;
+  flex: none !important;
+  width: var(--lyra-web-w) !important;
+  height: var(--lyra-web-h) !important;
+  min-height: 0 !important;
+  max-height: var(--lyra-web-h) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lyra-island, #lyra-island *, .li-panel { transition-duration: 1ms !important; animation: none !important; }
+}
+/* The profile picture in the title bar is a button of its own: it opens the profile (js/aura-shell.js) */
+.VqBHOVNze5M- .smhvevvCFp8- { cursor: pointer !important; transition: filter 0.15s ease; }
+.VqBHOVNze5M- .smhvevvCFp8-:hover { filter: brightness(1.2) drop-shadow(0 0 4px var(--aura-accent)); }
