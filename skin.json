@@ -1,7 +1,7 @@
 {
   "name": "Lyra",
   "author": "Lyra, based on Penumbra by nonsonoAxel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Steam in midnight blue glass and starlight, with a lyre of light at startup. Based on Penumbra (MIT).",
   "github": {
     "owner": "Lyrarll",
@@ -38,7 +38,8 @@
         "css/lyra-library.css",
         "css/lyra-downloads.css",
         "css/lyra-background.css",
-        "css/lyra-login.css"
+        "css/lyra-login.css",
+        "css/lyra-island.css"
       ]
     },
     {
@@ -124,6 +125,10 @@
       "TargetJs": "js/lyra-gamelist.js"
     },
     {
+      "MatchRegexString": "^Steam$",
+      "TargetJs": "js/lyra-island.js"
+    },
+    {
       "MatchRegexString": "^SP Overlay:",
       "TargetCss": "css/overlay.css"
     },
@@ -170,6 +175,11 @@
     {
       "MatchRegexString": "^https://(?:store\\.steampowered\\.com(?!/+(?:[Cc]heckout|[Ll]ogin|[Aa]ccount|[Cc]art|[Tt]wofactor|[Jj]oin|[Mm]obileconf|[Pp]hone)(?:[/?#]|$))|steamcommunity\\.com(?!/+(?:[Ll]ogin|[Oo]penid|[Tt]radeoffer|[Oo]auth)(?:[/?#]|$)))(?:[/?#].*)?$",
       "TargetJs": "js/aura-web-live.js"
+    },
+    {
+      "MatchRegexString": "^https://(?:store\\.steampowered\\.com(?!/+(?:[Cc]heckout|[Ll]ogin|[Aa]ccount|[Cc]art|[Tt]wofactor|[Jj]oin|[Mm]obileconf|[Pp]hone)(?:[/?#]|$))|steamcommunity\\.com(?!/+(?:[Ll]ogin|[Oo]penid|[Tt]radeoffer|[Oo]auth)(?:[/?#]|$)))(?:[/?#].*)?$",
+      "TargetCss": "css/lyra-web-bg.css",
+      "TargetJs": "js/lyra-web-bg.js"
     },
     {
       "MatchRegexString": "^https://steamcommunity\\.com/(?:(?:id|profiles|app|groups|stats|search|my|tradingcards|games|ogg|gid)/.*|(?:discussions|workshop|sharedfiles|market|guides|broadcast|linkfilter)(?:[/?#].*)?|[?#].*)?$",

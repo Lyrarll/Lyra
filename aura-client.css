@@ -597,9 +597,29 @@ html.aura-urlbar-inflow ._2qaCGzBcyVI- {
   pointer-events: auto !important;
 }
 
-/* Hide clunky back/forward arrows next to centered capsule for pure minimalism */
-.AvYYV-KXj-0- .qMSrq2IijdQ- {
-  display: none !important;
+/* Steam's own back and forward arrows, first in the capsule (side bar: css/lyra-rail.css) */
+html:not(.pb-rail) .TeJUR2Ktcfk- > .qMSrq2IijdQ- {
+  display: block !important;
+  box-sizing: border-box !important;
+  flex: none !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  padding: 9px !important;
+  border-radius: 9px !important;
+  color: var(--aura-text) !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, opacity 0.15s ease !important;
+}
+html:not(.pb-rail) .TeJUR2Ktcfk- > .qMSrq2IijdQ-:hover { background: rgba(255, 255, 255, 0.1) !important; }
+html:not(.pb-rail) .TeJUR2Ktcfk- > .qMSrq2IijdQ-:active { background: rgba(255, 255, 255, 0.18) !important; }
+/* Nothing to go to */
+html:not(.pb-rail) .TeJUR2Ktcfk- > .qMSrq2IijdQ-.bCgE577BMXA- {
+  background: none !important;
+  opacity: 0.3 !important;
+  cursor: default !important;
 }
 
 .TeJUR2Ktcfk- {

@@ -9,20 +9,22 @@ Lyra is a [Millennium](https://steambrew.app) theme that turns Steam midnight bl
 2. Open Lyra on steambrew.app and click **Copy Theme ID**.
 3. In Steam, open Millennium's settings, go to **Themes** → **Install a theme** and paste the ID. Then choose **Lyra**.
 
-Millennium tells you when a new version is out. Your settings and your background picture stay when you update.
+Millennium tells you when a new version is out. Your settings, background picture and welcome sound stay when you update.
 
 ## What Lyra adds
 Lyra is based on [Penumbra](https://github.com/nonsonoAxel/Penumbra) by **nonsonoAxel**. The layout and most features come from there. New in Lyra:
 
 - **Look**: its own colors, logo, startup animation and greetings.
-- **Background picture**: use your own, from a subtle tint up to the whole window. Store and Community pages do not show it.
+- **Background picture**: use your own, from a subtle tint up to the whole window, in the Store and Community too. It is handed to those pages inside Steam and never uploaded by Lyra.
+- **Island**: a clock in the title bar. Click it for your games and the current Steam offers.
+- **Welcome sound**: your own sound when Steam opens.
 - **Restart button**: restarts Steam. Click it twice, so it never happens by accident.
 - **Copy button**: copies the ID or name from the address bar.
 - **Profile links**: open a player's Rocket League Tracker page, or SteamProfile.io, in your browser. Lyra is not affiliated with either site.
 - **Account window**: matches the theme.
 
 ## Settings
-Press `Ctrl+Shift+A` for Lyra Studio: colors, background, layout and startup animation. It is in English, or in Italian when Steam is.
+Press `Ctrl+Shift+A` for Lyra Studio: colors, background, layout and startup animation. It is in English, or in German when Steam is.
 
 ## Credits
 | Part | Author | License |
