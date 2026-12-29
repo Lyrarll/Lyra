@@ -9,7 +9,7 @@ Lyra is a [Millennium](https://steambrew.app) theme that turns Steam midnight bl
 2. Open Lyra on steambrew.app and click **Copy Theme ID**.
 3. In Steam, open Millennium's settings, go to **Themes** → **Install a theme** and paste the ID. Then choose **Lyra**.
 
-Millennium tells you when a new version is out. Your settings, background picture and welcome sound stay when you update.
+Lyra tells you when a new version is out: once a day it reads the version number from this page on GitHub. Nothing else about you or your PC is sent along. Your settings, background picture and welcome sound stay when you update.
 
 ## What Lyra adds
 Lyra is based on [Penumbra](https://github.com/nonsonoAxel/Penumbra) by **nonsonoAxel**. The layout and most features come from there. New in Lyra:
