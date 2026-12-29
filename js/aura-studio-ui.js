@@ -251,6 +251,9 @@
       curtainTitle: 'Clean start',
       curtainDesc: 'No flash of the plain Steam window. Add -silent to your Steam shortcut: Steam loads hidden and Lyra opens the window when it is ready. With this on, Steam also opens its window when it starts with Windows.',
       curtainKw: 'clean start silent flash startup tray hidden shortcut',
+      tabBox: 'Workshop',
+      tabBoxTitle: 'Workshop editor',
+      tabBoxSub: 'Make parts for the workshop showcase on your profile from a picture, GIF or video.',
       tabNews: 'What’s new',
       tabNewsSub: 'What changed in Lyra, release by release.',
       newsLoading: 'Loading…',
@@ -258,7 +261,7 @@
       kind_new: 'New',
       kind_better: 'Improved',
       kind_fix: 'Fixed',
-      brandSub: 'Version 1.1.0 · Studio',
+      brandSub: 'Version 1.2.0 · Studio',
       searchPlaceholder: 'Search settings…',
       resetAll: 'Reset all',
       confirmReset: 'Confirm reset',
@@ -548,6 +551,9 @@
       curtainTitle: 'Sauberer Start',
       curtainDesc: 'Kein kurzes Aufblitzen des normalen Steam-Fensters. Häng dafür -silent an deine Steam-Verknüpfung: Steam lädt versteckt, und Lyra öffnet das Fenster, wenn alles fertig ist. Ist das an, öffnet sich Steam auch beim Start mit Windows.',
       curtainKw: 'start sauber silent aufblitzen versteckt verknüpfung',
+      tabBox: 'Workshop',
+      tabBoxTitle: 'Workshop-Editor',
+      tabBoxSub: 'Mach aus einem Bild, GIF oder Video die Teile für den Workshop-Kasten auf deinem Profil.',
       tabNews: 'Neuigkeiten',
       tabNewsSub: 'Was sich in Lyra geändert hat, Version für Version.',
       newsLoading: 'Lädt…',
@@ -555,7 +561,7 @@
       kind_new: 'Neu',
       kind_better: 'Besser',
       kind_fix: 'Behoben',
-      brandSub: 'Version 1.1.0 · Studio',
+      brandSub: 'Version 1.2.0 · Studio',
       searchPlaceholder: 'Einstellungen suchen…',
       resetAll: 'Alles zurücksetzen',
       confirmReset: 'Wirklich zurücksetzen?',
@@ -636,6 +642,7 @@
     { id: 'library', label: t('tabLibrary'), title: t('tabLibrary'), sub: t('tabLibrarySub'), icon: ICONS.library },
     { id: 'web', label: t('tabWeb'), title: t('tabWebTitle'), sub: t('tabWebSub'), icon: ICONS.globe },
     { id: 'shortcuts', label: t('tabShortcuts'), title: t('tabShortcutsTitle'), sub: t('tabShortcutsSub'), icon: ICONS.bolt },
+    { id: 'box', label: t('tabBox'), title: t('tabBoxTitle'), sub: t('tabBoxSub'), icon: ICONS.grid },
     { id: 'news', label: t('tabNews'), title: t('tabNews'), sub: t('tabNewsSub'), icon: ICONS.spark },
   ];
 
@@ -1307,6 +1314,29 @@
     return row;
   }
 
+  // Asks where to save; where Steam does not offer that, the file goes to the downloads folder. false: cancelled
+  async function saveFile(win, name, file) {
+    let place = null;
+    if (typeof win.showSaveFilePicker === 'function') {
+      try { place = await win.showSaveFilePicker({ suggestedName: name }); } catch (err) { if (err?.name === 'AbortError') return false; }
+    }
+    const data = typeof file === 'function' ? await file() : file;
+    if (place) {
+      const out = await place.createWritable();
+      await out.write(data);
+      await out.close();
+      return true;
+    }
+    const link = el(win.document, 'a');
+    const url = link.href = win.URL.createObjectURL(data);
+    link.download = name;
+    win.document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => win.URL.revokeObjectURL(url), 120000);
+    return true;
+  }
+
   function makeBackupControl(doc) {
     const win = doc.defaultView || window;
     const box = el(doc, 'div', 'aura-control-group');
@@ -1325,27 +1355,7 @@
       make.disabled = true;
       make.textContent = t('backBusy');
       try {
-        // Asks where to save; where Steam does not offer that, the file goes to the downloads folder
-        let place = null;
-        if (typeof win.showSaveFilePicker === 'function') {
-          try { place = await win.showSaveFilePicker({ suggestedName: name }); } catch (err) {
-            if (err?.name === 'AbortError') { make.disabled = false; make.textContent = t('backMake'); return; }
-          }
-        }
-        const file = await API.makeBackup();
-        if (place) {
-          const out = await place.createWritable();
-          await out.write(file);
-          await out.close();
-        } else {
-          const link = el(doc, 'a');
-          const url = link.href = win.URL.createObjectURL(file);
-          link.download = name;
-          doc.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => win.URL.revokeObjectURL(url), 120000);
-        }
+        if (!await saveFile(win, name, API.makeBackup)) { make.disabled = false; make.textContent = t('backMake'); return; }
         tell(make, t('backDone'), t('backMake'));
       } catch (err) {
         console.warn('[Lyra Studio] backup', err);
@@ -1937,6 +1947,7 @@
       ['aura-studio-prefs-css', '../css/aura-prefs.css'],
       ['aura-studio-css', '../css/aura-studio.css'],
       ['aura-studio-intro-css', '../css/lyra-intro.css'],
+      ['aura-studio-box-css', '../css/lyra-box.css'],
     ];
     for (const [id, rel] of sheets) {
       if (targetDoc.getElementById(id)) continue;
@@ -2507,6 +2518,26 @@
       body.appendChild(sec2);
     }
 
+    // The editor keeps its state: the same panel comes back when the page around it is rebuilt
+    let boxPanel = null;
+    function renderBox() {
+      if (boxPanel) { body.appendChild(boxPanel); return; }
+      const holder = el(doc, 'div', 'aura-empty-search', t('newsLoading'));
+      body.appendChild(holder);
+      API.loadBoxCode().then((code) => {
+        if (!mounted) return;
+        boxPanel ??= code.editor(doc, {
+          saveFile,
+          // An extension answers to this address, so it has to be the browser the extension lives in, not Steam's own pages
+          openUpload: () => { try { getSteamClient()['URL'].ExecuteSteamURL('steam://openurl_external/https://steamcommunity.com/chat/?swu'); } catch {} },
+          loadPublish: API.loadPublish,
+          openItem: (id) => { try { getSteamClient()['URL'].ExecuteSteamURL(`steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`); } catch {} },
+          openShowcases: () => { try { getSteamClient()['URL'].ExecuteSteamURL('steam://openurl/https://steamcommunity.com/my/edit/showcases'); } catch {} },
+        });
+        if (holder.isConnected) holder.replaceWith(boxPanel);
+      }, (err) => { console.warn('[Lyra Studio] box', err); holder.textContent = t('backFail'); });
+    }
+
     function renderNews() {
       const upd = el(doc, 'div', 'aura-studio-card');
       upd.appendChild(makeUpdateRow(doc));
@@ -2605,6 +2636,8 @@
         renderSpecList(t('layoutDashboard'), SETTINGS_SPEC.filter((s) => s.tab === 'library'), cfg);
       } else if (tab.id === 'web') {
         renderWebSection();
+      } else if (tab.id === 'box') {
+        renderBox();
       } else if (tab.id === 'news') {
         renderNews();
       } else {
@@ -2629,6 +2662,10 @@
           render();
           return;
         }
+        if (boxPanel?.contains(doc.activeElement) && doc.activeElement.matches('input, textarea')) {
+          doc.activeElement.blur();
+          return;
+        }
         if (body.querySelector('.aura-color-panel')) {
           togglePicker(false);
           return;
@@ -2649,6 +2686,7 @@
     return () => {
       mounted = false;
       if (previewed) { previewed = false; API.stopSound(); }
+      boxPanel?.quit();
       if (resetTimer) clearTimeout(resetTimer);
       unsub();
       savePick();

@@ -2,6 +2,14 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.2.0',
+    date: '2026-12-29',
+    title: { de: 'Workshop-Editor', en: 'Workshop editor' },
+    items: [
+      ['new', { de: 'Workshop-Editor: Lyra schneidet dein Bild, GIF oder Video in 5 Teile für dein Steam-Profil und lädt sie auf Wunsch direkt hoch.', en: 'Workshop editor: Lyra cuts your picture, GIF or video into 5 parts for your Steam profile and uploads them if you like.' }],
+    ],
+  },
+  {
     version: '1.1.0',
     date: '2026-12-29',
     title: { de: 'Immer aktuell', en: 'Always up to date' },

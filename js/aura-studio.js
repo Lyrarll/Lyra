@@ -736,6 +736,19 @@
     if (want) sendWebPicture(want).catch((err) => console.warn('[Lyra] store background', err));
     else sendWebLook();
   }
+  // ---------- Workshop editor (js/lyra-box.js) and its upload (js/lyra-publish.js), loaded when they are needed ----------
+  const extra = {};
+  const loadExtra = (file, key) => (extra[file] ??= new Promise((resolve, reject) => {
+    if (window[key]) return resolve(window[key]);
+    const el = document.createElement('script');
+    el.src = new URL(file, SELF_SRC).href;
+    el.addEventListener('load', () => resolve(window[key]), { once: true });
+    el.addEventListener('error', () => { delete extra[file]; reject(new Error(file)); }, { once: true });
+    (document.head || root).appendChild(el);
+  }));
+  const loadBoxCode = () => loadExtra('lyra-box.js', '__LYRA_BOX__');
+  const loadPublish = () => loadExtra('lyra-publish.js', '__LYRA_PUBLISH__');
+
   // The first page after a start loads before Millennium is ready for it, and its content policy keeps our script out: load it once more
   function wakeFirstPage(tries = 0) {
     if (webHeard || !webView || !current.bg || performance.now() > 30000) return;
@@ -1656,6 +1669,8 @@
     setGameInfo,
     makeBackup,
     readBackup,
+    loadBoxCode,
+    loadPublish,
     checkUpdate,
     installUpdate,
     updateKnown,
