@@ -14,17 +14,45 @@ Lyra tells you when a new version is out: once a day it reads the version number
 ## What Lyra adds
 Lyra is based on [Penumbra](https://github.com/nonsonoAxel/Penumbra) by **nonsonoAxel**. The layout and most features come from there. New in Lyra:
 
-- **Look**: its own colors, logo, startup animation and greetings.
-- **Background picture**: use your own, from a subtle tint up to the whole window, in the Store and Community too. It is handed to those pages inside Steam and never uploaded by Lyra.
-- **Island**: a clock in the title bar. Click it for your games and the current Steam offers.
-- **Welcome sound**: your own sound when Steam opens.
+### Look
+- **Its own style**: colors, logo, greetings and a startup animation with a lyre of light.
+- **Colors**: ready-made palettes, any color you like, or the main color of your background picture.
+- **Saved looks**: keep up to 12 and switch with one click, or let Lyra switch at the times you set.
+- **Share your look**: copy it as a short code for friends who use Lyra.
+- **Effects**: snow, rain, stars, fireflies, petals or leaves over your background, or whatever fits the season.
+- **Welcome sound**: your own sound when Steam opens. You choose which part of a song plays.
+
+### Backgrounds
+- **Your own pictures and videos**: up to 12, from a subtle tint up to the whole window. A frame sets which part shows.
+- **Automatic change**: a new one at every Steam start, or by time of day.
+- **Background per game**: a game's page can show the picture of that game, or one of yours.
+- **Store and Community**: your background shows there too, a video as a still picture. It is handed to those pages inside Steam and never uploaded by Lyra.
+
+### Island
+A clock in the title bar. Click it for:
+
+- **Downloads**: progress and time left, with a pause button.
+- **Your games**: pin your favorites, roll the dice for a random installed game, or see every game you have never started.
+- **Offers**: current Steam deals. Games from your wishlist come first if your wishlist is public.
+- **Friends**: who is online. A click opens the chat.
+- **Playtime**: how long you have been playing, with a reminder after 1, 2 or 3 hours if you want one.
+- **Recap and countdowns**: your week in games, and the days left until dates you set.
+- **Quiet mode**: hides offers, news, friends and effects.
+
+### Profile and games
+- **Workshop editor**: cuts a picture, GIF or video into 5 parts for the workshop showcase on your profile. Save them as a ZIP file or upload them to your Steam workshop. Direct upload is not an official Steam feature and is at your own risk.
+- **Stars and notes**: rate a game and write a note on its library page.
+- **Profile links**: open a player's Rocket League Tracker page, or SteamProfile.io, in your browser. Lyra is not affiliated with either site.
+
+### Handy buttons
 - **Restart button**: restarts Steam. Click it twice, so it never happens by accident.
 - **Copy button**: copies the ID or name from the address bar.
-- **Profile links**: open a player's Rocket League Tracker page, or SteamProfile.io, in your browser. Lyra is not affiliated with either site.
+- **Back and forward arrows**, and a click on your profile picture opens your profile.
 - **Account window**: matches the theme.
+- **Backup**: all of Lyra in one file, with settings, looks, notes, pictures, videos and sound.
 
 ## Settings
-Press `Ctrl+Shift+A` for Lyra Studio: colors, background, layout and startup animation. It is in English, or in German when Steam is.
+Press `Ctrl+Shift+A` for Lyra Studio. All settings are there, with a search box and the news of every release. It is in English, or in German when Steam is.
 
 ## Credits
 | Part | Author | License |
