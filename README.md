@@ -5,9 +5,25 @@
 Lyra is a [Millennium](https://steambrew.app) theme that turns Steam midnight blue, with rounded glass panels and the ice blue of the star Vega. When Steam starts, the constellation Lyra becomes a lyre of light around your avatar.
 
 ## Install
-1. Install [Millennium](https://steambrew.app).
-2. Open Lyra on steambrew.app and click **Copy Theme ID**.
-3. In Steam, open Millennium's settings, go to **Themes** → **Install a theme** and paste the ID. Then choose **Lyra**.
+Lyra needs [Millennium](https://steambrew.app), so install that first.
+
+### By hand
+Lyra is not in Millennium's theme catalog yet. Until it is, install it like this:
+
+1. [Download Lyra as a ZIP file](https://github.com/Lyrarll/Lyra/archive/refs/heads/main.zip) and extract it.
+2. Find the folder `Lyra-main` that has `skin.json` directly inside, and rename it to `Lyra`.
+3. Move it into the `millennium\themes` folder of your Steam installation, usually `C:\Program Files (x86)\Steam\millennium\themes`.
+4. Restart Steam, open Millennium's settings, go to **Themes** and choose **Lyra**.
+
+To update, do the same again and replace the old `Lyra` folder.
+
+### From the catalog
+Once Lyra is in the catalog:
+
+1. Open Lyra on steambrew.app and click **Copy Theme ID**.
+2. In Steam, open Millennium's settings, go to **Themes** → **Install a theme** and paste the ID. Then choose **Lyra**.
+
+### Updates
 
 Lyra tells you when a new version is out: once a day it reads the version number from this page on GitHub. Nothing else about you or your PC is sent along. Your settings, background picture and welcome sound stay when you update.
 
