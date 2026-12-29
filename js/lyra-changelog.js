@@ -2,6 +2,15 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.2.1',
+    date: '2026-12-29',
+    title: { de: 'Workshop-Editor repariert', en: 'Workshop editor fixed' },
+    items: [
+      ['fix', { de: 'Workshop-Editor: Das direkte Hochladen auf Steam klappt jetzt auch in Europa.', en: 'Workshop editor: uploading straight to Steam now works in Europe too.' }],
+      ['fix', { de: 'Workshop-Editor: Das Speichern funktioniert. Alle Teile kommen zusammen in einer ZIP-Datei.', en: 'Workshop editor: saving works. All parts come together in one ZIP file.' }],
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-12-29',
     title: { de: 'Workshop-Editor', en: 'Workshop editor' },

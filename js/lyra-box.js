@@ -56,9 +56,9 @@
     sending: (i, n) => `Teil ${i} von ${n} wird hochgeladen …`, sent: (n) => `${n === 1 ? 'Der Teil ist' : `Alle ${n} Teile sind`} in deinem Workshop. Füge sie jetzt im Profil als Workshop-Kasten hinzu.`,
     sentAll: 'Diese Teile sind schon in deinem Workshop. Ändere etwas, um neue hochzuladen.', agree: 'Steam zeigt sie anderen erst, wenn du den Workshop-Regeln zugestimmt hast. Öffne dazu einen der Teile.', items: 'Hochgeladen', showcases: 'Profil bearbeiten',
     e: { offline: 'Steam ist gerade nicht verbunden.', changed: 'Dieses Steam lässt das Hochladen aus Lyra nicht zu. Speichere die Dateien und nimm oben „Upload“.', blocked: 'Der Speicher von Steam nimmt aus Lyra gerade nichts an. Speichere die Dateien und nimm oben „Upload“.', refused: 'Steam hat abgelehnt', storage: 'Der Speicher von Steam hat abgelehnt', silent: 'Steam hat nicht geantwortet.', place: 'Steam hat einen unbekannten Speicherort genannt.', file: 'Dieser Teil ist zu groß oder kein GIF oder PNG.', limited: 'Steam erlaubt das deinem Konto nicht. Eingeschränkte Konten dürfen nichts veröffentlichen.', often: 'Steam bremst gerade. Warte ein paar Minuten.' },
-    stopped: (done, n) => `${done} von ${n} Teilen sind schon oben. Ein neuer Klick macht dort weiter.`, unsure: 'Es kann sein, dass dieser Teil trotzdem angekommen ist. Schau in deinen Workshop, bevor du weitermachst.', cutBtn: (n) => (n === 1 ? 'Als eine Datei speichern' : `In ${n} Dateien speichern`),
+    stopped: (done, n) => `${done} von ${n} Teilen sind schon oben. Ein neuer Klick macht dort weiter.`, unsure: 'Es kann sein, dass dieser Teil trotzdem angekommen ist. Schau in deinen Workshop, bevor du weitermachst.', cutBtn: (n) => (n === 1 ? 'Als Datei speichern' : `${n} Dateien speichern (ZIP)`), pick: 'Wähle im neuen Fenster den Speicherort. Es kann auf deinem anderen Bildschirm aufgehen.',
     fps: 'Bilder pro Sekunde', patch: 'Letztes Byte ändern', patchSub: 'Macht aus 0x3B am Ende jedes GIFs 0x21. Nur nötig, wenn deine Anleitung das verlangt.', part: 'Teil', cutting: (p) => `Wird geschnitten … ${p} %`,
-    cutDone: (n, mb, less) => `${n === 1 ? 'Eine Datei' : `${n} Dateien`} gespeichert, die größte hat ${mb} MB.${less ? ' Damit jede unter 5 MB bleibt, sind sie etwas kleiner oder langsamer.' : ''}`,
+    cutDone: (n, mb, less) => `${n === 1 ? 'Gespeichert,' : `${n} Dateien als ZIP gespeichert. Entpacken: Rechtsklick, „Alle extrahieren“. Die größte hat`} ${mb} MB.${less ? ' Damit jede unter 5 MB bleibt, sind sie etwas kleiner oder langsamer.' : ''}`,
     bad: 'Diese Datei kann Lyra nicht öffnen.', big: 'Diese Datei ist zu groß.', fail: 'Das hat nicht geklappt.',
   } : {
     upload: 'Upload', uploadTip: 'Opens the Steam upload of your browser extension in your normal browser', drop: 'Drop a picture, GIF or video here, or click', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP up to 200 MB', swap: 'Other file',
@@ -72,9 +72,9 @@
     sending: (i, n) => `Uploading part ${i} of ${n} …`, sent: (n) => `${n === 1 ? 'The part is' : `All ${n} parts are`} in your workshop. Now add them to your profile as a workshop showcase.`,
     sentAll: 'These parts are already in your workshop. Change something to upload new ones.', agree: 'Steam shows them to others once you have agreed to the workshop rules. Open one of the parts for that.', items: 'Uploaded', showcases: 'Edit profile',
     e: { offline: 'Steam is not connected right now.', changed: 'This Steam does not allow uploading from Lyra. Save the files and use “Upload” at the top.', blocked: 'Steam’s storage does not accept anything from Lyra right now. Save the files and use “Upload” at the top.', refused: 'Steam refused', storage: 'Steam’s storage refused', silent: 'Steam did not answer.', place: 'Steam named an unknown storage place.', file: 'This part is too big or not a GIF or PNG.', limited: 'Steam does not allow this for your account. Limited accounts cannot publish anything.', often: 'Steam is slowing you down. Wait a few minutes.' },
-    stopped: (done, n) => `${done} of ${n} parts are already up. Another click goes on from there.`, unsure: 'This part may have arrived anyway. Look into your workshop before you go on.', cutBtn: (n) => (n === 1 ? 'Save as one file' : `Save as ${n} files`),
+    stopped: (done, n) => `${done} of ${n} parts are already up. Another click goes on from there.`, unsure: 'This part may have arrived anyway. Look into your workshop before you go on.', cutBtn: (n) => (n === 1 ? 'Save as a file' : `Save ${n} files (ZIP)`), pick: 'Choose a place in the new window. It may open on your other screen.',
     fps: 'Frames per second', patch: 'Change the last byte', patchSub: 'Turns 0x3B at the end of every GIF into 0x21. Only needed if your guide asks for it.', part: 'part', cutting: (p) => `Cutting … ${p}%`,
-    cutDone: (n, mb, less) => `${n === 1 ? 'One file' : `${n} files`} saved, the biggest has ${mb} MB.${less ? ' To keep each below 5 MB they are a little smaller or slower.' : ''}`,
+    cutDone: (n, mb, less) => `${n === 1 ? 'Saved,' : `${n} files saved as a ZIP. To unpack: right click, “Extract all”. The biggest has`} ${mb} MB.${less ? ' To keep each below 5 MB they are a little smaller or slower.' : ''}`,
     bad: 'Lyra cannot open this file.', big: 'This file is too big.', fail: 'That did not work.',
   };
   const PRESETS = { orig: [1, 1, 1], bw: [1, 1.05, 0], brighter: [1.18, 1, 1.05], strong: [1, 1.3, 1.05], soft: [1.06, 0.85, 0.85], vivid: [1.03, 1.1, 1.55] };
@@ -83,6 +83,8 @@
   const CLIP_MIN = 0.4;
   const SRC_MAX = 200 * 1024 * 1024;
   const wait = (ms) => new Promise((go) => setTimeout(go, ms));
+  // Lets the window draw in between. Not a timer: Steam's main window slows those down while it is minimized
+  const breathe = () => new Promise((go) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
 
   // ---------- What is being edited: a picture, a GIF (decoded frame by frame) or a video, all with the same handles ----------
   async function openSource(doc, blob) {
@@ -299,7 +301,7 @@
       cut.paint();
       for (let t = 0; t < cut.n; t++) { const px = cut.pixels(t); for (let p = 0; p < px.length; p += 4) if (px[p + 3] > 127) hist[t][keyOf(px, p)]++; }
       tell(Math.round((i / looks) * 10));
-      await wait(0);
+      await breathe();
     }
     const files = hist.map((x) => gifFile(cut.tw, cut.th, palette(x)));
     for (let i = 0; i < frames; i++) {
@@ -310,7 +312,7 @@
       const big = Math.max(...files.map((x) => x.size));
       if (big > PART_MAX || (i > 12 && (big / (i + 1)) * frames > PART_MAX * 1.25)) return null;
       tell(10 + Math.round(((i + 1) / frames) * 89));
-      await wait(0);
+      await breathe();
     }
     return files.map((x) => x.done(last));
   }
@@ -331,7 +333,7 @@
     throw new Error('too big');
   }
 
-  // A zip without compression, for when Steam offers no way to choose a folder
+  // A zip without compression: Steam shows a file window where a folder should be chosen, so the parts travel in one file
   const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
   async function zip(entries) {
     const out = [];
@@ -390,7 +392,7 @@
       } catch (err) { console.warn('[Lyra Studio] workshop', err); tell(T.bad); }
     }
 
-    // Asks for a folder first (that needs the click), then cuts. Without a folder: one zip with all parts
+    // Asks for the place first (that needs the click), then cuts. Several parts come as one zip
     async function saveParts() {
       if (busy || !cur.src) return;
       const c = cur;
@@ -402,14 +404,12 @@
       root.classList.add('is-busy');
       status();
       const said = note;
+      note = T.pick;
+      status();
       try {
-        let dir = null;
-        if (typeof win.showDirectoryPicker === 'function') {
-          try { dir = await win.showDirectoryPicker({ id: 'lyra-parts', mode: 'readwrite' }); } catch (err) { if (err?.name === 'AbortError') throw err; }
-        }
-        if (dir) {
-          for (const [name, blob] of await work()) { const o = await (await dir.getFileHandle(name, { create: true })).createWritable(); await o.write(blob); await o.close(); }
-        } else if (!await api.saveFile(win, `${base}-${T.part.toLowerCase()}e.zip`, async () => zip(await work()))) throw Object.assign(new Error('cancelled'), { name: 'AbortError' });
+        const many = LAYOUTS[meta.layout][0] * LAYOUTS[meta.layout][1] > 1;
+        const name = many ? `${base}.zip` : `${base}.${c.src.moving ? 'gif' : 'png'}`;
+        if (!await api.saveFile(win, name, async () => { const list = await work(); return many ? zip(list) : list[0][1]; })) throw Object.assign(new Error('cancelled'), { name: 'AbortError' });
         note = T.cutDone(result.files.length, (Math.max(...result.files.map((b) => b.size)) / 1e6).toLocaleString(DE ? 'de' : 'en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), result.less);
       } catch (err) {
         if (err?.name === 'AbortError') note = said; else { console.warn('[Lyra Studio] parts', err); note = T.fail; }

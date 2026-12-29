@@ -88,18 +88,27 @@
   }
 
   const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const HOST = /^steamcloud[a-z0-9-]*\.(?:storage\.googleapis\.com|blob\.core\.windows\.net|s3[a-z0-9.-]*\.amazonaws\.com)$/;
+  const HOST = /^steam(?:cloud|ugc)[a-z0-9-]*\.(?:storage\.googleapis\.com|blob\.core\.windows\.net|s3[a-z0-9.-]*\.amazonaws\.com)$/;
 
-  // Into Steam's cloud; nothing is public yet. Returns the name it has there
+  // Into Steam's cloud; nothing is published yet. Returns the name it has there.
+  // Steam's storage for community pictures (open: true) takes files from its own window. The regional ones, in Europe above all, do not
   async function store(bytes, ext) {
+    let first = null;
+    for (const open of [true, false]) {
+      try { return await put(bytes, ext, open); }
+      catch (err) { if (!['blocked', 'refused', 'place'].includes(err?.code)) throw err; console.warn(`[Lyra Studio] upload, ${open ? 'open' : 'regional'} storage:`, err.message); first ??= err; }
+    }
+    throw first;
+  }
+  async function put(bytes, ext, open) {
     const sha = hex(await crypto.subtle.digest('SHA-1', bytes));
     const name = `lyra_${hex(crypto.getRandomValues(new Uint8Array(8)))}.${ext}`;
-    const begin = await call(SERVICE, [[1, CLOUD_APP], [2, bytes.length], [3, name], [4, sha], [5, false]], 'Cloud.BeginHTTPUpload#1');
+    const begin = await call(SERVICE, [[1, CLOUD_APP], [2, bytes.length], [3, name], [4, sha], [5, open]], 'Cloud.BeginHTTPUpload#1');
     if (begin.result !== 1) throw fail('refused', begin.result);
     const commit = (arrived) => call(SERVICE, [[1, arrived], [2, CLOUD_APP], [3, sha], [4, name]], 'Cloud.CommitHTTPUpload#1');
     try {
       const url = new URL(`https://${text(begin.body, 3)}${text(begin.body, 4)}`);
-      if (!number(begin.body, 5) || !HOST.test(url.hostname) || url.port || url.username) throw fail('place');
+      if (!number(begin.body, 5) || !HOST.test(url.hostname) || url.port || url.username) throw fail('place', `${url.host} ${number(begin.body, 5) ? 'https' : 'http'}`);
       const headers = {};
       for (const h of begin.body.get(6) || []) { const m = decode(h); const key = text(m, 1); if (!/^(?:host|content-length)$/i.test(key)) headers[key] = text(m, 2); }
       const stop = new AbortController();
