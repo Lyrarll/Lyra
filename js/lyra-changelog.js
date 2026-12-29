@@ -2,6 +2,14 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.1.0',
+    date: '2026-12-29',
+    title: { de: 'Immer aktuell', en: 'Always up to date' },
+    items: [
+      ['new', { de: 'Lyra sagt dir, wenn es eine neue Version gibt. Hier oben kannst du sie holen.', en: 'Lyra tells you when a new version is out. Get it at the top of this page.' }],
+    ],
+  },
+  {
     version: '1.0.1',
     date: '2026-12-26',
     title: { de: 'Die Insel', en: 'The island' },

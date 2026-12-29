@@ -54,6 +54,22 @@
       calmTitle: 'Quiet mode',
       calmDesc: 'Hides offers, news, friends in the island and effects. The moon in the island does the same.',
       calmKw: 'quiet calm focus offers news friends effects hide',
+      updRow: 'Version',
+      updLook: 'Looking for a new version …',
+      updOk: (v) => `You have the latest version, ${v}.`,
+      updNew: (v, h) => `Lyra ${v} is out. You have ${h}. Your settings stay.`,
+      updHowUpdater: 'Click, then double-click “Lyra-Updater” in the folder.',
+      updHowNone: 'To install it, double-click the “Lyra-Updater” file you were given.',
+      updRestart: (v) => `Lyra ${v} is installed. Restart Steam to see it.`,
+      updOff: 'GitHub cannot be reached. Check your internet connection.',
+      updFail: 'That did not work. Try it on Millennium’s update page.',
+      updBusy: 'Installing …',
+      updBtn: 'Update',
+      updBtnFolder: 'Open updater',
+      updBtnWeb: 'Open GitHub',
+      updBtnPage: 'Open update page',
+      updAgain: 'Check again',
+      updBadge: 'Update available',
       backTitle: 'Backup',
       backDesc: 'All of Lyra in one file: settings, looks, notes, pinned games, pictures, videos and sound. Loading a backup replaces what is there now.',
       backKw: 'backup save restore export import file new pc',
@@ -242,7 +258,7 @@
       kind_new: 'New',
       kind_better: 'Improved',
       kind_fix: 'Fixed',
-      brandSub: 'Version 1.0.1 · Studio',
+      brandSub: 'Version 1.1.0 · Studio',
       searchPlaceholder: 'Search settings…',
       resetAll: 'Reset all',
       confirmReset: 'Confirm reset',
@@ -335,6 +351,22 @@
       calmTitle: 'Ruhemodus',
       calmDesc: 'Blendet Angebote, Neuigkeiten, die Freunde in der Insel und Effekte aus. Der Mond in der Insel macht dasselbe.',
       calmKw: 'ruhe ruhemodus fokus angebote neuigkeiten freunde effekte ausblenden',
+      updRow: 'Version',
+      updLook: 'Suche nach einer neuen Version …',
+      updOk: (v) => `Du hast die neueste Version, ${v}.`,
+      updNew: (v, h) => `Lyra ${v} ist da. Du hast ${h}. Deine Einstellungen bleiben.`,
+      updHowUpdater: 'Klick auf den Knopf und dann im Ordner doppelt auf „Lyra-Updater“.',
+      updHowNone: 'Öffne zum Installieren die Datei „Lyra-Updater“, die du bekommen hast.',
+      updRestart: (v) => `Lyra ${v} ist installiert. Starte Steam neu, dann ist alles da.`,
+      updOff: 'GitHub ist nicht erreichbar. Prüfe deine Internetverbindung.',
+      updFail: 'Das hat nicht geklappt. Versuch es auf der Update-Seite von Millennium.',
+      updBusy: 'Wird installiert …',
+      updBtn: 'Aktualisieren',
+      updBtnFolder: 'Updater öffnen',
+      updBtnWeb: 'GitHub öffnen',
+      updBtnPage: 'Update-Seite öffnen',
+      updAgain: 'Noch einmal prüfen',
+      updBadge: 'Update verfügbar',
       backTitle: 'Sicherung',
       backDesc: 'Alles von Lyra in einer Datei: Einstellungen, Looks, Notizen, angeheftete Spiele, Bilder, Videos und Sound. Eine geladene Sicherung ersetzt, was jetzt da ist.',
       backKw: 'sicherung backup speichern wiederherstellen export import datei neuer pc',
@@ -523,7 +555,7 @@
       kind_new: 'Neu',
       kind_better: 'Besser',
       kind_fix: 'Behoben',
-      brandSub: 'Version 1.0.1 · Studio',
+      brandSub: 'Version 1.1.0 · Studio',
       searchPlaceholder: 'Einstellungen suchen…',
       resetAll: 'Alles zurücksetzen',
       confirmReset: 'Wirklich zurücksetzen?',
@@ -1221,6 +1253,58 @@
       box.appendChild(add);
     }
     return box;
+  }
+
+  // Is there a newer Lyra? The button does what is possible here: install through Millennium, open the updater's folder, or restart
+  function makeUpdateRow(doc) {
+    const btn = el(doc, 'button', 'aura-action-btn', t('updAgain'));
+    btn.type = 'button';
+    btn.dataset.key = 'update';
+    const row = makeRow(doc, ICONS.bolt, t('updRow'), t('updLook'), btn);
+    row.classList.add('aura-update-row');
+    const text = row.querySelector('.aura-setting-desc');
+    text.setAttribute('role', 'status');
+    let act = null;
+    const show = (msg, label, fn, strong) => {
+      text.textContent = msg;
+      btn.textContent = label;
+      btn.disabled = !fn;
+      btn.classList.toggle('is-primary', Boolean(strong));
+      act = fn;
+    };
+    const page = () => {
+      const nav = (window.opener?.MILLENNIUM_API ?? window.MILLENNIUM_API)?.Navigation;
+      if (typeof nav?.Navigate === 'function') nav.Navigate('/millennium/settings/updates'); else openMillenniumSettings();
+    };
+    const web = () => {
+      const url = 'https://github.com/Lyrarll/Lyra';
+      const sys = getSteamClient()?.System;
+      if (typeof sys?.OpenInSystemBrowser === 'function') sys.OpenInSystemBrowser(url);
+      else getSteamClient()?.['URL']?.ExecuteSteamURL?.(`steam://openurl_external/${url}`);
+    };
+    const look = async () => {
+      show(t('updLook'), t('updAgain'), null);
+      try {
+        const u = await API.checkUpdate();
+        if (u.state === 'restart') return show(t('updRestart')(u.have), t('restartSteam'), restartSteam, true);
+        if (u.state === 'current') return show(t('updOk')(u.have), t('updAgain'), look);
+        const news = t('updNew')(u.latest, u.have);
+        if (u.how === 'millennium') return show(news, t('updBtn'), async () => {
+          show(news, t('updBusy'), null, true);
+          let ok = false;
+          try { ok = await API.installUpdate(u.latest); } catch (err) { console.warn('[Lyra Studio] update', err); }
+          if (ok) show(t('updRestart')(u.latest), t('restartSteam'), restartSteam, true);
+          else show(t('updFail'), t('updBtnPage'), page);
+        }, true);
+        if (u.how === 'updater' && typeof getSteamClient()?.System?.OpenLocalDirectoryInSystemExplorer === 'function') {
+          return show(`${news} ${t('updHowUpdater')}`, t('updBtnFolder'), () => getSteamClient().System.OpenLocalDirectoryInSystemExplorer(u.folder), true);
+        }
+        show(`${news} ${t('updHowNone')}`, t('updBtnWeb'), web);
+      } catch { show(t('updOff'), t('updAgain'), look); }
+    };
+    btn.addEventListener('click', () => act?.());
+    look();
+    return row;
   }
 
   function makeBackupControl(doc) {
@@ -1945,7 +2029,7 @@
     const themeVer = (() => {
       try { return window.opener?.PLUGIN_LIST?.core?.activeTheme?.data?.version || window.PLUGIN_LIST?.core?.activeTheme?.data?.version || ''; } catch { return ''; }
     })();
-    const brandSubText = themeVer ? `Version ${themeVer} · Studio` : t('brandSub');
+    const brandSubText = API.updateKnown() ? t('updBadge') : themeVer ? `Version ${themeVer} · Studio` : t('brandSub');
     bText.append(
       el(doc, 'div', 'aura-studio-brand-title', 'Lyra'),
       el(doc, 'div', 'aura-studio-brand-sub', brandSubText)
@@ -2424,6 +2508,9 @@
     }
 
     function renderNews() {
+      const upd = el(doc, 'div', 'aura-studio-card');
+      upd.appendChild(makeUpdateRow(doc));
+      body.appendChild(upd);
       const host = el(doc, 'div', 'aura-news');
       host.appendChild(el(doc, 'div', 'aura-empty-search', t('newsLoading')));
       body.appendChild(host);

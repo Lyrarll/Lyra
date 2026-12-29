@@ -43,6 +43,8 @@
       error: 'Error',
       customizeBtn: 'Customize Lyra',
       openStudioBtn: 'Open Lyra Studio',
+      updTitle: (v) => `Lyra ${v} is out`,
+      updBody: 'Open Lyra Studio, then “What’s new”.',
       sidebarHint: 'Live palette, surface, header and Library layout. Options below control Store and Community.',
     }),
     de: Object.freeze({
@@ -54,6 +56,8 @@
       error: 'Fehler',
       customizeBtn: 'Lyra anpassen',
       openStudioBtn: 'Lyra Studio öffnen',
+      updTitle: (v) => `Lyra ${v} ist da`,
+      updBody: 'Öffne Lyra Studio und dann „Neuigkeiten“.',
       sidebarHint: 'Farben, Grundton, Leiste und Bibliothek, sofort sichtbar. Die Optionen darunter gelten für Shop und Community.',
     }),
   });
@@ -953,7 +957,72 @@
     if (fresh && current.bgMix === 'start' && list.length > 1 && !current.plan.length) pickBackground(list[(list.indexOf(current.bg) + 1) % list.length]).catch((err) => console.warn('[Lyra] background', err));
     mixBackground();
     checkPlan();
+    if (isMainWindow) setTimeout(() => { announceUpdate().catch(() => {}); }, 45000);
     mixTimer = setInterval(() => { mixBackground(); checkPlan(); if (fxKind() !== fxShown) applyFx(); }, 30000);
+  }
+
+  // ---------- New versions: compares this copy with the one on GitHub. Only a public file is read, nothing about this PC is sent ----------
+  const UPDATE_KEY = 'lyra-update-v1'; // { at: last look, latest: version found, said: version already announced }
+  const UPDATE_URL = 'https://raw.githubusercontent.com/Lyrarll/Lyra/main/skin.json';
+  const isVersion = (v) => typeof v === 'string' && /^\d{1,4}(\.\d{1,4}){1,3}$/.test(v);
+  const isNewer = (a, b) => {
+    const x = a.split('.').map(Number);
+    const y = b.split('.').map(Number);
+    for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    return false;
+  };
+  const updateMemo = () => { try { return JSON.parse(localStorage.getItem(UPDATE_KEY) || '{}') || {}; } catch { return {}; } };
+  const keepMemo = (m) => { try { localStorage.setItem(UPDATE_KEY, JSON.stringify(m)); } catch {} };
+  const loadedVersion = () => { const v = getPluginList()?.core?.activeTheme?.data?.version; return isVersion(v) ? v : ''; };
+  async function readJsonFile(url) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 15000);
+    try {
+      const r = await fetch(url, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: stop.signal });
+      if (!r.ok) throw new Error(`${r.status}`);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+  const themeFile = (name) => readJsonFile(new URL(`../${name}`, SELF_SRC).href);
+  const diskVersion = async () => { try { const v = (await themeFile('skin.json')).version; return isVersion(v) ? v : ''; } catch { return ''; } };
+  // state: current | newer | restart (already on disk). how: millennium (from the catalogue) | updater (its folder is known) | none
+  async function checkUpdate() {
+    const [remote, disk] = await Promise.all([readJsonFile(UPDATE_URL), diskVersion()]);
+    const loaded = loadedVersion();
+    const have = disk || loaded;
+    if (!isVersion(remote?.version) || !have) throw new Error('no version');
+    const latest = remote.version;
+    keepMemo({ ...updateMemo(), at: Date.now(), latest });
+    if (!isNewer(latest, have)) return { state: loaded && isNewer(have, loaded) ? 'restart' : 'current', have, latest };
+    const known = getPluginList()?.core?.updates?.themes;
+    if (Array.isArray(known) && known.some((u) => u?.native === THEME_FOLDER)) return { state: 'newer', how: 'millennium', have, latest };
+    let folder = '';
+    try { folder = String((await themeFile('lyra-updater.json')).folder || ''); } catch {}
+    if (!/^[a-z]:\\[^"<>|?*:\/]*lyra-updater$/i.test(folder)) folder = '';
+    return { state: 'newer', how: folder ? 'updater' : 'none', folder, have, latest };
+  }
+  // Millennium replaces the files itself; done once the new version is on disk
+  async function installUpdate(latest) {
+    const M = getMillennium();
+    if (!M) return false;
+    await M.callServerMethod('core', 'Core_DownloadThemeUpdate', { native: THEME_FOLDER });
+    for (let i = 0; i < 60; i++) {
+      await new Promise((go) => setTimeout(go, 1500));
+      const v = await diskVersion();
+      if (v && !isNewer(latest, v)) return true;
+    }
+    return false;
+  }
+  const updateKnown = () => { const m = updateMemo(); const v = loadedVersion(); return isVersion(m.latest) && v && isNewer(m.latest, v) ? m.latest : ''; };
+  async function announceUpdate() { // once a day, one message per version
+    const memo = updateMemo();
+    if (Math.abs(Date.now() - (Number(memo.at) || 0)) < 72e6) return;
+    const u = await checkUpdate();
+    if (u.state !== 'newer' || memo.said === u.latest) return;
+    const api = (window.opener?.MILLENNIUM_API ?? window.MILLENNIUM_API)?.toaster;
+    if (typeof api?.toast !== 'function') return;
+    api.toast({ title: t('updTitle')(u.latest), body: t('updBody'), duration: 9000, onClick: () => openStudio(document) });
+    keepMemo({ ...updateMemo(), said: u.latest });
   }
 
   // ---------- Sharing the look: a short text, without pictures, sound and anything about this PC ----------
@@ -1587,6 +1656,10 @@
     setGameInfo,
     makeBackup,
     readBackup,
+    checkUpdate,
+    installUpdate,
+    updateKnown,
+    announceUpdate,
     shareCode,
     useCode,
     setSound,
