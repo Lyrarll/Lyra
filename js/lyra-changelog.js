@@ -2,6 +2,14 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.4.2',
+    date: '2026-12-30',
+    title: { de: 'Editor zurücksetzen', en: 'Reset the editor' },
+    items: [
+      ['new', { de: 'Workshop- und Artwork-Editor: „Zurücksetzen“ nimmt Bild, Person, Rahmen und Effekte weg.', en: 'Workshop and artwork editor: “Reset” removes picture, person, frame and effects.' }],
+    ],
+  },
+  {
     version: '1.4.1',
     date: '2026-12-30',
     title: { de: 'Ausschneiden repariert', en: 'Cutting out fixed' },

@@ -76,7 +76,7 @@
 
   const DE = /^de/i.test(window.__AURA_STUDIO__?.LANG || '');
   const T = DE ? {
-    upload: 'Upload', uploadTip: 'Öffnet den Steam-Upload deiner Browser-Erweiterung im normalen Browser', drop: 'Bild, GIF oder Video auswählen', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP bis 200 MB', swap: 'Andere Datei',
+    upload: 'Upload', uploadTip: 'Öffnet den Steam-Upload deiner Browser-Erweiterung im normalen Browser', drop: 'Bild, GIF oder Video auswählen', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP bis 200 MB', swap: 'Andere Datei', wipe: 'Zurücksetzen', wipeSure: 'Wirklich alles weg?', wipeTip: 'Nimmt Bild, Person, Rahmen und Effekte weg',
     layout: 'Aufteilung', one: 'Ganz', five: '5 Kacheln', rows2: '2 Reihen', rows3: '3 Reihen', size: 'Größe', auto: 'Original',
     trim: 'Ausschnitt', trimSub: 'Zieh die Griffe. Höchstens 15 Sekunden.', from: 'Anfang', to: 'Ende', sec: 's',
     colors: 'Farben', orig: 'Original', bw: 'Schwarzweiß', brighter: 'Heller', strong: 'Kontrast', soft: 'Sanft', vivid: 'Kräftig', bright: 'Helligkeit', contrast: 'Kontrast', sat: 'Sättigung',
@@ -102,13 +102,13 @@
     cutDone: (n, mb, less) => `${n === 1 ? 'Gespeichert,' : `${n} Dateien als ZIP gespeichert. Entpacken: Rechtsklick, „Alle extrahieren“. Die größte hat`} ${mb} MB.${less ? ' Damit jede unter 5 MB bleibt, sind sie etwas kleiner oder langsamer.' : ''}`,
     bad: 'Diese Datei kann Lyra nicht öffnen.', big: 'Diese Datei ist zu groß.', fail: 'Das hat nicht geklappt.',
   } : {
-    upload: 'Upload', uploadTip: 'Opens the Steam upload of your browser extension in your normal browser', drop: 'Choose a picture, GIF or video', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP up to 200 MB', swap: 'Other file',
+    upload: 'Upload', uploadTip: 'Opens the Steam upload of your browser extension in your normal browser', drop: 'Choose a picture, GIF or video', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP up to 200 MB', swap: 'Other file', wipe: 'Reset', wipeSure: 'Really remove all?', wipeTip: 'Removes picture, person, frame and effects',
     layout: 'Layout', one: 'Whole', five: '5 tiles', rows2: '2 rows', rows3: '3 rows', size: 'Size', auto: 'Original',
     trim: 'Clip', trimSub: 'Drag the handles. 15 seconds at most.', from: 'Start', to: 'End', sec: 's',
     colors: 'Colors', orig: 'Original', bw: 'Black & white', brighter: 'Brighter', strong: 'Contrast', soft: 'Soft', vivid: 'Vivid', bright: 'Brightness', contrast: 'Contrast', sat: 'Saturation',
     frame: 'Tiles', gap: 'Gap', round: 'Corners', style: 'Border', none: 'None', line: 'Line', color: 'Border color',
     zoom: 'Zoom', move: 'Drag the picture to move it, zoom with the slider.', title: 'Name in the workshop', on: 'On', off: 'Off',
-    cast: 'Person', castHelp: 'Cut out a person or figure and place it in front of another background or in front of the frame.', castHere: 'Cut out of this picture', castFile: 'Cut out of another photo', castPin: 'The person sits exactly on the picture. Pick a Steam background or “Another file”, then the person stands in front of it.', castFree: 'Drag the person to its place in the preview.', castSize: 'Size of the person', castPlace: 'Layer', castFront: 'In front of the frame', castBack: 'Behind the frame', castFlip: 'Mirror', castFix: 'Touch up', castDrop: 'Remove', castStill: 'This only works with a picture, not with a video or GIF.',
+    cast: 'Person', castHelp: 'Cut out a person or figure and place it in front of another background or in front of the frame.', castHere: 'Cut out of this picture', castFile: 'Cut out of another photo', castPin: 'The person sits exactly on the picture. Pick a Steam background or “Other file”, then the person stands in front of it.', castFree: 'Drag the person to its place in the preview.', castSize: 'Size of the person', castPlace: 'Layer', castFront: 'In front of the frame', castBack: 'Behind the frame', castFlip: 'Mirror', castFix: 'Touch up', castDrop: 'Remove', castStill: 'This only works with a picture, not with a video or GIF.',
     scTitle: 'Cut out a person', scAuto: 'Automatic', scKeep: 'Keep', scErase: 'Erase', scRing: 'Outline', scTool: 'Tool', scSize: 'Brush size', scSoft: 'Soft edge', scZoom: 'Closer', scUndo: 'Undo', scReset: 'Start over', scDone: 'Use it', scCancel: 'Cancel', scHelp: (mb) => `“Automatic” finds the person on your PC, your picture is not uploaded. The first time, Lyra loads about ${mb} MB for it, once. Outline the person roughly first and it only looks there.`, scLoad: (p) => `Loading, only this once … ${p}%`, scLook: 'Looking for the person …', scFound: 'Done. Touch it up with “Keep” and “Erase”.', scNone: 'No person was found here. Outline it roughly and try again.', scEmpty: 'Nothing is left. Bring something back with “Keep”.',
     scE: { offline: 'The files for this could not be loaded. Check your internet. By hand it still works.', changed: 'The loaded files do not fit. By hand it still works.', engine: 'This does not run in this Steam. By hand it still works.' },
     kind: 'For', workshop: 'Workshop', artwork: 'Artwork', featured: 'Featured Artwork', high: (n) => `${n} high`, backs: 'Steam backgrounds', backFind: 'Search backgrounds', backAll: 'All', backLive: 'Animated', backStill: 'Still', backMore: 'Load more', backLoad: 'Loading …', backNone: 'Nothing found.', backFail: 'Steam did not answer. Try again in a moment.', backHelp: 'The backgrounds come straight from Steam. A click takes one as the template.', real: (m) => `The preview shows the real size: ${m.kind === 'artwork' ? '506 and 100' : '630'} × ${m.h} pixels.`, fileName: 'File name', main: 'main', side: 'side',
@@ -631,6 +631,16 @@
       return g;
     }
 
+    // Back to the empty editor. Nothing of it is there the next time either
+    function wipe() {
+      loading++;
+      kept = null;
+      cur.src?.close();
+      Object.assign(cur, { src: null, srcBlob: null, sent: null, work: null, meta: { ...clean({}), kind: cur.meta.kind }, edit: { ...EDIT, size: cur.meta.kind === 'workshop' ? '430' : '900' } });
+      note = '';
+      draw();
+    }
+
     function foot() {
       const bar = el('div', 'lb-foot');
       const say = refs.note = el('span', '', note);
@@ -647,7 +657,16 @@
       });
       refs.count = () => { btn.textContent = T.cutBtn(parts()); calm(); };
       refs.count();
-      bar.append(say, button('aura-action-btn', T.swap, () => { if (!busy) { refs.input.value = ''; refs.input.click(); } }), btn);
+      let sure = 0;
+      const gone = button('aura-action-btn', T.wipe, () => {
+        if (busy) return;
+        clearTimeout(sure);
+        if (sure) { wipe(); return; }
+        gone.textContent = T.wipeSure;
+        sure = setTimeout(() => { sure = 0; gone.textContent = T.wipe; }, 4000);
+      });
+      gone.title = T.wipeTip;
+      bar.append(say, gone, button('aura-action-btn', T.swap, () => { if (!busy) { refs.input.value = ''; refs.input.click(); } }), btn);
       bar.append(send);
       return bar;
     }
