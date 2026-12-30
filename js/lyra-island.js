@@ -6,7 +6,9 @@
    - aura-shell.js gives it its place: fit(room) says how wide it will be, place() puts it there.
    - Store and Community are a native view above everything drawn here: while the island is open that view starts below it.
    - Pinned games come first in the quick start, in the order they were pinned (localStorage lyra-island-pins).
-   - Random game: the dice in the panel picks an installed game.
+   - Random game: the dice in the panel picks a game. A wish narrows it: a quick round (by Steam's own tags), not played for
+     two months, or never started (localStorage lyra-dice-wish).
+   - window.__LYRA_ISLAND__.kit: library, friends and downloads for js/lyra-quick.js and js/lyra-moments.js, also when the island is off.
    - Playing: the pill shows how long; settings.playMind (<html data-lyra-mind>) reminds after that many minutes, as a Steam message.
    - Wishlist: IWishlistService answers for a public wishlist; games on sale come first among the offers, with a heart.
    - Offers: IStoreQueryService, the one offers source that answers Steam's own window (store/api/featuredcategories sends no CORS header).
@@ -26,8 +28,8 @@
   const LANG = /^(?:de|german)/i.test(RAW) ? 'de' : 'en';
   const LOCALE = LANG === 'de' ? 'de-DE' : undefined;
   const T = {
-    de: { open: 'Insel öffnen', games: 'Schnellstart', search: 'Spiel suchen', none: 'Kein Spiel gefunden', play: 'Spielen', install: 'Installieren', running: 'Läuft gerade', page: 'Zur Spieleseite', offers: 'Angebote auf Steam', all: 'Alle ansehen', noOffers: 'Angebote sind gerade nicht erreichbar.', fresh: 'Neue Angebote', loads: 'Alle Downloads', hold: 'Download pausieren', go: 'Download fortsetzen', held: 'Pausiert', waits: 'Wartet', check: 'Dateien werden geprüft', build: 'Wird installiert', left: (x) => `noch ${x}`, h: 'Std.', m: 'Min.', s: 'Sek.', more: (n) => `${n} in der Warteschlange`, dice: 'Zufallsspiel', diceTip: 'Schlägt dir ein installiertes Spiel vor', again: 'Anderes Spiel', back: 'Zurück', noneHere: 'Es ist kein Spiel installiert.', never: 'Noch nie gespielt', lastOn: (d) => `Zuletzt gespielt am ${d}`, played: (x) => `${x} gespielt`, since: (n, x) => `${n} läuft seit ${x}`, mindTitle: (x) => `Du spielst seit ${x}`, mindBody: (n) => `${n}: Zeit für eine kleine Pause?`, pin: 'Vorne anheften', unpin: 'Nicht mehr anheften', never2: 'Spielstapel', never2Tip: 'Spiele, die du besitzt und noch nie gestartet hast', noNever: 'Du hast jedes deiner Spiele schon gestartet.', friends: 'Freunde online', friendsAll: 'Alle Freunde', inGame: 'Im Spiel', away: 'Abwesend', online: 'Online', chat: (n) => `Mit ${n} schreiben`, week: 'Diese Woche', weeks2: 'Letzte 2 Wochen', weekGames: (n) => n === 1 ? '1 Spiel' : `${n} Spiele`, weekLast: (x) => `Letzte Woche: ${x}`, weekSoon: 'Ab Montag zählt Lyra jede Woche einzeln.', weekNone: 'Noch nichts gespielt', weekTip: 'Rückblick zeigen', countAdd: 'Countdown', countAddTip: 'Zählt die Tage bis zu einem Datum', countName: 'Worauf wartest du?', countDate: 'Datum', countSave: 'Speichern', countBad: 'Bitte einen Namen und ein Datum ab heute eintragen.', countFull: 'Mehr als 6 Countdowns gehen nicht.', countDrop: (n) => `${n} entfernen`, days: (n) => n === 0 ? 'heute' : n === 1 ? 'morgen' : `${n} Tage`, countNow: 'Heute ist es so weit!', calm: 'Ruhemodus einschalten', calmOff: 'Ruhemodus ausschalten', wish: 'Auf deiner Wunschliste', wishFresh: 'Wunschliste im Angebot' },
-    en: { open: 'Open the island', games: 'Quick start', search: 'Find a game', none: 'No game found', play: 'Play', install: 'Install', running: 'Running', page: 'Go to the game page', offers: 'Offers on Steam', all: 'See all', noOffers: 'Offers cannot be reached right now.', fresh: 'New offers', loads: 'All downloads', hold: 'Pause download', go: 'Resume download', held: 'Paused', waits: 'Waiting', check: 'Checking files', build: 'Installing', left: (x) => `${x} left`, h: 'h', m: 'min', s: 's', more: (n) => `${n} in the queue`, dice: 'Random game', diceTip: 'Suggests one of your installed games', again: 'Another one', back: 'Back', noneHere: 'No game is installed.', never: 'Never played', lastOn: (d) => `Last played on ${d}`, played: (x) => `${x} played`, since: (n, x) => `${n} has been running for ${x}`, mindTitle: (x) => `You have been playing for ${x}`, mindBody: (n) => `${n}: time for a short break?`, pin: 'Pin to the front', unpin: 'Unpin', never2: 'Unplayed', never2Tip: 'Games you own and have never started', noNever: 'You have started every game you own.', friends: 'Friends online', friendsAll: 'All friends', inGame: 'In a game', away: 'Away', online: 'Online', chat: (n) => `Chat with ${n}`, week: 'This week', weeks2: 'Last 2 weeks', weekGames: (n) => n === 1 ? '1 game' : `${n} games`, weekLast: (x) => `Last week: ${x}`, weekSoon: 'From Monday on, Lyra counts every week on its own.', weekNone: 'Nothing played yet', weekTip: 'Show the recap', countAdd: 'Countdown', countAddTip: 'Counts the days to a date', countName: 'What are you waiting for?', countDate: 'Date', countSave: 'Save', countBad: 'Please enter a name and a date from today on.', countFull: '6 countdowns is the limit.', countDrop: (n) => `Remove ${n}`, days: (n) => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `${n} days`, countNow: 'Today is the day!', calm: 'Turn on quiet mode', calmOff: 'Turn off quiet mode', wish: 'On your wishlist', wishFresh: 'Wishlist game on sale' },
+    de: { open: 'Insel öffnen', games: 'Schnellstart', search: 'Spiel suchen', none: 'Kein Spiel gefunden', play: 'Spielen', install: 'Installieren', running: 'Läuft gerade', page: 'Zur Spieleseite', offers: 'Angebote auf Steam', all: 'Alle ansehen', noOffers: 'Angebote sind gerade nicht erreichbar.', fresh: 'Neue Angebote', loads: 'Alle Downloads', hold: 'Download pausieren', go: 'Download fortsetzen', held: 'Pausiert', waits: 'Wartet', check: 'Dateien werden geprüft', build: 'Wird installiert', left: (x) => `noch ${x}`, h: 'Std.', m: 'Min.', s: 'Sek.', more: (n) => `${n} in der Warteschlange`, dice: 'Zufallsspiel', diceTip: 'Schlägt dir ein Spiel vor. Worauf du Lust hast, wählst du danach aus.', wish_any: 'Egal', wish_short: 'Kurze Runde', wish_long: 'Lange nicht gespielt', wish_never: 'Nie gestartet', wishes: 'Worauf hast du Lust?', noShort: 'Keins deiner installierten Spiele passt zu einer kurzen Runde.', noLong: 'Du hast alle installierten Spiele in den letzten 2 Monaten gespielt.', again: 'Anderes Spiel', back: 'Zurück', noneHere: 'Es ist kein Spiel installiert.', never: 'Noch nie gespielt', lastOn: (d) => `Zuletzt gespielt am ${d}`, played: (x) => `${x} gespielt`, since: (n, x) => `${n} läuft seit ${x}`, mindTitle: (x) => `Du spielst seit ${x}`, mindBody: (n) => `${n}: Zeit für eine kleine Pause?`, pin: 'Vorne anheften', unpin: 'Nicht mehr anheften', never2: 'Spielstapel', never2Tip: 'Spiele, die du besitzt und noch nie gestartet hast', noNever: 'Du hast jedes deiner Spiele schon gestartet.', friends: 'Freunde online', friendsAll: 'Alle Freunde', inGame: 'Im Spiel', away: 'Abwesend', online: 'Online', chat: (n) => `Mit ${n} schreiben`, week: 'Diese Woche', weeks2: 'Letzte 2 Wochen', weekGames: (n) => n === 1 ? '1 Spiel' : `${n} Spiele`, weekLast: (x) => `Letzte Woche: ${x}`, weekSoon: 'Ab Montag zählt Lyra jede Woche einzeln.', weekNone: 'Noch nichts gespielt', weekTip: 'Rückblick zeigen', countAdd: 'Countdown', countAddTip: 'Zählt die Tage bis zu einem Datum', countName: 'Worauf wartest du?', countDate: 'Datum', countSave: 'Speichern', countBad: 'Bitte einen Namen und ein Datum ab heute eintragen.', countFull: 'Mehr als 6 Countdowns gehen nicht.', countDrop: (n) => `${n} entfernen`, days: (n) => n === 0 ? 'heute' : n === 1 ? 'morgen' : `${n} Tage`, countNow: 'Heute ist es so weit!', calm: 'Ruhemodus einschalten', calmOff: 'Ruhemodus ausschalten', wish: 'Auf deiner Wunschliste', wishFresh: 'Wunschliste im Angebot' },
+    en: { open: 'Open the island', games: 'Quick start', search: 'Find a game', none: 'No game found', play: 'Play', install: 'Install', running: 'Running', page: 'Go to the game page', offers: 'Offers on Steam', all: 'See all', noOffers: 'Offers cannot be reached right now.', fresh: 'New offers', loads: 'All downloads', hold: 'Pause download', go: 'Resume download', held: 'Paused', waits: 'Waiting', check: 'Checking files', build: 'Installing', left: (x) => `${x} left`, h: 'h', m: 'min', s: 's', more: (n) => `${n} in the queue`, dice: 'Random game', diceTip: 'Suggests a game. You choose what you feel like afterwards.', wish_any: 'Anything', wish_short: 'Quick round', wish_long: 'Not in a while', wish_never: 'Never started', wishes: 'What do you feel like?', noShort: 'None of your installed games suits a quick round.', noLong: 'You played every installed game within the last 2 months.', again: 'Another one', back: 'Back', noneHere: 'No game is installed.', never: 'Never played', lastOn: (d) => `Last played on ${d}`, played: (x) => `${x} played`, since: (n, x) => `${n} has been running for ${x}`, mindTitle: (x) => `You have been playing for ${x}`, mindBody: (n) => `${n}: time for a short break?`, pin: 'Pin to the front', unpin: 'Unpin', never2: 'Unplayed', never2Tip: 'Games you own and have never started', noNever: 'You have started every game you own.', friends: 'Friends online', friendsAll: 'All friends', inGame: 'In a game', away: 'Away', online: 'Online', chat: (n) => `Chat with ${n}`, week: 'This week', weeks2: 'Last 2 weeks', weekGames: (n) => n === 1 ? '1 game' : `${n} games`, weekLast: (x) => `Last week: ${x}`, weekSoon: 'From Monday on, Lyra counts every week on its own.', weekNone: 'Nothing played yet', weekTip: 'Show the recap', countAdd: 'Countdown', countAddTip: 'Counts the days to a date', countName: 'What are you waiting for?', countDate: 'Date', countSave: 'Save', countBad: 'Please enter a name and a date from today on.', countFull: '6 countdowns is the limit.', countDrop: (n) => `Remove ${n}`, days: (n) => n === 0 ? 'today' : n === 1 ? 'tomorrow' : `${n} days`, countNow: 'Today is the day!', calm: 'Turn on quiet mode', calmOff: 'Turn off quiet mode', wish: 'On your wishlist', wishFresh: 'Wishlist game on sale' },
   }[LANG];
 
   const svg = (body, fill) => `<svg viewBox="0 0 24 24" aria-hidden="true" ${fill ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"'}>${body}</svg>`;
@@ -277,8 +279,24 @@
   }
 
   // ---------- Random game ----------
-  let bag = []; // every installed game comes once before one repeats
+  let bag = []; // every game comes once before one repeats
   let rollTimer = 0;
+  // Steam knows no length of a round, but its tags tell what a game is like (numbers: store.steampowered.com/tagdata/populartags)
+  const TAG_SHORT = 4234;
+  const TAGS_QUICK = [597, 1773, 699, 701, 1254546, 3959, 42804, 1716, 5154, 5390, 4255, 4885, 8666, 1752, 1743, 1665, 13070, 8093, 6621, 24003, 7178, 1770, 1666, 1645, 1738]; // casual, arcade, racing, sports, football, roguelites, score and time attack, shoot 'em up, bullet hell, runner, rhythm, fighting, match 3, solitaire, minigames, pinball, word, party, board, card, tower defense, hidden object
+  const TAGS_LONG = [122, 1695, 1742, 1754, 4364, 1670, 4434, 3799]; // RPG, open world, story rich, MMORPG, grand strategy, 4X, JRPG, visual novel
+  const hasTag = (a, id) => { try { return Boolean(a.BHasStoreTag?.(id)); } catch { return false; } };
+  const WISHES = ['any', 'short', 'long', 'never'];
+  const WISH_KEY = 'lyra-dice-wish';
+  let wish = (() => { try { const w = localStorage.getItem(WISH_KEY); return WISHES.includes(w) ? w : 'any'; } catch { return 'any'; } })();
+  function wishPool() {
+    const run = runningId();
+    if (wish === 'never') return neverPlayed().filter((a) => Number(a.appid) !== run); // these are mostly not installed
+    const here = allGames().filter((a) => isInstalled(a) && Number(a.appid) !== run);
+    if (wish === 'short') return here.filter((a) => hasTag(a, TAG_SHORT) || (TAGS_QUICK.some((id) => hasTag(a, id)) && !TAGS_LONG.some((id) => hasTag(a, id))));
+    if (wish === 'long') return here.filter((a) => { const t = Number(a.rt_last_time_played) || 0; return t > 0 && t < Date.now() / 1000 - 60 * 86400; });
+    return here;
+  }
   function startGame(a) {
     let gid = String(a.appid);
     try { gid = a.GetGameID?.() || gid; } catch {}
@@ -286,8 +304,7 @@
     close();
   }
   function takeGame(not) {
-    const run = runningId();
-    const pool = allGames().filter((a) => isInstalled(a) && Number(a.appid) !== run);
+    const pool = wishPool();
     let left = pool.filter((a) => bag.includes(a.appid));
     if (!left.length) left = pool.length > 1 ? pool.filter((a) => a.appid !== not) : pool;
     const a = left[Math.floor(Math.random() * left.length)] || null;
@@ -305,9 +322,26 @@
     const a = takeGame(lastPick);
     grid.textContent = '';
     grid.classList.remove('is-strip');
-    if (!a) { h('p', 'li-note', grid, T.noneHere); return; }
-    lastPick = a.appid;
     const card = h('div', 'li-pick', grid);
+    const drawWishes = () => {
+      const row = h('div', 'li-wishes', card);
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', T.wishes);
+      for (const w of WISHES) {
+        const b = h('button', w === wish ? 'is-on' : '', row, T[`wish_${w}`]);
+        b.setAttribute('aria-pressed', String(w === wish));
+        b.addEventListener('click', () => { wish = w; bag = []; try { localStorage.setItem(WISH_KEY, w); } catch {} roll(); });
+      }
+    };
+    if (!a) {
+      const text = h('div', 'li-ptext', card);
+      text.style.paddingLeft = '8px';
+      h('span', 'li-wnone', text, { any: T.noneHere, short: T.noShort, long: T.noLong, never: T.noNever }[wish]);
+      h('button', 'li-link', h('div', 'li-pacts', text), T.back).addEventListener('click', drawGames);
+      drawWishes();
+      return;
+    }
+    lastPick = a.appid;
     const pic = h('div', 'li-ppic', card);
     const img = h('img', '', pic);
     img.alt = '';
@@ -315,12 +349,14 @@
     const name = h('b', '', text);
     const info = h('span', '', text);
     const acts = h('div', 'li-pacts', text);
-    const go = h('button', 'li-pgo', acts, T.play);
+    const here = isInstalled(a);
+    const go = h('button', 'li-pgo', acts, here ? T.play : T.install);
     const again = h('button', 'li-link', acts, T.again);
     const back = h('button', 'li-link', acts, T.back);
-    go.addEventListener('click', () => startGame(a));
+    go.addEventListener('click', () => { if (here) startGame(a); else { steamUrl(`steam://install/${a.appid}`); close(); } });
     again.addEventListener('click', roll);
     back.addEventListener('click', () => { clearTimeout(rollTimer); drawGames(); });
+    drawWishes();
     const land = () => {
       showCover(img, a);
       card.classList.remove('is-rolling');
@@ -332,8 +368,8 @@
       go.focus({ preventScroll: true });
     };
     // A few covers flick past first
-    const pool = allGames().filter(isInstalled);
-    let n = pool.length > 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 7 : 0;
+    const pool = wishPool();
+    let n = pool.length > 2 && root.getAttribute('data-lyra-motion') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 7 : 0;
     go.disabled = true;
     card.classList.add('is-rolling');
     (function flick() {
@@ -920,7 +956,15 @@
     document.body.appendChild(isle);
     tick();
     drawSide();
-    window.__LYRA_ISLAND__ = { fit, place, close, MINI };
+    window.__LYRA_ISLAND__ = {
+      fit, place, close, MINI,
+      kit: {
+        T, allGames, pickGames, isInstalled, runningId, covers, startGame, openPage, steamUrl, onlineFriends, appOf, readLoad, span, countdowns, daysTo,
+        openLibrary: () => { const hist = history(); if (typeof hist?.push === 'function') hist.push('/library/home'); else steamUrl('steam://open/games'); },
+        canRoll: () => !off() && !isle.hidden,
+        dice: () => { open(); if (isOpen) roll(); },
+      },
+    };
     attr.observe(root, { attributes: true, attributeFilter: ['data-lyra-isle', 'data-lyra-mind', 'data-lyra-calm'] });
     relayout();
     watchRoute(0);

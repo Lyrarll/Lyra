@@ -48,8 +48,8 @@
     let m;
     try { m = JSON.parse(text); } catch { return; }
     if (name === 'LyraBackground') {
-      look = { id: String(m?.id || ''), view: m?.view, dim: m?.dim, blur: m?.blur === true, x: m?.x, y: m?.y, zoom: m?.zoom };
-      keep(LOOK, look.id ? look : null);
+      look = { id: String(m?.id || ''), view: m?.view, dim: m?.dim, blur: m?.blur === true, x: m?.x, y: m?.y, zoom: m?.zoom, quick: typeof m?.quick === 'string' ? m.quick : 'Ctrl+K' };
+      keep(LOOK, look);
       if (!look.id) { pic = null; draw.id = ''; keep(PIC, null); }
       else if (pic?.id !== look.id) ask(look.id);
       draw();
@@ -80,6 +80,20 @@
       ask('');
     } else if (++tries < 40) setTimeout(start, 250);
   })();
+  // Key press as text, such as 'Ctrl+K' or 'F3'; '' = only a modifier or a key that cannot be used
+  function comboOf(e) {
+    if (e.getModifierState?.('AltGraph')) return ''; // types a character
+    const c = String(e.code || '');
+    const letter = /^Key[A-Z]$/.test(c) ? (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : c.slice(3)) : '';
+    const key = letter || (/^Digit\d$/.test(c) ? c.slice(5) : /^F(?:[1-9]|1[0-2])$/.test(c) || c === 'Space' ? c : '');
+    return key && [(e.ctrlKey || e.metaKey) && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+');
+  }
+  // The quick search opens in the window around this page; only that its keys were pressed is reported
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || e.repeat || comboOf(e) !== (look?.quick ?? 'Ctrl+K')) return;
+    if (!look?.quick && look) return;
+    try { view().PostMessageToParent('LyraQuick', '{}'); e.preventDefault(); } catch {}
+  }, true);
   // Back/forward shows a stored copy of the page: ask for the current picture
   window.addEventListener('pageshow', (e) => { if (e.persisted) ask(''); });
 })();

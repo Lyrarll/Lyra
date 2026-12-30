@@ -1,10 +1,17 @@
-/* Lyra: workshop editor in Lyra Studio. A picture, GIF or video is cut into the tiles of a Steam workshop showcase
-   and saved as files or uploaded to the person's own Steam workshop (js/lyra-publish.js). */
+/* Lyra: workshop and artwork editor in Lyra Studio. A picture, GIF or video is cut into the parts of a showcase on a Steam
+   profile and saved as files. Workshop parts can also go to the person's own Steam workshop (js/lyra-publish.js).
+   Frames, effects and movement: js/lyra-decor.js. */
 (() => {
   'use strict';
   if (window.__LYRA_BOX__) return;
 
-  const W = 750;
+  const decor = window.__LYRA_DECOR__;
+  // What the parts are for. Artwork: Steam shows a 506 px picture with a 100 px one beside it; Featured Artwork: one of 630 px
+  const KINDS = {
+    workshop: { w: 750, sizes: ['430', '600', 'auto'] },
+    artwork: { w: 614, sides: [506, 100], gap: 8, sizes: ['600', '900', '1200', 'auto'] },
+    featured: { w: 630, sizes: ['600', '900', '1200', 'auto'] },
+  };
   const LAYOUTS = { one: [1, 1], five: [5, 1], rows2: [5, 2], rows3: [5, 3] };
   const STYLES = ['none', 'line'];
   const HEX = /^#[0-9a-f]{6}$/i;
@@ -15,29 +22,53 @@
     const o = raw && typeof raw === 'object' ? raw : {};
     return {
       title: line(o.title, 60),
+      kind: Object.hasOwn(KINDS, o.kind) ? o.kind : 'workshop',
       layout: Object.hasOwn(LAYOUTS, o.layout) ? o.layout : 'five',
       gap: Math.round(num(o.gap, 0, 16, 6)),
       round: Math.round(num(o.round, 0, 28, 8)),
       style: STYLES.includes(o.style) ? o.style : 'none',
       color: HEX.test(o.color) ? o.color.toLowerCase() : '#8fd0ff',
       h: Math.round(num(o.h, 100, 1500, 430)),
+      frame: decor.FRAMES.includes(o.frame) ? o.frame : 'none',
+      frameMove: o.frameMove !== false,
+      fill: num(o.fill, 0, 1, 1),
+      fillColor: HEX.test(o.fillColor) ? o.fillColor.toLowerCase() : '#03050a',
+      color2: HEX.test(o.color2) ? o.color2.toLowerCase() : '#b06bff',
+      mix: decor.MIXES.includes(o.mix) ? o.mix : 'metal',
+      glow: Math.round(num(o.glow, 0, 100, 30)),
+      thick: num(o.thick, 1, 6, 2),
+      fx: decor.EFFECTS.includes(o.fx) ? o.fx : 'none',
+      fxLevel: Math.round(num(o.fxLevel, 5, 100, 50)),
+      fxColor: HEX.test(o.fxColor) ? o.fxColor.toLowerCase() : '#ffffff',
+      move: decor.MOVES.includes(o.move) ? o.move : 'none',
+      moveLevel: Math.round(num(o.moveLevel, 10, 100, 50)),
+      loop: num(o.loop, 1, 8, 4),
     };
   }
+  // The parts inside the whole picture
+  function partsOf(m) {
+    const { w, sides, gap } = KINDS[m.kind];
+    if (sides) { let x = 0; return sides.map((pw) => { const p = { x, y: 0, w: pw, h: m.h, out: pw }; x += pw + gap; return p; }); }
+    if (m.kind === 'featured') return [{ x: 0, y: 0, w, h: m.h, out: w }];
+    const [cols, rows] = LAYOUTS[m.layout];
+    const pw = (w - m.gap * (cols - 1)) / cols;
+    const ph = (m.h - m.gap * (rows - 1)) / rows;
+    return Array.from({ length: cols * rows }, (_, i) => ({ x: (i % cols) * (pw + m.gap), y: Math.floor(i / cols) * (ph + m.gap), w: pw, h: ph, out: cols === 1 ? w : PART_W }));
+  }
+  const widthOf = (m) => KINDS[m.kind].w;
+  // A still picture with a moving frame or effect becomes a GIF too
+  const lively = (src, m) => src.moving || decor.lively(m);
 
   // ---------- Preview: the tiles as a mask over one picture ----------
-  const svg = (inner, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" preserveAspectRatio="none">${inner}</svg>`)}")`;
+  const svg = (inner, w, h) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${inner}</svg>`)}")`;
   function tiles(b, attrs, inset = 0) {
-    const [cols, rows] = LAYOUTS[b.layout];
-    const w = (W - b.gap * (cols - 1)) / cols;
-    const h = (b.h - b.gap * (rows - 1)) / rows;
     let out = '';
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      out += `<rect x="${(x * (w + b.gap) + inset).toFixed(2)}" y="${(y * (h + b.gap) + inset).toFixed(2)}" width="${(w - inset * 2).toFixed(2)}" height="${(h - inset * 2).toFixed(2)}" rx="${Math.max(0, b.round - inset)}" ${attrs}/>`;
-    }
-    return svg(out, b.h);
+    for (const p of partsOf(b)) out += `<rect x="${(p.x + inset).toFixed(2)}" y="${(p.y + inset).toFixed(2)}" width="${(p.w - inset * 2).toFixed(2)}" height="${(p.h - inset * 2).toFixed(2)}" rx="${Math.max(0, b.round - inset)}" ${attrs}/>`;
+    return svg(out, widthOf(b), b.h);
   }
   function dress(view, media, edge, b) {
-    view.style.aspectRatio = `${W} / ${b.h}`;
+    view.style.aspectRatio = `${widthOf(b)} / ${b.h}`;
+    view.style.maxWidth = `${widthOf(b)}px`;
     media.style.webkitMaskImage = media.style.maskImage = tiles(b, 'fill="#fff"');
     edge.style.backgroundImage = b.style === 'none' ? 'none' : tiles(b, `fill="none" stroke="${b.color}" stroke-width="2"`, 1);
   }
@@ -51,9 +82,16 @@
     colors: 'Farben', orig: 'Original', bw: 'Schwarzweiß', brighter: 'Heller', strong: 'Kontrast', soft: 'Sanft', vivid: 'Kräftig', bright: 'Helligkeit', contrast: 'Kontrast', sat: 'Sättigung',
     frame: 'Kacheln', gap: 'Abstand', round: 'Ecken', style: 'Rahmen', none: 'Ohne', line: 'Linie', color: 'Rahmenfarbe',
     zoom: 'Zoom', move: 'Bild ziehen zum Verschieben, Zoom mit dem Regler.', title: 'Name im Workshop', on: 'An', off: 'Aus',
+    kind: 'Wofür', workshop: 'Workshop', artwork: 'Artwork', featured: 'Featured Artwork', high: (n) => `${n} hoch`, backs: 'Steam-Hintergründe', backFind: 'Hintergrund suchen', backAll: 'Alle', backLive: 'Animiert', backStill: 'Standbild', backMore: 'Mehr laden', backLoad: 'Wird geladen …', backNone: 'Nichts gefunden.', backFail: 'Steam hat nicht geantwortet. Versuch es gleich noch einmal.', backHelp: 'Die Hintergründe kommen direkt von Steam. Ein Klick nimmt einen als Vorlage.', real: (m) => `Die Vorschau zeigt die echte Größe: ${m.kind === 'artwork' ? '506 und 100' : '630'} × ${m.h} Pixel.`, fileName: 'Dateiname', main: 'gross', side: 'schmal',
+    artHelp: 'So kommt es auf dein Profil: hier hochladen und dann unter „Profil bearbeiten“ in den passenden Kasten einfügen. Lass „Letztes Byte ändern“ an, damit Steam hohe Bilder nicht verkleinert.',
+    deco: 'Rahmen', color2: 'Zweite Farbe', fillColor: 'Farbe der Fläche', glow: 'Leuchten', mix: 'Farbart', c_metal: 'Metall', c_solid: 'Einfarbig', c_two: '2 Farben', c_rainbow: 'Regenbogen', shades: ['Weiß', 'Schwarz', 'Silber', 'Gold', 'Rot', 'Orange', 'Grün', 'Türkis', 'Blau', 'Lila', 'Pink'], fxs: 'Effekt', moves: 'Bewegung', tileLine: 'Kante der Teile', fill: 'Dunkle Fläche', thick: 'Linie', frameMove: 'Licht läuft mit', amount: 'Menge', force: 'Stärke', fxColor: 'Farbe', loop: 'Länge der Schleife', loopTip: 'Daraus wird ein GIF, das sich nahtlos wiederholt.',
+    f_none: 'Ohne', f_portal: 'Portal', f_blades: 'Klingen', f_vault: 'Tresor', f_columns: 'Säulen', f_circuit: 'Leiterbahn', f_hooks: 'Haken', f_rails: 'Schienen', f_lattice: 'Gitter', f_neon: 'Neon',
+    x_none: 'Ohne', x_snow: 'Schnee', x_rain: 'Regen', x_stars: 'Sterne', x_fireflies: 'Glühwürmchen', x_sparks: 'Funken', x_petals: 'Blüten', x_hearts: 'Pixelherzen', x_aura: 'Aura', x_sweep: 'Lichtstreif', x_matrix: 'Code-Regen', x_glitch: 'Störung', x_screen: 'Bildröhre',
+    m_none: 'Ohne', m_breath: 'Atmen', m_float: 'Schweben', m_zoom: 'Zoomen', m_drift: 'Kamera',
     cut: 'Hochladen und speichern', risk: 'Das direkte Hochladen ist kein offizieller Weg von Steam und geschieht auf eigenes Risiko. Lade nur hoch, was du benutzen darfst.',
     who: 'Wer darf sie sehen', who0: 'Alle', who1: 'Freunde', who2: 'Nur ich', send: 'Auf Steam hochladen', sendSure: (n) => (n === 1 ? 'Wirklich veröffentlichen?' : `Wirklich ${n} Einträge veröffentlichen?`),
     sending: (i, n) => `Teil ${i} von ${n} wird hochgeladen …`, sent: (n) => `${n === 1 ? 'Der Teil ist' : `Alle ${n} Teile sind`} in deinem Workshop. Füge sie jetzt im Profil als Workshop-Kasten hinzu.`,
+    artSent: (n) => `${n === 1 ? 'Das Bild ist' : 'Beide Bilder sind'} jetzt in deinen Artworks. Füge ${n === 1 ? 'es' : 'sie'} im Profil in den passenden Artwork-Kasten ein.`, artSentAll: 'Diese Bilder sind schon in deinen Artworks. Ändere etwas, um neue hochzuladen.',
     sentAll: 'Diese Teile sind schon in deinem Workshop. Ändere etwas, um neue hochzuladen.', agree: 'Steam zeigt sie anderen erst, wenn du den Workshop-Regeln zugestimmt hast. Öffne dazu einen der Teile.', items: 'Hochgeladen', showcases: 'Profil bearbeiten',
     e: { offline: 'Steam ist gerade nicht verbunden.', changed: 'Dieses Steam lässt das Hochladen aus Lyra nicht zu. Speichere die Dateien und nimm oben „Upload“.', blocked: 'Der Speicher von Steam nimmt aus Lyra gerade nichts an. Speichere die Dateien und nimm oben „Upload“.', refused: 'Steam hat abgelehnt', storage: 'Der Speicher von Steam hat abgelehnt', silent: 'Steam hat nicht geantwortet.', place: 'Steam hat einen unbekannten Speicherort genannt.', file: 'Dieser Teil ist zu groß oder kein GIF oder PNG.', limited: 'Steam erlaubt das deinem Konto nicht. Eingeschränkte Konten dürfen nichts veröffentlichen.', often: 'Steam bremst gerade. Warte ein paar Minuten.' },
     stopped: (done, n) => `${done} von ${n} Teilen sind schon oben. Ein neuer Klick macht dort weiter.`, unsure: 'Es kann sein, dass dieser Teil trotzdem angekommen ist. Schau in deinen Workshop, bevor du weitermachst.', cutBtn: (n) => (n === 1 ? 'Als Datei speichern' : `${n} Dateien speichern (ZIP)`), pick: 'Wähle im neuen Fenster den Speicherort. Es kann auf deinem anderen Bildschirm aufgehen.',
@@ -67,9 +105,16 @@
     colors: 'Colors', orig: 'Original', bw: 'Black & white', brighter: 'Brighter', strong: 'Contrast', soft: 'Soft', vivid: 'Vivid', bright: 'Brightness', contrast: 'Contrast', sat: 'Saturation',
     frame: 'Tiles', gap: 'Gap', round: 'Corners', style: 'Border', none: 'None', line: 'Line', color: 'Border color',
     zoom: 'Zoom', move: 'Drag the picture to move it, zoom with the slider.', title: 'Name in the workshop', on: 'On', off: 'Off',
+    kind: 'For', workshop: 'Workshop', artwork: 'Artwork', featured: 'Featured Artwork', high: (n) => `${n} high`, backs: 'Steam backgrounds', backFind: 'Search backgrounds', backAll: 'All', backLive: 'Animated', backStill: 'Still', backMore: 'Load more', backLoad: 'Loading …', backNone: 'Nothing found.', backFail: 'Steam did not answer. Try again in a moment.', backHelp: 'The backgrounds come straight from Steam. A click takes one as the template.', real: (m) => `The preview shows the real size: ${m.kind === 'artwork' ? '506 and 100' : '630'} × ${m.h} pixels.`, fileName: 'File name', main: 'main', side: 'side',
+    artHelp: 'How it gets onto your profile: upload it here, then put it into the matching showcase under “Edit profile”. Leave “Change the last byte” on so Steam does not shrink tall pictures.',
+    deco: 'Frame', color2: 'Second color', fillColor: 'Color of the area', glow: 'Glow', mix: 'Coloring', c_metal: 'Metal', c_solid: 'One color', c_two: '2 colors', c_rainbow: 'Rainbow', shades: ['White', 'Black', 'Silver', 'Gold', 'Red', 'Orange', 'Green', 'Turquoise', 'Blue', 'Purple', 'Pink'], fxs: 'Effect', moves: 'Movement', tileLine: 'Edge of the parts', fill: 'Dark area', thick: 'Line', frameMove: 'Running light', amount: 'Amount', force: 'Strength', fxColor: 'Color', loop: 'Length of the loop', loopTip: 'This becomes a GIF that repeats without a jump.',
+    f_none: 'None', f_portal: 'Portal', f_blades: 'Blades', f_vault: 'Vault', f_columns: 'Columns', f_circuit: 'Circuit', f_hooks: 'Hooks', f_rails: 'Rails', f_lattice: 'Lattice', f_neon: 'Neon',
+    x_none: 'None', x_snow: 'Snow', x_rain: 'Rain', x_stars: 'Stars', x_fireflies: 'Fireflies', x_sparks: 'Sparks', x_petals: 'Petals', x_hearts: 'Pixel hearts', x_aura: 'Aura', x_sweep: 'Light streak', x_matrix: 'Code rain', x_glitch: 'Glitch', x_screen: 'Old screen',
+    m_none: 'None', m_breath: 'Breathing', m_float: 'Floating', m_zoom: 'Zoom', m_drift: 'Camera',
     cut: 'Upload and save', risk: 'Uploading directly is not an official Steam feature and is at your own risk. Only upload what you may use.',
     who: 'Who can see them', who0: 'Everyone', who1: 'Friends', who2: 'Only me', send: 'Upload to Steam', sendSure: (n) => (n === 1 ? 'Really publish?' : `Really publish ${n} items?`),
     sending: (i, n) => `Uploading part ${i} of ${n} …`, sent: (n) => `${n === 1 ? 'The part is' : `All ${n} parts are`} in your workshop. Now add them to your profile as a workshop showcase.`,
+    artSent: (n) => `${n === 1 ? 'The picture is' : 'Both pictures are'} in your artwork now. Add ${n === 1 ? 'it' : 'them'} to the matching artwork showcase on your profile.`, artSentAll: 'These pictures are already in your artwork. Change something to upload new ones.',
     sentAll: 'These parts are already in your workshop. Change something to upload new ones.', agree: 'Steam shows them to others once you have agreed to the workshop rules. Open one of the parts for that.', items: 'Uploaded', showcases: 'Edit profile',
     e: { offline: 'Steam is not connected right now.', changed: 'This Steam does not allow uploading from Lyra. Save the files and use “Upload” at the top.', blocked: 'Steam’s storage does not accept anything from Lyra right now. Save the files and use “Upload” at the top.', refused: 'Steam refused', storage: 'Steam’s storage refused', silent: 'Steam did not answer.', place: 'Steam named an unknown storage place.', file: 'This part is too big or not a GIF or PNG.', limited: 'Steam does not allow this for your account. Limited accounts cannot publish anything.', often: 'Steam is slowing you down. Wait a few minutes.' },
     stopped: (done, n) => `${done} of ${n} parts are already up. Another click goes on from there.`, unsure: 'This part may have arrived anyway. Look into your workshop before you go on.', cutBtn: (n) => (n === 1 ? 'Save as a file' : `Save ${n} files (ZIP)`), pick: 'Choose a place in the new window. It may open on your other screen.',
@@ -81,6 +126,7 @@
   const EDIT = { x: 0.5, y: 0.5, zoom: 1, from: 0, to: 15, bright: 1, contrast: 1, sat: 1, size: '430' };
   const CLIP_MAX = 15;
   const CLIP_MIN = 0.4;
+  const SHADES = ['#ffffff', '#000000', '#c3cad6', '#f2c14e', '#ff3b4e', '#ff8a2b', '#3ddc84', '#2fd6e6', '#4d8dff', '#a45cff', '#ff5fb0'];
   const SRC_MAX = 200 * 1024 * 1024;
   const wait = (ms) => new Promise((go) => setTimeout(go, ms));
   // Lets the window draw in between. Not a timer: Steam's main window slows those down while it is minimized
@@ -138,15 +184,28 @@
     return { moving: false, w: bmp.width, h: bmp.height, dur: 0, image: bmp, time: 0, seek: async () => {}, play() {}, pause() {}, close: () => bmp.close() };
   }
 
-  const heightOf = (size, src) => (size === 'auto' ? Math.round(num((W * src.h) / src.w, 150, 1200, 430)) : Number(size) || 430);
-  function paint(ctx, src, e, h) {
+  const heightOf = (size, src, w) => (size === 'auto' ? Math.round(num((w * src.h) / src.w, 150, 1200, 430)) : Number(size) || 430);
+  // The whole picture at the place p of the loop
+  function paint(ctx, src, e, m, h, p) {
+    const W = widthOf(m);
     const img = src.image;
     const k = Math.max(W / src.w, h / src.h) * e.zoom;
     const w2 = src.w * k;
     const h2 = src.h * k;
     ctx.clearRect(0, 0, W, h);
     ctx.filter = e.bright === 1 && e.contrast === 1 && e.sat === 1 ? 'none' : `brightness(${e.bright}) contrast(${e.contrast}) saturate(${e.sat})`;
+    const go = decor.move(m, p);
+    ctx.save();
+    if (go) { // grows from the middle of the bottom edge, so no edge shows
+      ctx.translate(W / 2 + go.dx * W, h + go.dy * h);
+      ctx.scale(go.sx, go.sy);
+      if (m.move !== 'breath') ctx.translate(0, (h * (go.sy - 1)) / 2 / go.sy);
+      ctx.translate(-W / 2, -h);
+    }
     ctx.drawImage(img, (W - w2) * e.x, (h - h2) * e.y, w2, h2);
+    ctx.restore();
+    ctx.filter = 'none';
+    decor.draw(ctx, W, h, m, p);
   }
 
   // ---------- Separate files for the real workshop showcase: one GIF (or PNG) per tile ----------
@@ -254,26 +313,23 @@
 
   // Draws the tiles one by one, with their corners and their border
   function cutter(doc, src, e, meta, scale) {
-    const [cols, rows] = LAYOUTS[meta.layout];
-    const w = (W - meta.gap * (cols - 1)) / cols;
-    const h = (meta.h - meta.gap * (rows - 1)) / rows;
-    const tw = Math.round((cols === 1 ? W : PART_W) * scale);
-    const th = Math.max(1, Math.round((h / w) * tw));
+    const parts = partsOf(meta).map((p) => { const tw = Math.round(p.out * scale); return { ...p, tw, th: Math.max(1, Math.round((p.h / p.w) * tw)) }; });
     const make = (cw, chh) => { const c = doc.createElement('canvas'); c.width = cw; c.height = chh; return c.getContext('2d', { willReadFrequently: true }); };
-    const sheet = make(W, meta.h);
-    const tile = make(tw, th);
-    tile.imageSmoothingQuality = 'high';
-    const k = tw / w;
+    const sheet = make(widthOf(meta), meta.h);
+    const ctxs = parts.map((p) => { const c = make(p.tw, p.th); c.imageSmoothingQuality = 'high'; return c; });
     return {
-      n: cols * rows, tw, th, canvas: tile.canvas,
-      paint: () => paint(sheet, src, e, meta.h),
+      n: parts.length, parts, canvas: (i) => ctxs[i].canvas,
+      paint: (p) => paint(sheet, src, e, meta, meta.h, p),
       draw(i) {
+        const { x, y, w, h, tw, th } = parts[i];
+        const tile = ctxs[i];
+        const k = tw / w;
         tile.clearRect(0, 0, tw, th);
         tile.save();
         tile.beginPath();
         tile.roundRect(0, 0, tw, th, meta.round * k);
         tile.clip();
-        tile.drawImage(sheet.canvas, (i % cols) * (w + meta.gap), Math.floor(i / cols) * (h + meta.gap), w, h, 0, 0, tw, th);
+        tile.drawImage(sheet.canvas, x, y, w, h, 0, 0, tw, th);
         tile.restore();
         if (meta.style !== 'none') {
           const t = 2 * k;
@@ -284,29 +340,32 @@
           tile.stroke();
         }
       },
-      pixels(i) { this.draw(i); return tile.getImageData(0, 0, tw, th).data; },
+      pixels(i) { this.draw(i); return ctxs[i].getImageData(0, 0, parts[i].tw, parts[i].th).data; },
     };
   }
 
   // One try with these settings; null when a file would get too big
   async function gifs(doc, src, e, meta, fps, scale, last, tell) {
-    const cut = cutter(doc, src, e, meta, scale);
-    const len = Math.max(CLIP_MIN, e.to - e.from);
+    let cut = null;
+    const len = src.moving ? Math.max(CLIP_MIN, e.to - e.from) : meta.loop;
     const frames = Math.max(1, Math.round(len * fps));
     const at = (i) => Math.min(e.to - 0.001, e.from + i / fps);
+    meta = { ...meta, loopNow: len };
+    cut = cutter(doc, src, e, meta, scale);
     const hist = Array.from({ length: cut.n }, () => new Uint32Array(262144));
     const looks = Math.min(frames, 14);
     for (let i = 0; i < looks; i++) {
-      await src.seek(at(Math.floor((i * frames) / looks)));
-      cut.paint();
+      const f = Math.floor((i * frames) / looks);
+      await src.seek(at(f));
+      cut.paint(f / frames);
       for (let t = 0; t < cut.n; t++) { const px = cut.pixels(t); for (let p = 0; p < px.length; p += 4) if (px[p + 3] > 127) hist[t][keyOf(px, p)]++; }
       tell(Math.round((i / looks) * 10));
       await breathe();
     }
-    const files = hist.map((x) => gifFile(cut.tw, cut.th, palette(x)));
+    const files = hist.map((x, i) => gifFile(cut.parts[i].tw, cut.parts[i].th, palette(x)));
     for (let i = 0; i < frames; i++) {
       await src.seek(at(i));
-      cut.paint();
+      cut.paint(i / frames);
       const delay = Math.round(((i + 1) * 100) / fps) - Math.round((i * 100) / fps);
       for (let t = 0; t < cut.n; t++) files[t].frame(cut.pixels(t), delay);
       const big = Math.max(...files.map((x) => x.size));
@@ -317,11 +376,13 @@
     return files.map((x) => x.done(last));
   }
   async function cutParts(doc, src, e, meta, { fps, patch }, tell) {
-    if (!src.moving) {
-      const cut = cutter(doc, src, e, meta, 1);
-      cut.paint();
+    if (!lively(src, meta)) {
+      const cut = cutter(doc, src, e, { ...meta, loopNow: meta.loop }, 1);
+      cut.paint(0);
       const files = [];
-      for (let i = 0; i < cut.n; i++) { cut.draw(i); files.push(await new Promise((ok, no) => cut.canvas.toBlob((b) => (b ? ok(b) : no(new Error('picture'))), 'image/png'))); }
+      for (let i = 0; i < cut.n; i++) { cut.draw(i); files.push(await new Promise((ok, no) => cut.canvas(i).toBlob((b) => (b ? ok(b) : no(new Error('picture'))), 'image/png'))); }
+      // Steam keeps a picture as it is when its last byte is not the usual one; it would shrink a tall one otherwise
+      if (patch) for (const [i, f] of files.entries()) { const b = new Uint8Array(await f.arrayBuffer()); if (b.at(-1) === 0x82) b[b.length - 1] = 0x21; files[i] = new Blob([b], { type: 'image/png' }); }
       return { files, ext: 'png', less: false };
     }
     src.pause();
@@ -357,6 +418,31 @@
     return new Blob([...out, ...index, pack2([[4, 0x06054b50], [2, 0], [2, 0], [2, entries.length], [2, entries.length], [4, size], [4, at], [2, 0]])], { type: 'application/zip' });
   }
 
+  // ---------- Profile backgrounds from Steam's points shop, as a template ----------
+  // Steam's public list, without a sign-in; games with nudity or sexual content are left out (content descriptors 1, 3 and 4)
+  const BACK_API = 'https://api.steampowered.com/ILoyaltyRewardsService/QueryRewardItems/v1/';
+  const BACK_FILES = 'https://shared.fastly.steamstatic.com/community_assets/images/items/';
+  const BACK_SMALL = 'https://community.fastly.steamstatic.com/economy/profilebackground/items/';
+  async function backgrounds({ text, kind, cursor }) {
+    const q = new URLSearchParams({ 'community_item_classes[0]': '3', count: '24', language: DE ? 'german' : 'english' });
+    [1, 3, 4].forEach((n, i) => q.set(`excluded_content_descriptors[${i}]`, n));
+    if (kind) q.set('filters[0]', kind); // 1 = animated, 2 = still
+    if (text) q.set('search_term', text);
+    if (cursor) q.set('cursor', cursor);
+    const r = await fetch(`${BACK_API}?${q}`, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`backgrounds ${r.status}`);
+    const o = (await r.json()).response || {};
+    const file = (v, ext) => (new RegExp(`^[0-9a-f]{40}\\.(?:${ext})$`).test(v || '') ? v : '');
+    const list = (o.definitions || []).map((d) => {
+      const c = d.community_item_data || {};
+      const app = Number(d.appid);
+      const still = file(c.item_image_large, 'jpg|png');
+      const film = file(c.item_movie_webm, 'webm') || file(c.item_movie_mp4, 'mp4');
+      return Number.isInteger(app) && still && { name: line(c.item_title || c.item_name, 80), live: Boolean(film), small: `${BACK_SMALL}${app}/${still}?size=252x160`, still: `${BACK_FILES}${app}/${still}`, full: `${BACK_FILES}${app}/${film || still}` };
+    }).filter(Boolean);
+    return { list, next: list.length && o.next_cursor !== cursor ? o.next_cursor || '' : '' };
+  }
+
   // ---------- The panel. One per Studio window: it survives the rebuilds of the page around it ----------
   function editor(doc, api) {
     const win = doc.defaultView || window;
@@ -386,7 +472,7 @@
         cur.srcBlob = file;
         cur.sent = null;
         cur.edit = { ...EDIT, size: cur.edit.size, to: Math.min(src.dur, CLIP_MAX) };
-        cur.meta.h = heightOf(cur.edit.size, src);
+        cur.meta.h = heightOf(cur.edit.size, src, widthOf(cur.meta));
         mark();
         draw();
       } catch (err) { console.warn('[Lyra Studio] workshop', err); tell(T.bad); }
@@ -397,9 +483,10 @@
       if (busy || !cur.src) return;
       const c = cur;
       const base = `${line(c.meta.title, 40).replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'lyra'}`;
-      const meta = { ...clean(c.meta), h: heightOf(c.edit.size, c.src) };
+      const meta = { ...clean(c.meta), h: heightOf(c.edit.size, c.src, widthOf(c.meta)) };
       let result = null;
-      const work = async () => { result = await cutParts(doc, c.src, c.edit, meta, cutOpt, (p) => { note = T.cutting(p); status(); }); return result.files.map((b, i) => [`${base}-${T.part.toLowerCase()}-${String(i + 1).padStart(2, '0')}.${result.ext}`, b]); };
+      const label = (i) => (meta.kind === 'artwork' ? [T.main, T.side][i] : `${T.part.toLowerCase()}-${String(i + 1).padStart(2, '0')}`);
+      const work = async () => { result = await cutParts(doc, c.src, c.edit, meta, cutOpt, (p) => { note = T.cutting(p); status(); }); return result.files.map((b, i) => [`${base}-${label(i)}.${result.ext}`, b]); };
       busy = true;
       root.classList.add('is-busy');
       status();
@@ -407,8 +494,8 @@
       note = T.pick;
       status();
       try {
-        const many = LAYOUTS[meta.layout][0] * LAYOUTS[meta.layout][1] > 1;
-        const name = many ? `${base}.zip` : `${base}.${c.src.moving ? 'gif' : 'png'}`;
+        const many = partsOf(meta).length > 1;
+        const name = many ? `${base}.zip` : `${base}.${lively(c.src, meta) ? 'gif' : 'png'}`;
         if (!await api.saveFile(win, name, async () => { const list = await work(); return many ? zip(list) : list[0][1]; })) throw Object.assign(new Error('cancelled'), { name: 'AbortError' });
         note = T.cutDone(result.files.length, (Math.max(...result.files.map((b) => b.size)) / 1e6).toLocaleString(DE ? 'de' : 'en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), result.less);
       } catch (err) {
@@ -420,12 +507,13 @@
     }
 
     // Publishes the parts one after the other. What is already up stays known, so a second try goes on instead of doubling it
-    const partsKey = (c) => JSON.stringify([c.edit, clean(c.meta), c.srcBlob.size, c.srcBlob.name, cutOpt.fps, cutOpt.who]);
+    const partsKey = (c) => JSON.stringify([c.edit, clean(c.meta), c.srcBlob.size, c.srcBlob.name, cutOpt.fps, cutOpt.who, clean(c.meta).kind !== 'workshop' && cutOpt.patch]);
     async function sendParts() {
       if (busy || !cur.src) return;
       const c = cur;
-      const meta = { ...clean(c.meta), h: heightOf(c.edit.size, c.src) };
+      const meta = { ...clean(c.meta), h: heightOf(c.edit.size, c.src, widthOf(c.meta)) };
       const key = partsKey(c);
+      const art = meta.kind !== 'workshop';
       busy = true;
       root.classList.add('is-busy');
       status();
@@ -435,7 +523,7 @@
         const steam = await api.loadPublish();
         const why = steam.ready();
         if (why) throw Object.assign(new Error(why), { code: why });
-        if (run && run.ids.length === run.files.length) say(T.sentAll);
+        if (run && run.ids.length === run.files.length) say(art ? T.artSentAll : T.sentAll);
         else {
           if (!run) {
             const { files } = await cutParts(doc, c.src, c.edit, meta, { fps: cutOpt.fps, patch: false }, (p) => say(T.cutting(p)));
@@ -445,11 +533,11 @@
           while (run.ids.length < n) {
             const i = run.ids.length + 1;
             say(T.sending(i, n));
-            const item = await steam.publish(run.files[i - 1], { title: `${meta.title || 'Lyra'}${n > 1 ? ` ${i}` : ''}`, visibility: cutOpt.who });
+            const item = await steam.publish(run.files[i - 1], { title: `${meta.title || 'Lyra'}${n > 1 ? ` ${i}` : ''}`, visibility: cutOpt.who, art, patch: !art || cutOpt.patch });
             run.ids.push(item.id);
             run.agree ||= item.agreement;
           }
-          say(T.sent(n) + (run.agree ? ` ${T.agree}` : ''));
+          say((art ? T.artSent : T.sent)(n) + (run.agree ? ` ${T.agree}` : ''));
         }
       } catch (err) {
         console.warn('[Lyra Studio] upload', err);
@@ -467,15 +555,20 @@
 
     function workshop(name) {
       const g = el('div', 'lb-group lb-cut');
+      const shop = cur.meta.kind === 'workshop';
       g.append(el('h4', '', T.cut), name);
       const row = el('div', 'lb-cut-row');
-      if (cur.src.moving) {
+      const live = lively(cur.src, cur.meta);
+      if (live) {
         const box = el('div', 'lb-cut-opt');
         box.append(el('span', 'lb-label', T.fps), seg([10, 15, 24, 30].map((n) => [n, String(n)]), cutOpt.fps, (v) => { cutOpt.fps = v; }, T.fps));
+        row.append(box);
+      }
+      if (live || !shop) {
         const box2 = el('div', 'lb-cut-opt');
         box2.append(el('span', 'lb-label', T.patch), seg([[false, T.off], [true, T.on]], cutOpt.patch, (v) => { cutOpt.patch = v; }, T.patch));
         box2.title = T.patchSub;
-        row.append(box, box2);
+        row.append(box2);
       }
       const who = el('div', 'lb-cut-opt');
       who.append(el('span', 'lb-label', T.who), seg([[0, T.who0], [1, T.who1], [2, T.who2]], cutOpt.who, (v) => { cutOpt.who = v; }, T.who));
@@ -488,13 +581,14 @@
         if (!ids.length) return;
         sent.appendChild(el('span', 'lb-label', T.items));
         const chips = el('div', 'lb-chips');
-        ids.forEach((id, i) => chips.appendChild(button('', `${T.part} ${i + 1}`, () => api.openItem(id))));
+        ids.forEach((id, i) => chips.appendChild(button('', cur.meta.kind === 'artwork' ? [T.main, T.side][i] : `${T.part} ${i + 1}`, () => api.openItem(id))));
         chips.appendChild(button('is-go', T.showcases, api.openShowcases));
         sent.appendChild(chips);
       };
       refs.sent();
       g.appendChild(sent);
-      if (cur.src.moving) g.appendChild(el('small', '', `${T.patch}: ${T.patchSub}`));
+      if (!shop) g.appendChild(el('small', '', T.artHelp));
+      else if (live) g.appendChild(el('small', '', `${T.patch}: ${T.patchSub}`));
       g.appendChild(el('small', '', T.risk));
       return g;
     }
@@ -504,7 +598,7 @@
       const say = refs.note = el('span', '', note);
       say.setAttribute('role', 'status');
       const btn = button('aura-action-btn', '', saveParts);
-      const parts = () => { const [a, b] = LAYOUTS[cur.meta.layout]; return a * b; };
+      const parts = () => partsOf(cur.meta).length;
       let armed = 0;
       const calm = () => { clearTimeout(armed); armed = 0; send.textContent = T.send; };
       const send = button('aura-action-btn is-primary', T.send, () => {
@@ -515,7 +609,8 @@
       });
       refs.count = () => { btn.textContent = T.cutBtn(parts()); calm(); };
       refs.count();
-      bar.append(say, button('aura-action-btn', T.swap, () => { if (!busy) { refs.input.value = ''; refs.input.click(); } }), btn, send);
+      bar.append(say, button('aura-action-btn', T.swap, () => { if (!busy) { refs.input.value = ''; refs.input.click(); } }), btn);
+      bar.append(send);
       return bar;
     }
 
@@ -550,8 +645,9 @@
       const card = el('div', 'lyra-box lb-stage');
       const view = el('div', 'lyra-box-view');
       const canvas = el('canvas', 'lyra-box-media');
+      const W = widthOf(meta);
       canvas.width = W;
-      canvas.height = heightOf(edit.size, src);
+      canvas.height = heightOf(edit.size, src, W);
       const edge = el('i', 'lyra-box-edge');
       view.append(canvas, edge);
       card.appendChild(view);
@@ -571,23 +667,27 @@
       });
       view.addEventListener('lostpointercapture', () => { grab = null; });
       refs.redress = redress;
-      refs.resize = () => { canvas.height = heightOf(edit.size, src); redress(); };
+      refs.resize = () => { canvas.height = heightOf(edit.size, src, W); redress(); };
       refs.canvas = canvas;
       const ctx = canvas.getContext('2d');
       const mine = src;
       let turning = false;
+      let drawn = 0;
       if (src.moving) src.seek(edit.from).then(() => { if (cur.src === mine && !busy) src.play(); });
       (function loop() {
         if (cur.src !== mine || refs.canvas !== canvas) return;
         win.requestAnimationFrame(loop);
-        if (busy) return;
+        if (busy || performance.now() - drawn < 30) return;
+        drawn = performance.now();
         if (!canvas.isConnected) { src.pause(); return; }
         if (src.moving && !turning && !refs.held) {
           const t = src.time;
           if (t >= edit.to - 0.02 || t >= src.dur - 0.02 || t < edit.from - 0.05) { turning = true; src.seek(edit.from).then(() => { turning = false; if (!busy) src.play(); }); } else src.play();
           if (refs.head) refs.head.style.left = `${(t / src.dur) * 100}%`;
         }
-        try { paint(ctx, src, edit, canvas.height); } catch {}
+        const long = src.moving ? Math.max(CLIP_MIN, edit.to - edit.from) : meta.loop;
+        const p = src.moving ? num((src.time - edit.from) / long, 0, 0.9999, 0) : (performance.now() / 1000 / long) % 1;
+        try { paint(ctx, src, edit, { ...meta, loopNow: long }, canvas.height, p); } catch {}
       })();
       return card;
     }
@@ -649,13 +749,133 @@
       return g;
     }
 
+    // Frame, effect and movement: a still picture starts or stops being a GIF here, so the save options are drawn anew
+    function look() {
+      const { meta, src } = cur;
+      const wrap = el('div', 'lb-look');
+      const px = (v) => `${v} px`;
+      const tint = (label, key) => {
+        const box = el('label', 'lb-color');
+        const pick = el('input');
+        pick.type = 'color';
+        pick.value = meta[key];
+        const hex = el('b', '', meta[key]);
+        pick.addEventListener('input', () => { meta[key] = pick.value; hex.textContent = pick.value; refs.redress(); paintThumbs(); mark(); });
+        box.append(el('span', '', label), hex, pick);
+        return box;
+      };
+      // One click for a ready colour
+      const shades = (key) => {
+        const box = el('div', 'lb-shades');
+        box.setAttribute('role', 'group');
+        SHADES.forEach((c, i) => {
+          const b = button('', '', () => { meta[key] = c; refs.redress(); mark(); fill(); });
+          b.style.background = c;
+          b.title = T.shades[i];
+          b.setAttribute('aria-label', T.shades[i]);
+          b.setAttribute('aria-pressed', String(meta[key] === c));
+          box.appendChild(b);
+        });
+        return box;
+      };
+      // One small picture per choice; the one under the mouse moves, and the movements always do
+      const thumbs = (names, tag, key, change) => {
+        const box = el('div', 'lb-frames');
+        box.setAttribute('role', 'group');
+        for (const n of ['none', ...names]) {
+          const b = button('', '', () => { change?.(n); meta[key] = n; mark(); fill(); refs.save?.(); });
+          const c = el('canvas');
+          [c.width, c.height] = [140, 200];
+          c.setAttribute('aria-hidden', 'true');
+          b.append(c, el('span', '', T[tag + n]));
+          b.dataset.kind = key;
+          b.dataset.name = n;
+          b.setAttribute('aria-pressed', String(meta[key] === n));
+          box.appendChild(b);
+        }
+        return box;
+      };
+      function paintThumbs() {
+        for (const b of wrap.querySelectorAll('[data-kind]')) paintThumb(b, 0.45, false);
+      }
+      const big = el('canvas'); // effects are drawn in double size, their pieces would be too fine otherwise
+      const snap = el('canvas'); // the picture itself, for the movements
+      [big.width, big.height, snap.width, snap.height] = [280, 400, 140, 200];
+      function back(x, w, h) {
+        const g = x.createLinearGradient(0, 0, w, h);
+        [[0, '#33507f'], [0.55, '#5b4a86'], [1, '#22304f']].forEach(([k, v]) => g.addColorStop(k, v));
+        x.fillStyle = g;
+        x.fillRect(0, 0, w, h);
+      }
+      function paintThumb(b, p, live) {
+        const x = b.firstChild.getContext('2d');
+        const { kind, name } = b.dataset;
+        if (kind === 'fx') {
+          const y = big.getContext('2d');
+          back(y, 280, 400);
+          decor.draw(y, 280, 400, { ...meta, frame: 'none', fx: name, fxLevel: 100, fxColor: name === meta.fx ? meta.fxColor : decor.COLORS[name] || '#ffffff', loopNow: 4 }, p);
+          x.drawImage(big, 0, 0, 140, 200);
+        } else if (kind === 'move') {
+          const go = decor.move({ move: name, moveLevel: 100 }, p) || { sx: 1, sy: 1, dx: 0, dy: 0 };
+          const [w, h] = [140 * go.sx, 200 * go.sy];
+          x.drawImage(snap, (140 - w) / 2 + go.dx * 140, (name === 'breath' ? 200 - h : (200 - h) / 2) + go.dy * 200, w, h);
+        } else {
+          back(x, 140, 200);
+          decor.draw(x, 140, 200, { ...meta, frame: name, frameMove: live, fx: 'none', glow: meta.glow * 2, thick: name === 'neon' ? 9 : 6 }, p);
+        }
+      }
+      try { const k = Math.max(140 / src.w, 200 / src.h); snap.getContext('2d').drawImage(src.image, (140 - src.w * k) / 2, (200 - src.h * k) / 2, src.w * k, src.h * k); } catch {}
+      refs.look = wrap;
+      const still = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let over = null;
+      wrap.addEventListener('pointerover', (e) => { const b = e.target.closest?.('[data-kind]') || null; if (over && over !== b && over.isConnected) paintThumb(over, 0.45, false); over = b; });
+      let drawn = 0;
+      (function run() {
+        if (refs.look !== wrap) return;
+        win.requestAnimationFrame(run);
+        if (busy || still || !wrap.isConnected || performance.now() - drawn < 60) return;
+        drawn = performance.now();
+        const p = (performance.now() / 4000) % 1;
+        for (const b of wrap.querySelectorAll('[data-kind="move"]')) if (b !== over) paintThumb(b, p, true);
+        if (over?.isConnected) paintThumb(over, p, true);
+      })();
+      function fill() {
+        const held = [...wrap.querySelectorAll('button')].indexOf(doc.activeElement);
+        wrap.textContent = '';
+        const f = group(T.deco, thumbs(decor.FRAMES, 'f_', 'frame'));
+        if (meta.frame !== 'none') {
+          const mix = el('div', 'lb-cut-opt');
+          mix.append(el('span', 'lb-label', T.mix), seg(decor.MIXES.map((k) => [k, T[`c_${k}`]]), meta.mix, (v) => { meta.mix = v; mark(); fill(); }, T.mix));
+          f.append(mix);
+          if (meta.mix !== 'rainbow') f.append(shades('color'), tint(T.color, 'color'));
+          if (meta.mix === 'two') f.append(shades('color2'), tint(T.color2, 'color2'));
+          f.append(slider(T.glow, meta.glow, [0, 100, 1], (v) => `${v} %`, (v) => { meta.glow = v; paintThumbs(); mark(); }), slider(T.thick, meta.thick, [1, 6, 0.5], px, (v) => { meta.thick = v; mark(); }));
+          if (decor.filled(meta.frame)) f.append(slider(T.fill, meta.fill, [0, 1, 0.01], pct, (v) => { meta.fill = v; paintThumbs(); mark(); }), tint(T.fillColor, 'fillColor'));
+          const run = el('div', 'lb-cut-opt');
+          run.append(el('span', 'lb-label', T.frameMove), seg([[false, T.off], [true, T.on]], meta.frameMove, (v) => { meta.frameMove = v; mark(); fill(); refs.save?.(); }, T.frameMove));
+          f.append(run);
+        }
+        const x = group(T.fxs, thumbs(decor.EFFECTS, 'x_', 'fx', (n) => { meta.fxColor = decor.COLORS[n] || meta.fxColor; }));
+        if (meta.fx !== 'none') x.append(tint(T.fxColor, 'fxColor'), slider(['aura', 'sweep', 'glitch', 'screen'].includes(meta.fx) ? T.force : T.amount, meta.fxLevel, [5, 100, 1], (v) => `${v} %`, (v) => { meta.fxLevel = v; mark(); }));
+        const mv = group(T.moves, thumbs(decor.MOVES, 'm_', 'move'));
+        if (meta.move !== 'none') mv.append(slider(T.force, meta.moveLevel, [10, 100, 1], (v) => `${v} %`, (v) => { meta.moveLevel = v; mark(); }));
+        if (!src.moving && decor.lively(meta)) mv.append(slider(T.loop, meta.loop, [1, 8, 0.5], (v) => `${v.toLocaleString(DE ? 'de' : 'en')} ${T.sec}`, (v) => { meta.loop = v; mark(); }), el('small', '', T.loopTip));
+        wrap.append(f, x, mv);
+        paintThumbs();
+        if (held >= 0) wrap.querySelectorAll('button')[held]?.focus({ preventScroll: true });
+      }
+      fill();
+      return wrap;
+    }
+
     function controls() {
       const { meta, edit, src } = cur;
       const grid = el('div', 'lb-grid');
       const re = () => { refs.redress(); mark(); };
       // Layout
       const layout = seg(Object.keys(LAYOUTS).map((k) => [k, T[k]]), meta.layout, (v) => { meta.layout = v; refs.count?.(); re(); }, T.layout);
-      const size = seg([['430', '750 × 430'], ['600', '750 × 600'], ['auto', T.auto]], edit.size, (v) => { edit.size = v; refs.resize(); mark(); }, T.size);
+      const size = seg(KINDS[meta.kind].sizes.map((s) => [s, s === 'auto' ? T.auto : meta.kind === 'workshop' ? `${widthOf(meta)} × ${s}` : T.high(s)]), edit.size, (v) => { edit.size = v; refs.resize(); real.textContent = meta.kind === 'workshop' ? '' : T.real(meta); mark(); }, T.size);
+      const real = el('small', '', meta.kind === 'workshop' ? '' : T.real(meta));
       const zoom = slider(T.zoom, edit.zoom, [1, 4, 0.01], pct, (v) => { edit.zoom = v; mark(); });
       // Colours
       const sl = {
@@ -690,20 +910,112 @@
       input.placeholder = 'Lyra';
       input.value = meta.title;
       input.addEventListener('input', () => { meta.title = line(input.value, 60); mark(); });
-      name.append(el('span', '', T.title), input);
+      name.append(el('span', '', meta.kind === 'workshop' ? T.title : T.fileName), input);
       grid.append(
-        group(T.layout, layout, size, zoom, el('small', '', T.move)),
+        group(meta.kind === 'workshop' ? T.layout : T.size, ...(meta.kind === 'workshop' ? [layout] : []), size, ...(meta.kind === 'workshop' ? [] : [real]), zoom, el('small', '', T.move)),
         group(T.colors, chips, sl.bright, sl.contrast, sl.sat),
-        group(T.frame, slider(T.gap, meta.gap, [0, 16, 1], (v) => `${v} px`, (v) => { meta.gap = v; re(); }), slider(T.round, meta.round, [0, 28, 1], (v) => `${v} px`, (v) => { meta.round = v; re(); }), style, color),
-        workshop(name),
+        look(),
+        group(meta.kind === 'workshop' ? T.frame : T.tileLine, ...(meta.kind === 'workshop' ? [slider(T.gap, meta.gap, [0, 16, 1], (v) => `${v} px`, (v) => { meta.gap = v; re(); })] : []), slider(T.round, meta.round, [0, 28, 1], (v) => `${v} px`, (v) => { meta.round = v; re(); }), style, color),
       );
+      let saving = workshop(name);
+      grid.appendChild(saving);
+      refs.save = () => { const next = workshop(name); saving.replaceWith(next); saving = next; };
       return grid;
+    }
+
+    let backsOpen = false;
+    function backs() {
+      const box = el('div', 'lb-group lb-backs');
+      const top = el('div', 'lb-backs-top');
+      const find = el('input');
+      Object.assign(find, { type: 'text', placeholder: T.backFind, maxLength: 60, spellcheck: false });
+      find.setAttribute('aria-label', T.backFind);
+      const field = el('div', 'lb-field');
+      field.appendChild(find);
+      let kind = 0;
+      const grid = el('div', 'lb-backs-grid');
+      const say = el('small', '', '');
+      say.setAttribute('role', 'status');
+      const more = button('aura-action-btn', T.backMore, () => load(false));
+      let ask = 0;
+      let cursor = '';
+      async function load(fresh) {
+        const mine = ++ask;
+        if (fresh) { grid.textContent = ''; cursor = ''; }
+        more.hidden = true;
+        say.textContent = T.backLoad;
+        try {
+          const { list, next } = await backgrounds({ text: line(find.value, 60), kind, cursor });
+          if (mine !== ask) return;
+          cursor = next;
+          more.hidden = !next;
+          for (const b of list) {
+            const cell = button('', '', () => choose(b, cell));
+            const img = el('img');
+            Object.assign(img, { alt: '', loading: 'lazy', src: b.small });
+            img.addEventListener('error', () => { img.src = b.still; }, { once: true });
+            cell.append(img, el('span', '', b.name));
+            if (b.live) cell.appendChild(el('i', '', T.backLive));
+            cell.title = b.name;
+            grid.appendChild(cell);
+          }
+          say.textContent = grid.childElementCount ? T.backHelp : T.backNone;
+        } catch (err) {
+          if (mine !== ask) return;
+          console.warn('[Lyra Studio] backgrounds', err);
+          say.textContent = T.backFail;
+          more.hidden = false;
+        }
+      }
+      async function choose(b, cell) {
+        if (busy || box.classList.contains('is-loading')) return;
+        box.classList.add('is-loading');
+        cell.classList.add('is-on');
+        say.textContent = T.backLoad;
+        try {
+          const r = await fetch(b.full, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(60000) });
+          if (!r.ok) throw new Error(`background ${r.status}`);
+          const type = b.full.endsWith('.webm') ? 'video/webm' : b.full.endsWith('.mp4') ? 'video/mp4' : b.full.endsWith('.png') ? 'image/png' : 'image/jpeg';
+          const old = cur.src;
+          backsOpen = false;
+          await take(new File([await r.blob()], b.name || 'Steam', { type }));
+          if (cur.src === old) throw new Error('not taken');
+        } catch (err) {
+          console.warn('[Lyra Studio] background', err);
+          backsOpen = true;
+          say.textContent = T.backFail;
+        }
+        box.classList.remove('is-loading');
+        cell.classList.remove('is-on');
+      }
+      let timer = 0;
+      find.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 350, true); });
+      top.append(field, seg([[0, T.backAll], [1, T.backLive], [2, T.backStill]], kind, (v) => { kind = v; load(true); }, T.backs));
+      box.append(el('h4', '', T.backs), top, say, grid, more);
+      load(true);
+      return box;
     }
 
     function draw() {
       refs = {};
       root.textContent = '';
       const tabs = el('div', 'lb-tabs');
+      for (const k of Object.keys(KINDS)) {
+        const b = button('', T[k], () => {
+          if (busy || cur.meta.kind === k) return;
+          cur.meta.kind = k;
+          if (!KINDS[k].sizes.includes(cur.edit.size)) cur.edit.size = k === 'workshop' ? '430' : '900';
+          cutOpt.patch = k !== 'workshop';
+          if (cur.src) cur.meta.h = heightOf(cur.edit.size, cur.src, widthOf(cur.meta));
+          mark();
+          draw();
+        });
+        b.setAttribute('aria-pressed', String(cur.meta.kind === k));
+        tabs.appendChild(b);
+      }
+      const bk = button('is-backs', T.backs, () => { if (busy) return; backsOpen = !backsOpen; draw(); });
+      bk.setAttribute('aria-pressed', String(backsOpen));
+      tabs.appendChild(bk);
       const up = button('is-upload', T.upload, api.openUpload);
       up.title = T.uploadTip;
       tabs.appendChild(up);
@@ -715,6 +1027,7 @@
       input.hidden = true;
       input.addEventListener('change', () => take(input.files?.[0]));
       root.appendChild(input);
+      if (backsOpen) root.appendChild(backs());
       if (!cur.src) {
         const d = button('lb-drop', '', () => input.click());
         const sub = refs.dropNote = el('span', '', note || T.dropSub);

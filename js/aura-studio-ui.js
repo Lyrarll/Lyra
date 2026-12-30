@@ -54,6 +54,29 @@
       calmTitle: 'Quiet mode',
       calmDesc: 'Hides offers, news, friends in the island and effects. The moon in the island does the same.',
       calmKw: 'quiet calm focus offers news friends effects hide',
+      launchTitle: 'Game start animation',
+      launchDesc: 'When you start a game, its cover flies to the middle and turns into sparks. It never holds the game up.',
+      launchKw: 'launch start game play animation cover sparks particles',
+      launchShow: 'Preview',
+      restTitle: 'Rest screen',
+      restDesc: 'After a few minutes without mouse or keyboard only your background, the effect and a large clock stay. Any movement brings Steam back. Not in Store and Community, and not while you play.',
+      restKw: 'rest screensaver idle clock time background screen',
+      restMin: (n) => `${n} min`,
+      restShow: 'Show now',
+      quickTitle: 'Quick search',
+      quickDesc: 'A search in the middle for games, friends, looks and commands.',
+      keyTitle: 'Keys for the quick search',
+      keyDesc: 'Click the button and press the keys you want: Ctrl or Alt with a letter or number, or F1 to F12.',
+      keyWait: 'Press keys…',
+      keyBad: 'Not possible, try others',
+      keyBack: 'Default',
+      keyName: (c) => c,
+      motionTitle: 'Small animations',
+      motionDesc: 'Movement when the island and the search open, when the dice roll and when you point at things.',
+      motionKw: 'animation motion movement hover transition dice island',
+      restMinTitle: 'Time until the rest screen',
+      restMinDesc: 'How long Steam has to be untouched.',
+      quickKw: 'search find ctrl k shortcut keyboard command palette',
       updRow: 'Version',
       updLook: 'Looking for a new version …',
       updOk: (v) => `You have the latest version, ${v}.`,
@@ -251,9 +274,9 @@
       curtainTitle: 'Clean start',
       curtainDesc: 'No flash of the plain Steam window. Add -silent to your Steam shortcut: Steam loads hidden and Lyra opens the window when it is ready. With this on, Steam also opens its window when it starts with Windows.',
       curtainKw: 'clean start silent flash startup tray hidden shortcut',
-      tabBox: 'Workshop',
-      tabBoxTitle: 'Workshop editor',
-      tabBoxSub: 'Make parts for the workshop showcase on your profile from a picture, GIF or video.',
+      tabBox: 'Workshop & Artwork',
+      tabBoxTitle: 'Workshop and artwork editor',
+      tabBoxSub: 'Make the parts for the showcases on your profile from a picture, GIF or video, with frames and effects.',
       tabNews: 'What’s new',
       tabNewsSub: 'What changed in Lyra, release by release.',
       newsLoading: 'Loading…',
@@ -261,7 +284,7 @@
       kind_new: 'New',
       kind_better: 'Improved',
       kind_fix: 'Fixed',
-      brandSub: 'Version 1.2.1 · Studio',
+      brandSub: 'Version 1.3.0 · Studio',
       searchPlaceholder: 'Search settings…',
       resetAll: 'Reset all',
       confirmReset: 'Confirm reset',
@@ -302,8 +325,8 @@
       shortcutsLabel: 'Keyboard shortcuts',
       openStudioTitle: 'Open Lyra Studio',
       openStudioDesc: 'Bring up this window from any Steam page.',
-      quickSearchTitle: 'Quick game search',
-      quickSearchDesc: 'Focus the Library search bar.',
+      quickSearchTitle: 'Quick search',
+      quickSearchDesc: 'Finds games, friends, looks and commands.',
       searchResults: 'Search results',
       filterFor: (q) => `Active filter for "${q}"`,
       clientSettingsLive: 'Client settings (live)',
@@ -354,6 +377,29 @@
       calmTitle: 'Ruhemodus',
       calmDesc: 'Blendet Angebote, Neuigkeiten, die Freunde in der Insel und Effekte aus. Der Mond in der Insel macht dasselbe.',
       calmKw: 'ruhe ruhemodus fokus angebote neuigkeiten freunde effekte ausblenden',
+      launchTitle: 'Animation beim Spielstart',
+      launchDesc: 'Wenn du ein Spiel startest, fliegt sein Bild in die Mitte und löst sich in Funken auf. Das Spiel wartet nicht darauf.',
+      launchKw: 'spielstart start spiel starten animation cover funken',
+      launchShow: 'Ansehen',
+      restTitle: 'Ruhebildschirm',
+      restDesc: 'Nach ein paar Minuten ohne Maus und Tastatur bleiben nur dein Hintergrund, der Effekt und eine große Uhr. Jede Bewegung holt Steam zurück. Nicht im Shop, nicht in der Community und nicht, während du spielst.',
+      restKw: 'ruhebildschirm bildschirmschoner uhr zeit hintergrund pause',
+      restMin: (n) => `${n} Min.`,
+      restShow: 'Jetzt zeigen',
+      quickTitle: 'Schnellsuche',
+      quickDesc: 'Eine Suche in der Mitte für Spiele, Freunde, Looks und Befehle.',
+      keyTitle: 'Tasten für die Schnellsuche',
+      keyDesc: 'Klick auf den Knopf und drück die Tasten, die du willst: Strg oder Alt mit einem Buchstaben oder einer Zahl, oder F1 bis F12.',
+      keyWait: 'Tasten drücken…',
+      keyBad: 'Geht nicht, nimm andere',
+      keyBack: 'Standard',
+      keyName: (c) => c.replace('Ctrl', 'Strg').replace('Shift', 'Umschalt').replace('Space', 'Leertaste'),
+      motionTitle: 'Kleine Animationen',
+      motionDesc: 'Bewegung, wenn sich Insel und Suche öffnen, wenn der Würfel rollt und wenn du auf etwas zeigst.',
+      motionKw: 'animation bewegung animationen würfel insel maus',
+      restMinTitle: 'Zeit bis zum Ruhebildschirm',
+      restMinDesc: 'So lange muss Steam unberührt sein.',
+      quickKw: 'suche suchen finden strg k tastenkürzel tastatur befehl',
       updRow: 'Version',
       updLook: 'Suche nach einer neuen Version …',
       updOk: (v) => `Du hast die neueste Version, ${v}.`,
@@ -551,9 +597,9 @@
       curtainTitle: 'Sauberer Start',
       curtainDesc: 'Kein kurzes Aufblitzen des normalen Steam-Fensters. Häng dafür -silent an deine Steam-Verknüpfung: Steam lädt versteckt, und Lyra öffnet das Fenster, wenn alles fertig ist. Ist das an, öffnet sich Steam auch beim Start mit Windows.',
       curtainKw: 'start sauber silent aufblitzen versteckt verknüpfung',
-      tabBox: 'Workshop',
-      tabBoxTitle: 'Workshop-Editor',
-      tabBoxSub: 'Mach aus einem Bild, GIF oder Video die Teile für den Workshop-Kasten auf deinem Profil.',
+      tabBox: 'Workshop & Artwork',
+      tabBoxTitle: 'Workshop- und Artwork-Editor',
+      tabBoxSub: 'Mach aus einem Bild, GIF oder Video die Teile für die Kästen auf deinem Profil, mit Rahmen und Effekten.',
       tabNews: 'Neuigkeiten',
       tabNewsSub: 'Was sich in Lyra geändert hat, Version für Version.',
       newsLoading: 'Lädt…',
@@ -561,7 +607,7 @@
       kind_new: 'Neu',
       kind_better: 'Besser',
       kind_fix: 'Behoben',
-      brandSub: 'Version 1.2.1 · Studio',
+      brandSub: 'Version 1.3.0 · Studio',
       searchPlaceholder: 'Einstellungen suchen…',
       resetAll: 'Alles zurücksetzen',
       confirmReset: 'Wirklich zurücksetzen?',
@@ -602,8 +648,8 @@
       shortcutsLabel: 'Tastenkürzel',
       openStudioTitle: 'Lyra Studio öffnen',
       openStudioDesc: 'Öffnet dieses Fenster von jeder Steam-Seite aus.',
-      quickSearchTitle: 'Spiel schnell suchen',
-      quickSearchDesc: 'Springt in die Suche der Bibliothek.',
+      quickSearchTitle: 'Schnellsuche',
+      quickSearchDesc: 'Findet Spiele, Freunde, Looks und Befehle.',
       searchResults: 'Suchergebnisse',
       filterFor: (q) => `Gesucht: „${q}“`,
       clientSettingsLive: 'Einstellungen (gelten sofort)',
@@ -937,6 +983,84 @@
     },
     {
       tab: 'appearance',
+      id: 'quick',
+      icon: ICONS.spark,
+      title: t('quickTitle'),
+      desc: t('quickDesc'),
+      keywords: t('quickKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.quick, (v) => API.set('quick', v), t('quickTitle')),
+    },
+    {
+      tab: 'appearance',
+      id: 'quickkey',
+      when: (cfg) => cfg.quick && Boolean(window.__LYRA_QUICK__),
+      icon: ICONS.spark,
+      title: t('keyTitle'),
+      desc: t('keyDesc'),
+      keywords: t('quickKw'),
+      render: (doc, cfg) => makeKeyControl(doc, cfg),
+    },
+    {
+      tab: 'appearance',
+      id: 'motion',
+      icon: ICONS.spark,
+      title: t('motionTitle'),
+      desc: t('motionDesc'),
+      keywords: t('motionKw'),
+      render: (doc, cfg) => makeSwitch(doc, cfg.motion, (v) => API.set('motion', v), t('motionTitle')),
+    },
+    {
+      tab: 'appearance',
+      id: 'launch',
+      icon: ICONS.spark,
+      title: t('launchTitle'),
+      desc: t('launchDesc'),
+      keywords: t('launchKw'),
+      render: (doc, cfg) => {
+        const box = el(doc, 'div', 'aura-control-group');
+        box.setAttribute('role', 'group');
+        if (window.__LYRA_MOMENTS__) {
+          const btn = el(doc, 'button', 'aura-action-btn', t('launchShow'));
+          btn.type = 'button';
+          btn.addEventListener('click', () => window.__LYRA_MOMENTS__?.previewLaunch(doc));
+          box.appendChild(btn);
+        }
+        box.appendChild(makeSwitch(doc, cfg.launch, (v) => API.set('launch', v), t('launchTitle')));
+        return box;
+      },
+    },
+    {
+      tab: 'appearance',
+      id: 'rest',
+      icon: ICONS.veil,
+      title: t('restTitle'),
+      desc: t('restDesc'),
+      keywords: t('restKw'),
+      render: (doc, cfg) => {
+        const box = el(doc, 'div', 'aura-control-group');
+        box.setAttribute('role', 'group');
+        if (window.__LYRA_MOMENTS__) {
+          const btn = el(doc, 'button', 'aura-action-btn', t('restShow'));
+          btn.type = 'button';
+          btn.addEventListener('click', () => window.__LYRA_MOMENTS__?.showRest());
+          box.appendChild(btn);
+        }
+        box.appendChild(makeSwitch(doc, cfg.rest > 0, (v) => API.set('rest', v ? cfg.restMin : 0), t('restTitle')));
+        return box;
+      },
+    },
+    {
+      tab: 'appearance',
+      id: 'restmin',
+      when: (cfg) => cfg.rest > 0,
+      icon: ICONS.veil,
+      title: t('restMinTitle'),
+      desc: t('restMinDesc'),
+      keywords: t('restKw'),
+      render: (doc, cfg) => makeSegmented(doc, [3, 5, 10].map((n) => [n, t('restMin')(n)]), cfg.rest, (v) => API.set('rest', v)),
+    },
+    {
+      tab: 'appearance',
       id: 'share',
       icon: ICONS.palette,
       title: t('shareTitle'),
@@ -1086,6 +1210,39 @@
       btn.addEventListener('click', () => onChange(val));
       box.appendChild(btn);
     }
+    return box;
+  }
+
+  // The button shows the keys; after a click the next key press becomes the new ones (js/lyra-quick.js listens)
+  function makeKeyControl(doc, cfg) {
+    const box = el(doc, 'div', 'aura-control-group');
+    box.setAttribute('role', 'group');
+    if (cfg.quickKey !== API.DEFAULTS.quickKey) {
+      const back = el(doc, 'button', 'aura-action-btn', t('keyBack'));
+      back.type = 'button';
+      back.addEventListener('click', () => API.set('quickKey', API.DEFAULTS.quickKey));
+      box.appendChild(back);
+    }
+    const name = t('keyName')(cfg.quickKey);
+    const btn = el(doc, 'button', 'aura-action-btn', name);
+    btn.type = 'button';
+    btn.setAttribute('aria-live', 'polite');
+    let on = false;
+    btn.addEventListener('click', () => {
+      const quick = window.__LYRA_QUICK__;
+      if (!quick) return;
+      if (on) { quick.stopRecord(); return; }
+      on = true;
+      btn.textContent = t('keyWait');
+      quick.record((keys, done) => {
+        if (!done) { btn.textContent = t('keyBad'); return; }
+        on = false;
+        btn.textContent = name;
+        if (keys) API.set('quickKey', keys);
+      });
+    });
+    btn.addEventListener('blur', () => { if (on) window.__LYRA_QUICK__?.stopRecord(); });
+    box.appendChild(btn);
     return box;
   }
 
@@ -2513,7 +2670,7 @@
       sec2.appendChild(sh2);
       const card2 = el(doc, 'div', 'aura-studio-card');
       card2.appendChild(makeRow(doc, ICONS.key, t('openStudioTitle'), t('openStudioDesc'), el(doc, 'span', 'aura-kbd', 'Ctrl + Shift + A')));
-      card2.appendChild(makeRow(doc, ICONS.search, t('quickSearchTitle'), t('quickSearchDesc'), el(doc, 'span', 'aura-kbd', 'Ctrl + K')));
+      card2.appendChild(makeRow(doc, ICONS.search, t('quickSearchTitle'), t('quickSearchDesc'), el(doc, 'span', 'aura-kbd', t('keyName')(API.get().quickKey).split('+').join(' + '))));
       sec2.appendChild(card2);
       body.appendChild(sec2);
     }

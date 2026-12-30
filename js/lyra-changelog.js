@@ -2,6 +2,22 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.3.0',
+    date: '2026-12-30',
+    title: { de: 'Schnellsuche und Spielstart', en: 'Quick search and game start' },
+    items: [
+      ['new', { de: 'Artwork im Workshop-Editor: für „Artwork“ und „Featured Artwork“, mit 9 Rahmen, 12 Effekten und 4 Bewegungen. Aus einem Bild wird damit ein GIF.', en: 'Artwork in the workshop editor: for “Artwork” and “Featured Artwork”, with 9 frames, 12 effects and 4 movements. They turn a picture into a GIF.' }],
+      ['new', { de: 'Profilhintergründe von Steam lassen sich im Editor suchen und als Vorlage nehmen, auch animierte.', en: 'Search Steam profile backgrounds in the editor and use them as a template, animated ones too.' }],
+      ['new', { de: 'Artworks lassen sich direkt aus dem Editor auf Steam hochladen.', en: 'Upload artwork to Steam straight from the editor.' }],
+      ['new', { de: 'Gibt es eine neue Version, zeigt Lyra das jetzt unten rechts mit einem Knopf zum Aktualisieren.', en: 'When there is a new version, Lyra now shows it at the bottom right with an update button.' }],
+      ['new', { de: 'Schnellsuche: Strg+K findet Spiele, Freunde, Looks und Befehle. Die Tasten kannst du ändern.', en: 'Quick search: Ctrl+K finds games, friends, looks and commands. You can change the keys.' }],
+      ['new', { de: 'Animation beim Spielstart: Das Bild des Spiels fliegt in die Mitte und löst sich in Funken auf.', en: 'Game start animation: the cover flies to the middle and turns into sparks.' }],
+      ['new', { de: 'Ruhebildschirm: Nach 5 Minuten ohne Eingabe bleiben nur dein Hintergrund und eine große Uhr. Die Zeit stellst du unter Aussehen ein.', en: 'Rest screen: after 5 minutes without input only your background and a large clock stay. Set the time under Appearance.' }],
+      ['new', { de: 'Würfel mit Wunsch: kurze Runde, lange nicht gespielt oder nie gestartet.', en: 'Dice with a wish: a quick round, not played in a while, or never started.' }],
+      ['new', { de: 'Jede Animation hat jetzt einen eigenen Schalter unter Aussehen.', en: 'Every animation now has its own switch under Appearance.' }],
+    ],
+  },
+  {
     version: '1.2.1',
     date: '2026-12-29',
     title: { de: 'Workshop-Editor repariert', en: 'Workshop editor fixed' },

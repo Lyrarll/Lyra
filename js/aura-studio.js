@@ -45,6 +45,17 @@
       openStudioBtn: 'Open Lyra Studio',
       updTitle: (v) => `Lyra ${v} is out`,
       updBody: 'Open Lyra Studio, then “What’s new”.',
+    updHave: (h) => `You have ${h}. Your settings stay.`,
+    updHint: 'Then double-click “Lyra-Updater” in the folder.',
+    updGo: 'Update',
+    updFolder: 'Open updater',
+    updWeb: 'Open GitHub',
+    updNews: 'What’s new',
+    updClose: 'Close',
+    updBusy: 'Installing …',
+    updDone: 'Installed. Restart Steam to see it.',
+    updBoot: 'Restart Steam',
+    updFail: 'That did not work. Try it in Lyra Studio under “What’s new”.',
       sidebarHint: 'Live palette, surface, header and Library layout. Options below control Store and Community.',
     }),
     de: Object.freeze({
@@ -58,6 +69,17 @@
       openStudioBtn: 'Lyra Studio öffnen',
       updTitle: (v) => `Lyra ${v} ist da`,
       updBody: 'Öffne Lyra Studio und dann „Neuigkeiten“.',
+    updHave: (h) => `Du hast ${h}. Deine Einstellungen bleiben.`,
+    updHint: 'Danach im Ordner doppelt auf „Lyra-Updater“ klicken.',
+    updGo: 'Aktualisieren',
+    updFolder: 'Updater öffnen',
+    updWeb: 'GitHub öffnen',
+    updNews: 'Was ist neu',
+    updClose: 'Schließen',
+    updBusy: 'Wird installiert …',
+    updDone: 'Installiert. Starte Steam neu, dann ist alles da.',
+    updBoot: 'Steam neu starten',
+    updFail: 'Das hat nicht geklappt. Versuch es im Lyra Studio unter „Neuigkeiten“.',
       sidebarHint: 'Farben, Grundton, Leiste und Bibliothek, sofort sichtbar. Die Optionen darunter gelten für Shop und Community.',
     }),
   });
@@ -206,6 +228,12 @@
     calm: false, // quiet: no offers, news, friends and effects
     plan: Object.freeze([]), // [{ at: '20:00', look: name }]: saved looks that come on at that time
     playMind: 0, // minutes of play after which the island reminds; 0 = never
+    launch: true, // cover animation when a game starts (js/lyra-moments.js)
+    rest: 5, // minutes without mouse and keyboard until the rest screen (js/lyra-moments.js); 0 = never
+    restMin: 5, // the time that comes back when the rest screen is turned on again
+    quick: true, // quick search (js/lyra-quick.js)
+    quickKey: 'Ctrl+K', // keys that open it
+    motion: true, // small animations of the main window: island, dice, search, hover
     curtain: false, // Steam started with -silent: show the window once the theme is in (js/lyra-intro.js)
   });
 
@@ -315,6 +343,23 @@
     return { name: t('custom'), accent, onAccent, container, onContainer, play, playText };
   }
 
+  // Key press as text, such as 'Ctrl+K' or 'F3'; '' = only a modifier or a key that cannot be used
+  function comboOf(e) {
+    if (e.getModifierState?.('AltGraph')) return ''; // types a character
+    const c = String(e.code || '');
+    const letter = /^Key[A-Z]$/.test(c) ? (/^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : c.slice(3)) : '';
+    const key = letter || (/^Digit\d$/.test(c) ? c.slice(5) : /^F(?:[1-9]|1[0-2])$/.test(c) || c === 'Space' ? c : '');
+    return key && [(e.ctrlKey || e.metaKey) && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join('+');
+  }
+  // Keys Windows, Steam or a text field need stay free
+  const TAKEN = new Set(['Ctrl+A', 'Ctrl+C', 'Ctrl+V', 'Ctrl+X', 'Ctrl+Y', 'Ctrl+Z', 'Ctrl+Shift+A', 'Alt+F4', 'Alt+Space', 'Ctrl+F4']);
+  function comboOk(c) {
+    if (typeof c !== 'string' || TAKEN.has(c)) return false;
+    const m = /^(Ctrl\+)?(Alt\+)?(Shift\+)?([A-Z]|\d|F(?:[1-9]|1[0-2])|Space)$/.exec(c);
+    if (!m || (m[1] && m[2])) return false; // Ctrl+Alt is AltGr
+    return Boolean(m[1] || m[2]) || /^F\d/.test(m[4]); // a bare letter would open it while typing
+  }
+
   function sanitize(raw) {
     const out = { ...DEFAULTS };
     if (!raw || typeof raw !== 'object') return out;
@@ -366,6 +411,13 @@
     out.plan = (Array.isArray(raw.plan) ? raw.plan : []).filter((p) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(p?.at) && typeof p.look === 'string' && p.look).slice(0, 4).map((p) => ({ at: p.at, look: p.look.slice(0, 32) }));
     out.island = raw.island !== false;
     if ([60, 120, 180].includes(raw.playMind)) out.playMind = raw.playMind;
+    out.launch = raw.launch !== false;
+    if ([0, 3, 5, 10].includes(raw.rest)) out.rest = raw.rest;
+    if ([3, 5, 10].includes(raw.restMin)) out.restMin = raw.restMin;
+    if (out.rest) out.restMin = out.rest;
+    out.quick = raw.quick !== false;
+    if (comboOk(raw.quickKey)) out.quickKey = raw.quickKey;
+    out.motion = raw.motion !== false;
     return out;
   }
 
@@ -420,6 +472,10 @@
     setAttr('data-lyra-calm', s.calm ? 'on' : 'off', 'off');
     setAttr('data-lyra-isle', s.island ? 'on' : 'off', 'on');
     setAttr('data-lyra-mind', String(s.playMind), '0');
+    setAttr('data-lyra-launch', s.launch ? 'on' : 'off', 'on');
+    setAttr('data-lyra-rest', String(s.rest), '5');
+    setAttr('data-lyra-quick', s.quick ? 'on' : 'off', 'on');
+    setAttr('data-lyra-motion', s.motion ? 'on' : 'off', 'on');
     tRoot.classList.toggle('aura-no-ripple', !s.ripple);
 
     if (targetDoc === document) {
@@ -704,7 +760,7 @@
     if (current.bg && bgShown !== current.bg) return; // comes again once the picture is decoded
     const [dim] = BG_LOOK[current.bgView];
     const [x, y, zoom] = cropOf(current.bg);
-    webPost('LyraBackground', { id: current.bg, view: current.bgView, dim: Math.round(dim + Math.max(0, bgLuma - 0.35) * 45), blur: current.bgBlur, x: x * 100, y: y * 100, zoom });
+    webPost('LyraBackground', { id: current.bg, view: current.bgView, dim: Math.round(dim + Math.max(0, bgLuma - 0.35) * 45), blur: current.bgBlur, x: x * 100, y: y * 100, zoom, quick: current.quick ? current.quickKey : '' });
   }
   async function sendWebPicture(id) {
     if (!id || id !== current.bg) return;
@@ -729,6 +785,7 @@
     for (let i = 0; i < n; i++) webPost('LyraBackgroundPart', { id, i, n, s: webPic.data.slice(i * WEB_BG_PART, (i + 1) * WEB_BG_PART) });
   }
   function onWebMessage(name, text) {
+    if (name === 'LyraQuick' && webView !== null && webIsSteam()) { window.dispatchEvent(new Event('lyra-quick')); return; } // Ctrl+K on a page (js/lyra-quick.js)
     if (name !== 'LyraBackground' || webView === null) return;
     webHeard = true;
     let want = '';
@@ -746,7 +803,7 @@
     el.addEventListener('error', () => { delete extra[file]; reject(new Error(file)); }, { once: true });
     (document.head || root).appendChild(el);
   }));
-  const loadBoxCode = () => loadExtra('lyra-box.js', '__LYRA_BOX__');
+  const loadBoxCode = () => loadExtra('lyra-decor.js', '__LYRA_DECOR__').then(() => loadExtra('lyra-box.js', '__LYRA_BOX__'));
   const loadPublish = () => loadExtra('lyra-publish.js', '__LYRA_PUBLISH__');
 
   // The first page after a start loads before Millennium is ready for it, and its content policy keeps our script out: load it once more
@@ -819,8 +876,10 @@
   // A colour chosen by hand wins over the one from the picture
   function patch(partial) {
     const next = { ...current, ...partial };
+    const keys = next.quick !== current.quick || next.quickKey !== current.quickKey;
     if (next.palette !== current.palette || next.customHex !== current.customHex) Object.assign(next, { bgColors: next.bg ? false : next.bgColors, bgOwn: '' });
     save(next);
+    if (keys) sendWebLook(); // Store and Community pages listen for the keys too
   }
 
   const VIDEO_MAX_BYTES = 200 * 1024 * 1024;
@@ -970,7 +1029,10 @@
     if (fresh && current.bgMix === 'start' && list.length > 1 && !current.plan.length) pickBackground(list[(list.indexOf(current.bg) + 1) % list.length]).catch((err) => console.warn('[Lyra] background', err));
     mixBackground();
     checkPlan();
-    if (isMainWindow) setTimeout(() => { announceUpdate().catch(() => {}); }, 45000);
+    if (isMainWindow) {
+      setTimeout(() => { announceUpdate().catch(() => {}); }, 45000);
+      setInterval(() => { announceUpdate().catch(() => {}); }, 36e5); // Steam often stays open for days
+    }
     mixTimer = setInterval(() => { mixBackground(); checkPlan(); if (fxKind() !== fxShown) applyFx(); }, 30000);
   }
 
@@ -1027,15 +1089,71 @@
     return false;
   }
   const updateKnown = () => { const m = updateMemo(); const v = loadedVersion(); return isVersion(m.latest) && v && isNewer(m.latest, v) ? m.latest : ''; };
-  async function announceUpdate() { // once a day, one message per version
+  // The card at the bottom right. It stays until it is closed; closed, it does not come back for this version
+  function updateCard(u) {
+    document.getElementById('lyra-update')?.remove();
+    const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const steam = (() => { try { return window.opener?.SteamClient ?? window.SteamClient; } catch { return window.SteamClient; } })();
+    const card = make('div');
+    card.id = 'lyra-update';
+    card.setAttribute('role', 'status');
+    const text = make('p', '', t('updHave')(u.have));
+    const row = make('div', 'lu-row');
+    const go = make('button', 'is-go');
+    const news = make('button', '', t('updNews'));
+    const shut = make('button', 'lu-close');
+    for (const b of [go, news, shut]) b.type = 'button';
+    shut.setAttribute('aria-label', t('updClose'));
+    shut.title = t('updClose');
+    shut.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const close = () => { card.remove(); keepMemo({ ...updateMemo(), said: u.latest }); };
+    shut.addEventListener('click', close);
+    news.addEventListener('click', () => { close(); openStudio(document, 'news'); });
+    const folder = u.how === 'updater' && typeof steam?.System?.OpenLocalDirectoryInSystemExplorer === 'function';
+    if (u.how === 'millennium') {
+      go.textContent = t('updGo');
+      const install = async () => {
+        go.disabled = true;
+        text.textContent = t('updBusy');
+        let ok = false;
+        try { ok = await installUpdate(u.latest); } catch (err) { console.warn('[Lyra Studio] update', err); }
+        if (!ok) { text.textContent = t('updFail'); go.remove(); return; }
+        text.textContent = t('updDone');
+        go.textContent = t('updBoot');
+        go.disabled = false;
+        go.removeEventListener('click', install);
+        go.addEventListener('click', () => { if (typeof steam?.User?.StartRestart === 'function') steam.User.StartRestart(false); else steam?.Browser?.RestartJSContext?.(); });
+      };
+      go.addEventListener('click', install);
+    } else if (folder) {
+      text.textContent += ` ${t('updHint')}`;
+      go.textContent = t('updFolder');
+      go.addEventListener('click', () => steam.System.OpenLocalDirectoryInSystemExplorer(u.folder));
+    } else {
+      go.textContent = t('updWeb');
+      go.addEventListener('click', () => {
+        const url = 'https://github.com/Lyrarll/Lyra';
+        if (typeof steam?.System?.OpenInSystemBrowser === 'function') steam.System.OpenInSystemBrowser(url);
+        else steam?.['URL']?.ExecuteSteamURL?.(`steam://openurl_external/${url}`);
+      });
+    }
+    row.append(go, news);
+    card.append(make('strong', '', t('updTitle')(u.latest)), shut, text, row);
+    document.body.appendChild(card);
+  }
+  async function announceUpdate() { // looks once a day; a version found and not closed yet shows again after every start
     const memo = updateMemo();
-    if (Math.abs(Date.now() - (Number(memo.at) || 0)) < 72e6) return;
+    if (document.getElementById('lyra-update')) return;
+    const open = updateKnown() && memo.said !== memo.latest;
+    if (!open && Math.abs(Date.now() - (Number(memo.at) || 0)) < 72e6) return;
     const u = await checkUpdate();
     if (u.state !== 'newer' || memo.said === u.latest) return;
+    updateCard(u);
+    // The Store and Community pages lie above everything in this window: there Steam's own message says it as well
+    if (![...document.querySelectorAll('.BrowserWrapper')].some((n) => n.getClientRects().length && n.offsetHeight > 50)) return;
     const api = (window.opener?.MILLENNIUM_API ?? window.MILLENNIUM_API)?.toaster;
     if (typeof api?.toast !== 'function') return;
-    api.toast({ title: t('updTitle')(u.latest), body: t('updBody'), duration: 9000, onClick: () => openStudio(document) });
-    keepMemo({ ...updateMemo(), said: u.latest });
+    api.toast({ title: t('updTitle')(u.latest), body: t('updBody'), duration: 9000, onClick: () => openStudio(document, 'news') });
   }
 
   // ---------- Sharing the look: a short text, without pictures, sound and anything about this PC ----------
@@ -1647,6 +1765,8 @@
     THEME_FOLDER,
     assetUrl,
     derivePalette,
+    comboOf,
+    comboOk,
     applyToDocument,
     readWebState,
     setWebCondition,

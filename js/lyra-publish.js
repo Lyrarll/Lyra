@@ -1,4 +1,4 @@
-/* Lyra: puts the parts from the workshop editor into the Steam workshop of the person signed in (js/lyra-box.js, "Auf Steam hochladen").
+/* Lyra: puts the parts from the editor into the Steam workshop or the artwork of the person signed in (js/lyra-box.js, "Auf Steam hochladen").
    Goes through the connection Steam's own window already has: no password, cookie or token is read, and nothing is sent
    anywhere but to Steam. For every part: ask Steam for a place in its cloud, send the file there, publish it.
    Only runs after two clicks in Lyra Studio. This is not an official way in: Steam can change or close it.
@@ -13,6 +13,7 @@
   const PROTO = 0x80000000;
   const CLOUD_APP = 767; // where Steam keeps community pictures
   const SHOW_APP = 480; // Steam's own example app: its workshop is open to everyone
+  const ART = 3; // kind of item: artwork, as from Steam's own artwork page, "not for a game"
   const MAX = 5 * 1024 * 1024;
 
   // ---------- Protobuf, just as much as these messages need ----------
@@ -128,16 +129,16 @@
   }
 
   // One part. The id of the new workshop item; an error with unsure: true when Steam may have made it anyway
-  async function publish(blob, { title, visibility }) {
+  async function publish(blob, { title, visibility, art = false, patch = true }) {
     const ext = { 'image/gif': 'gif', 'image/png': 'png' }[blob.type];
     const bytes = new Uint8Array(await blob.arrayBuffer());
     if (!ext || !bytes.length || bytes.length > MAX) throw fail('file');
     // The last byte says "end of picture". Without it Steam keeps a tall or moving picture as it is instead of shrinking it; browsers do not mind
-    if (bytes.at(-1) === { gif: 0x3b, png: 0x82 }[ext]) bytes[bytes.length - 1] = 0x21;
+    if (patch && bytes.at(-1) === { gif: 0x3b, png: 0x82 }[ext]) bytes[bytes.length - 1] = 0x21;
     const name = await store(bytes, ext);
     let r;
     try {
-      r = await call(PUBLISH, [[1, CLOUD_APP], [2, name], [3, name], [4, SHOW_APP], [5, title], [6, ''], [9, false], [10, visibility], [11, 0]]);
+      r = await call(PUBLISH, [[1, CLOUD_APP], [2, name], [3, name], [4, art ? CLOUD_APP : SHOW_APP], [5, title], [6, ''], [9, false], [10, visibility], [11, art ? ART : 0]]);
     } catch (err) { throw Object.assign(err, { unsure: err.code === 'silent' }); }
     const result = number(r.body, 1);
     const id = r.body.get(2)?.[0];
