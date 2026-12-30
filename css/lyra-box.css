@@ -61,6 +61,7 @@
 .lb-field input { all: unset; box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(0, 0, 0, 0.34); color: var(--aura-text, #f0f3f9); font-size: 13px; line-height: 1.4; cursor: text; }
 .lb-field input:focus { border-color: var(--aura-accent, #8fd0ff); }
 .lb-foot { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--aura-surface-card, #212a45) 94%, #000000); box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.28); }
+.lb-foot span:empty { display: none; }
 .lb-foot span { flex: 1 1 180px; color: var(--aura-text-muted, #b4bcd0); font-size: 13px; }
 .lb-edit button:focus-visible { outline: 2px solid var(--aura-accent, #8fd0ff); outline-offset: 2px; }
 .lb-chips button:disabled { opacity: 0.4; cursor: default; }
