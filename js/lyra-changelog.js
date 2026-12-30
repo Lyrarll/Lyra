@@ -2,6 +2,18 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.4.0',
+    date: '2026-12-30',
+    title: { de: 'Personen ausschneiden', en: 'Cut out people' },
+    items: [
+      ['new', { de: 'Artwork-Editor: Schneide eine Person oder Figur aus und stell sie vor einen anderen Hintergrund oder vor den Rahmen.', en: 'Artwork editor: cut out a person or figure and place it in front of another background or in front of the frame.' }],
+      ['new', { de: '„Automatisch“ findet die Person mit einer kleinen KI auf deinem PC. Dein Bild wird nicht hochgeladen. Beim ersten Mal lädt Lyra dafür einmalig rund 15 MB.', en: '“Automatic” finds the person with a small AI on your PC. Your picture is not uploaded. The first time, Lyra loads about 15 MB for it, once.' }],
+      ['new', { de: 'Von Hand geht es auch: umranden, radieren, zurückholen, mit Rückgängig.', en: 'By hand works too: outline, erase, bring back, with undo.' }],
+      ['better', { de: 'Lyra Studio schließt sich, sobald du etwas anderes anklickst. Dein Bild im Editor ist beim nächsten Öffnen noch da.', en: 'Lyra Studio closes as soon as you click something else. Your picture in the editor is still there next time.' }],
+      ['fix', { de: 'Der Editor öffnet auch JPG-Bilder, die fälschlich die Endung .png haben.', en: 'The editor also opens JPG pictures that are wrongly named .png.' }],
+    ],
+  },
+  {
     version: '1.3.0',
     date: '2026-12-30',
     title: { de: 'Schnellsuche und Spielstart', en: 'Quick search and game start' },

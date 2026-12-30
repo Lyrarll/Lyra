@@ -76,12 +76,15 @@
 
   const DE = /^de/i.test(window.__AURA_STUDIO__?.LANG || '');
   const T = DE ? {
-    upload: 'Upload', uploadTip: 'Öffnet den Steam-Upload deiner Browser-Erweiterung im normalen Browser', drop: 'Bild, GIF oder Video hierher ziehen oder klicken', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP bis 200 MB', swap: 'Andere Datei',
-    layout: 'Aufteilung', one: 'Ganz', five: '5 Kacheln', rows2: '2 Reihen', rows3: '3 Reihen', size: 'Größe', auto: 'Wie das Original',
+    upload: 'Upload', uploadTip: 'Öffnet den Steam-Upload deiner Browser-Erweiterung im normalen Browser', drop: 'Bild, GIF oder Video auswählen', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP bis 200 MB', swap: 'Andere Datei',
+    layout: 'Aufteilung', one: 'Ganz', five: '5 Kacheln', rows2: '2 Reihen', rows3: '3 Reihen', size: 'Größe', auto: 'Original',
     trim: 'Ausschnitt', trimSub: 'Zieh die Griffe. Höchstens 15 Sekunden.', from: 'Anfang', to: 'Ende', sec: 's',
     colors: 'Farben', orig: 'Original', bw: 'Schwarzweiß', brighter: 'Heller', strong: 'Kontrast', soft: 'Sanft', vivid: 'Kräftig', bright: 'Helligkeit', contrast: 'Kontrast', sat: 'Sättigung',
     frame: 'Kacheln', gap: 'Abstand', round: 'Ecken', style: 'Rahmen', none: 'Ohne', line: 'Linie', color: 'Rahmenfarbe',
     zoom: 'Zoom', move: 'Bild ziehen zum Verschieben, Zoom mit dem Regler.', title: 'Name im Workshop', on: 'An', off: 'Aus',
+    cast: 'Person', castHelp: 'Schneide eine Person oder Figur aus und stell sie vor einen anderen Hintergrund oder vor den Rahmen.', castHere: 'Aus diesem Bild ausschneiden', castFile: 'Aus anderem Foto ausschneiden', castPin: 'Die Person sitzt genau auf dem Bild. Wähle oben einen Steam-Hintergrund oder „Andere Datei“, dann steht sie davor.', castFree: 'Zieh die Person in der Vorschau an ihren Platz.', castSize: 'Größe der Person', castPlace: 'Ebene', castFront: 'Vor dem Rahmen', castBack: 'Hinter dem Rahmen', castFlip: 'Spiegeln', castFix: 'Nachbessern', castDrop: 'Entfernen', castStill: 'Das geht nur mit einem Bild, nicht mit einem Video oder GIF.',
+    scTitle: 'Person ausschneiden', scAuto: 'Automatisch', scKeep: 'Behalten', scErase: 'Radieren', scRing: 'Umranden', scTool: 'Werkzeug', scSize: 'Pinselgröße', scSoft: 'Weicher Rand', scZoom: 'Näher heran', scUndo: 'Rückgängig', scReset: 'Alles zurück', scDone: 'Übernehmen', scCancel: 'Abbrechen', scHelp: (mb) => `„Automatisch“ findet die Person auf deinem PC, dein Bild wird nicht hochgeladen. Beim ersten Mal lädt Lyra dafür einmalig rund ${mb} MB. Umrande die Person vorher grob, dann sucht es nur dort.`, scLoad: (p) => `Wird einmalig geladen … ${p} %`, scLook: 'Person wird gesucht …', scFound: 'Fertig. Mit „Behalten“ und „Radieren“ besserst du nach.', scNone: 'Hier wurde keine Person gefunden. Umrande sie grob und versuch es noch einmal.', scEmpty: 'Es ist nichts übrig. Hol mit „Behalten“ etwas zurück.',
+    scE: { offline: 'Die Dateien dafür ließen sich nicht laden. Prüfe dein Internet. Von Hand geht es trotzdem.', changed: 'Die geladenen Dateien passen nicht. Von Hand geht es trotzdem.', engine: 'Das läuft in diesem Steam nicht. Von Hand geht es trotzdem.' },
     kind: 'Wofür', workshop: 'Workshop', artwork: 'Artwork', featured: 'Featured Artwork', high: (n) => `${n} hoch`, backs: 'Steam-Hintergründe', backFind: 'Hintergrund suchen', backAll: 'Alle', backLive: 'Animiert', backStill: 'Standbild', backMore: 'Mehr laden', backLoad: 'Wird geladen …', backNone: 'Nichts gefunden.', backFail: 'Steam hat nicht geantwortet. Versuch es gleich noch einmal.', backHelp: 'Die Hintergründe kommen direkt von Steam. Ein Klick nimmt einen als Vorlage.', real: (m) => `Die Vorschau zeigt die echte Größe: ${m.kind === 'artwork' ? '506 und 100' : '630'} × ${m.h} Pixel.`, fileName: 'Dateiname', main: 'gross', side: 'schmal',
     artHelp: 'So kommt es auf dein Profil: hier hochladen und dann unter „Profil bearbeiten“ in den passenden Kasten einfügen. Lass „Letztes Byte ändern“ an, damit Steam hohe Bilder nicht verkleinert.',
     deco: 'Rahmen', color2: 'Zweite Farbe', fillColor: 'Farbe der Fläche', glow: 'Leuchten', mix: 'Farbart', c_metal: 'Metall', c_solid: 'Einfarbig', c_two: '2 Farben', c_rainbow: 'Regenbogen', shades: ['Weiß', 'Schwarz', 'Silber', 'Gold', 'Rot', 'Orange', 'Grün', 'Türkis', 'Blau', 'Lila', 'Pink'], fxs: 'Effekt', moves: 'Bewegung', tileLine: 'Kante der Teile', fill: 'Dunkle Fläche', thick: 'Linie', frameMove: 'Licht läuft mit', amount: 'Menge', force: 'Stärke', fxColor: 'Farbe', loop: 'Länge der Schleife', loopTip: 'Daraus wird ein GIF, das sich nahtlos wiederholt.',
@@ -99,12 +102,15 @@
     cutDone: (n, mb, less) => `${n === 1 ? 'Gespeichert,' : `${n} Dateien als ZIP gespeichert. Entpacken: Rechtsklick, „Alle extrahieren“. Die größte hat`} ${mb} MB.${less ? ' Damit jede unter 5 MB bleibt, sind sie etwas kleiner oder langsamer.' : ''}`,
     bad: 'Diese Datei kann Lyra nicht öffnen.', big: 'Diese Datei ist zu groß.', fail: 'Das hat nicht geklappt.',
   } : {
-    upload: 'Upload', uploadTip: 'Opens the Steam upload of your browser extension in your normal browser', drop: 'Drop a picture, GIF or video here, or click', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP up to 200 MB', swap: 'Other file',
-    layout: 'Layout', one: 'Whole', five: '5 tiles', rows2: '2 rows', rows3: '3 rows', size: 'Size', auto: 'Like the original',
+    upload: 'Upload', uploadTip: 'Opens the Steam upload of your browser extension in your normal browser', drop: 'Choose a picture, GIF or video', dropSub: 'MP4, WEBM, GIF, PNG, JPG, WEBP up to 200 MB', swap: 'Other file',
+    layout: 'Layout', one: 'Whole', five: '5 tiles', rows2: '2 rows', rows3: '3 rows', size: 'Size', auto: 'Original',
     trim: 'Clip', trimSub: 'Drag the handles. 15 seconds at most.', from: 'Start', to: 'End', sec: 's',
     colors: 'Colors', orig: 'Original', bw: 'Black & white', brighter: 'Brighter', strong: 'Contrast', soft: 'Soft', vivid: 'Vivid', bright: 'Brightness', contrast: 'Contrast', sat: 'Saturation',
     frame: 'Tiles', gap: 'Gap', round: 'Corners', style: 'Border', none: 'None', line: 'Line', color: 'Border color',
     zoom: 'Zoom', move: 'Drag the picture to move it, zoom with the slider.', title: 'Name in the workshop', on: 'On', off: 'Off',
+    cast: 'Person', castHelp: 'Cut out a person or figure and place it in front of another background or in front of the frame.', castHere: 'Cut out of this picture', castFile: 'Cut out of another photo', castPin: 'The person sits exactly on the picture. Pick a Steam background or “Another file”, then the person stands in front of it.', castFree: 'Drag the person to its place in the preview.', castSize: 'Size of the person', castPlace: 'Layer', castFront: 'In front of the frame', castBack: 'Behind the frame', castFlip: 'Mirror', castFix: 'Touch up', castDrop: 'Remove', castStill: 'This only works with a picture, not with a video or GIF.',
+    scTitle: 'Cut out a person', scAuto: 'Automatic', scKeep: 'Keep', scErase: 'Erase', scRing: 'Outline', scTool: 'Tool', scSize: 'Brush size', scSoft: 'Soft edge', scZoom: 'Closer', scUndo: 'Undo', scReset: 'Start over', scDone: 'Use it', scCancel: 'Cancel', scHelp: (mb) => `“Automatic” finds the person on your PC, your picture is not uploaded. The first time, Lyra loads about ${mb} MB for it, once. Outline the person roughly first and it only looks there.`, scLoad: (p) => `Loading, only this once … ${p}%`, scLook: 'Looking for the person …', scFound: 'Done. Touch it up with “Keep” and “Erase”.', scNone: 'No person was found here. Outline it roughly and try again.', scEmpty: 'Nothing is left. Bring something back with “Keep”.',
+    scE: { offline: 'The files for this could not be loaded. Check your internet. By hand it still works.', changed: 'The loaded files do not fit. By hand it still works.', engine: 'This does not run in this Steam. By hand it still works.' },
     kind: 'For', workshop: 'Workshop', artwork: 'Artwork', featured: 'Featured Artwork', high: (n) => `${n} high`, backs: 'Steam backgrounds', backFind: 'Search backgrounds', backAll: 'All', backLive: 'Animated', backStill: 'Still', backMore: 'Load more', backLoad: 'Loading …', backNone: 'Nothing found.', backFail: 'Steam did not answer. Try again in a moment.', backHelp: 'The backgrounds come straight from Steam. A click takes one as the template.', real: (m) => `The preview shows the real size: ${m.kind === 'artwork' ? '506 and 100' : '630'} × ${m.h} pixels.`, fileName: 'File name', main: 'main', side: 'side',
     artHelp: 'How it gets onto your profile: upload it here, then put it into the matching showcase under “Edit profile”. Leave “Change the last byte” on so Steam does not shrink tall pictures.',
     deco: 'Frame', color2: 'Second color', fillColor: 'Color of the area', glow: 'Glow', mix: 'Coloring', c_metal: 'Metal', c_solid: 'One color', c_two: '2 colors', c_rainbow: 'Rainbow', shades: ['White', 'Black', 'Silver', 'Gold', 'Red', 'Orange', 'Green', 'Turquoise', 'Blue', 'Purple', 'Pink'], fxs: 'Effect', moves: 'Movement', tileLine: 'Edge of the parts', fill: 'Dark area', thick: 'Line', frameMove: 'Running light', amount: 'Amount', force: 'Strength', fxColor: 'Color', loop: 'Length of the loop', loopTip: 'This becomes a GIF that repeats without a jump.',
@@ -154,9 +160,8 @@
     }
     if (/^image\/(gif|webp|png|apng)$/.test(blob.type) && typeof ImageDecoder === 'function') {
       const dec = new ImageDecoder({ data: await blob.arrayBuffer(), type: blob.type, preferAnimation: true });
-      await dec.tracks.ready;
-      await dec.completed;
-      const n = dec.tracks.selectedTrack?.frameCount || 1;
+      const readable = await dec.tracks.ready.then(() => dec.completed).then(() => true, () => false); // no: a JPG that is named .png, for example
+      const n = (readable && dec.tracks.selectedTrack?.frameCount) || 1;
       if (n > 1) {
         const ends = [];
         let dur = 0;
@@ -185,6 +190,24 @@
   }
 
   const heightOf = (size, src, w) => (size === 'auto' ? Math.round(num((w * src.h) / src.w, 150, 1200, 430)) : Number(size) || 430);
+  // ---------- The person cut out: a layer of its own (e.cast). pin: exactly on the picture it comes from ----------
+  // Where the layer is: x, y, width, height. x and y of a free one are the middle of its bottom edge, size is its height, all as a share of the whole
+  function castBox(src, e, W, h) {
+    const c = e.cast;
+    if (c.pin) {
+      const k = Math.max(W / src.w, h / src.h) * e.zoom;
+      return [(W - src.w * k) * e.x + c.part[0] * src.w * k, (h - src.h * k) * e.y + c.part[1] * src.h * k, c.part[2] * src.w * k, c.part[3] * src.h * k];
+    }
+    const hh = c.size * h;
+    const w = (hh * c.img.width) / c.img.height;
+    return [c.x * W - w / 2, c.y * h - hh, w, hh];
+  }
+  function unpin(src, e, W, h) {
+    if (!e.cast?.pin) return;
+    const [x, y, w, hh] = castBox(src, e, W, h);
+    Object.assign(e.cast, { pin: false, x: num((x + w / 2) / W, 0, 1, 0.5), y: num((y + hh) / h, 0.1, 1.5, 1), size: num(hh / h, 0.1, 2.5, 0.8) });
+  }
+
   // The whole picture at the place p of the loop
   function paint(ctx, src, e, m, h, p) {
     const W = widthOf(m);
@@ -193,8 +216,9 @@
     const w2 = src.w * k;
     const h2 = src.h * k;
     ctx.clearRect(0, 0, W, h);
-    ctx.filter = e.bright === 1 && e.contrast === 1 && e.sat === 1 ? 'none' : `brightness(${e.bright}) contrast(${e.contrast}) saturate(${e.sat})`;
+    const tone = e.bright === 1 && e.contrast === 1 && e.sat === 1 ? 'none' : `brightness(${e.bright}) contrast(${e.contrast}) saturate(${e.sat})`;
     const go = decor.move(m, p);
+    const moved = (what) => {
     ctx.save();
     if (go) { // grows from the middle of the bottom edge, so no edge shows
       ctx.translate(W / 2 + go.dx * W, h + go.dy * h);
@@ -202,10 +226,20 @@
       if (m.move !== 'breath') ctx.translate(0, (h * (go.sy - 1)) / 2 / go.sy);
       ctx.translate(-W / 2, -h);
     }
-    ctx.drawImage(img, (W - w2) * e.x, (h - h2) * e.y, w2, h2);
+    what();
     ctx.restore();
-    ctx.filter = 'none';
+    };
+    const person = () => {
+      const [x, y, w, hh] = castBox(src, e, W, h);
+      ctx.filter = e.cast.pin ? tone : 'none';
+      ctx.imageSmoothingQuality = 'high';
+      if (e.cast.flip) { ctx.translate(2 * x + w, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(e.cast.img, x, y, w, hh);
+    };
+    moved(() => { ctx.filter = tone; ctx.drawImage(img, (W - w2) * e.x, (h - h2) * e.y, w2, h2); });
+    if (e.cast && !e.cast.front) moved(person);
     decor.draw(ctx, W, h, m, p);
+    if (e.cast?.front) moved(person);
   }
 
   // ---------- Separate files for the real workshop showcase: one GIF (or PNG) per tile ----------
@@ -444,6 +478,8 @@
   }
 
   // ---------- The panel. One per Studio window: it survives the rebuilds of the page around it ----------
+  // The Studio closes as soon as something else is clicked. What was being made waits here for the next time
+  let kept = null;
   function editor(doc, api) {
     const win = doc.defaultView || window;
     const el = (tag, cls, text) => node(doc, tag, cls, text);
@@ -459,7 +495,7 @@
     const status = () => { if (refs.note) refs.note.textContent = note; };
     const mark = () => { note = ''; status(); };
     async function take(file) {
-      if (!file || busy) return;
+      if (!file || busy || scissors) return;
       const mine = ++loading;
       const tell = (text) => { note = text; if (refs.dropNote) refs.dropNote.textContent = text; status(); };
       if (!/^(image|video)\//.test(file.type)) return tell(T.bad);
@@ -467,11 +503,13 @@
       try {
         const src = await openSource(doc, file);
         if (mine !== loading || !src.w || !src.h) { src.close(); return; }
+        const before = cur.src && { w: cur.src.w, h: cur.src.h };
         cur.src?.close();
         cur.src = src;
-        cur.srcBlob = file;
+        cur.srcBlob = new File([file], file.name || 'Lyra', { type: file.type }); // a copy that lives on when this window closes
         cur.sent = null;
-        cur.edit = { ...EDIT, size: cur.edit.size, to: Math.min(src.dur, CLIP_MAX) };
+        if (cur.edit.cast && before) unpin(before, cur.edit, widthOf(cur.meta), cur.meta.h); // the person stays and stands in front of the new picture
+        cur.edit = { ...EDIT, size: cur.edit.size, to: Math.min(src.dur, CLIP_MAX), cast: cur.edit.cast };
         cur.meta.h = heightOf(cur.edit.size, src, widthOf(cur.meta));
         mark();
         draw();
@@ -653,12 +691,30 @@
       card.appendChild(view);
       const redress = () => { meta.h = canvas.height; dress(view, canvas, edge, meta); };
       redress();
-      // Drag the picture inside its frame
+      // Is the mouse on the person (not only inside the box around it)?
+      const onCast = (e) => {
+        const c = edit.cast;
+        if (!c || c.pin) return false;
+        const r = view.getBoundingClientRect();
+        const [x, y, w, hh] = castBox(src, edit, W, canvas.height);
+        let u = (((e.clientX - r.left) * W) / r.width - x) / w;
+        const v = (((e.clientY - r.top) * canvas.height) / r.height - y) / hh;
+        if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
+        if (c.flip) u = 1 - u;
+        return c.img.getContext('2d').getImageData(Math.floor(u * c.img.width), Math.floor(v * c.img.height), 1, 1).data[3] > 40;
+      };
+      // Drag the picture inside its frame, or the person on it
       let grab = null;
-      view.addEventListener('pointerdown', (e) => { if (e.button || busy) return; grab = { x: e.clientX, y: e.clientY, ex: edit.x, ey: edit.y }; view.setPointerCapture(e.pointerId); });
+      view.addEventListener('pointerdown', (e) => { if (e.button || busy) return; grab = { x: e.clientX, y: e.clientY, ex: edit.x, ey: edit.y, cast: onCast(e) && { x: edit.cast.x, y: edit.cast.y } }; view.setPointerCapture(e.pointerId); });
       view.addEventListener('pointermove', (e) => {
         if (!grab) return;
         const k = W / view.getBoundingClientRect().width;
+        if (grab.cast) {
+          edit.cast.x = num(grab.cast.x + ((e.clientX - grab.x) * k) / W, 0, 1, 0.5);
+          edit.cast.y = num(grab.cast.y + ((e.clientY - grab.y) * k) / canvas.height, 0.1, 1.5, 1);
+          mark();
+          return;
+        }
         const s = Math.max(W / src.w, canvas.height / src.h) * edit.zoom;
         const [rx, ry] = [W - src.w * s, canvas.height - src.h * s];
         if (rx < -0.5) edit.x = num(grab.ex + ((e.clientX - grab.x) * k) / rx, 0, 1, 0.5);
@@ -914,6 +970,7 @@
       grid.append(
         group(meta.kind === 'workshop' ? T.layout : T.size, ...(meta.kind === 'workshop' ? [layout] : []), size, ...(meta.kind === 'workshop' ? [] : [real]), zoom, el('small', '', T.move)),
         group(T.colors, chips, sl.bright, sl.contrast, sl.sat),
+        people(),
         look(),
         group(meta.kind === 'workshop' ? T.frame : T.tileLine, ...(meta.kind === 'workshop' ? [slider(T.gap, meta.gap, [0, 16, 1], (v) => `${v} px`, (v) => { meta.gap = v; re(); })] : []), slider(T.round, meta.round, [0, 28, 1], (v) => `${v} px`, (v) => { meta.round = v; re(); }), style, color),
       );
@@ -921,6 +978,239 @@
       grid.appendChild(saving);
       refs.save = () => { const next = workshop(name); saving.replaceWith(next); saving = next; };
       return grid;
+    }
+
+    // ---- The person: a layer on top, cut out in a view of its own
+    function people() {
+      const { edit, src } = cur;
+      const g = group(T.cast);
+      const pick = el('input');
+      Object.assign(pick, { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: true });
+      pick.addEventListener('change', async () => {
+        const f = pick.files?.[0];
+        if (!f || busy) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { note = T.bad; status(); return; }
+        try { const bmp = await createImageBitmap(f); openCut({ photo: photoOf(bmp), mask: null, here: false }); bmp.close(); } catch { note = T.bad; status(); }
+      });
+      const row = el('div', 'lb-chips');
+      const c = edit.cast;
+      const other = button('', T.castFile, () => { if (busy) return; pick.value = ''; pick.click(); });
+      if (!c) {
+        if (!src.moving) row.appendChild(button('is-go', T.castHere, () => { if (!busy) openCut({ photo: photoOf(src.image, src.w, src.h), mask: null, here: true }); }));
+        row.appendChild(other);
+        g.append(el('small', '', T.castHelp), row, pick);
+        return g;
+      }
+      const flip = button('', T.castFlip, () => { c.flip = !c.flip; flip.setAttribute('aria-pressed', String(c.flip)); c.rev++; mark(); });
+      flip.setAttribute('aria-pressed', String(c.flip));
+      if (!c.pin) row.appendChild(flip);
+      row.append(button('', T.castFix, () => { if (!busy) openCut(cur.work); }), other, button('', T.castDrop, () => { if (busy) return; edit.cast = null; cur.work = null; mark(); draw(); }));
+      const place = el('div', 'lb-cut-opt');
+      place.append(el('span', 'lb-label', T.castPlace), seg([[true, T.castFront], [false, T.castBack]], c.front, (v) => { c.front = v; mark(); }, T.castPlace));
+      g.append(el('small', '', c.pin ? T.castPin : T.castFree));
+      if (!c.pin) g.append(slider(T.castSize, c.size, [0.1, 2.5, 0.01], pct, (v) => { c.size = v; mark(); }));
+      g.append(place, row, pick);
+      return g;
+    }
+    const CUT_MAX = 1600; // longest side while cutting out, more than any showcase needs
+    function photoOf(image, w = image.width, h = image.height) {
+      const k = Math.min(1, CUT_MAX / Math.max(w, h));
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(image, 0, 0, c.width, c.height);
+      return c;
+    }
+    let scissors = null; // { photo, mask, soft, here }: open while cutting out
+    function openCut(work) { cur.src.pause(); scissors = { soft: 1, ...work }; draw(); }
+    const layer = (w, h, from, home = document) => { const c = home.createElement('canvas'); [c.width, c.height] = [w, h]; const x = c.getContext('2d', { willReadFrequently: true }); if (from) x.drawImage(from, 0, 0); return c; };
+
+    function cutView() {
+      const job = scissors;
+      const { photo } = job;
+      const [w, h] = [photo.width, photo.height];
+      const mask = job.mask ? layer(w, h, job.mask) : layer(w, h);
+      const mx = mask.getContext('2d');
+      const full = () => { mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#fff'; mx.fillRect(0, 0, w, h); };
+      if (!job.mask) full();
+      let touched = job.touched ?? Boolean(job.mask);
+      job.save = () => ({ photo, mask, touched, soft: job.soft, here: job.here, id: job.id });
+      const box = el('div', 'lb-group lb-scissors');
+      const canvas = layer(w, h, null, doc);
+      const ctx = canvas.getContext('2d');
+      const kept = layer(w, h);
+      const kx = kept.getContext('2d');
+      const hold = el('div', 'lb-sc-view');
+      const board = el('div', 'lb-sc-board');
+      const ring = el('i', 'lb-sc-ring');
+      board.append(canvas, ring);
+      hold.appendChild(board);
+      const say = el('small', '', '');
+      say.setAttribute('role', 'status');
+      let tool = 'erase';
+      let size = Math.round(Math.max(w, h) / 22);
+      let zoom = 1;
+      let path = null; // the line being drawn, in picture pixels
+      let asked = false;
+      const cutInto = (x, c) => { // the photo, only where the mask is
+        x.globalCompositeOperation = 'copy';
+        x.filter = job.soft ? `blur(${job.soft}px)` : 'none';
+        x.drawImage(mask, 0, 0);
+        x.filter = 'none';
+        x.globalCompositeOperation = 'source-in';
+        x.drawImage(photo, 0, 0);
+        x.globalCompositeOperation = 'source-over';
+        return c;
+      };
+      const show = () => {
+        if (asked) return;
+        asked = true;
+        win.requestAnimationFrame(() => {
+          asked = false;
+          ctx.clearRect(0, 0, w, h);
+          ctx.globalAlpha = 0.2; // what is gone stays faintly visible, so it can be brought back
+          ctx.drawImage(photo, 0, 0);
+          ctx.globalAlpha = 1;
+          ctx.drawImage(cutInto(kx, kept), 0, 0);
+          if (path && tool === 'ring') {
+            const t = w / canvas.getBoundingClientRect().width;
+            ctx.beginPath();
+            path.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+            for (const [c, l] of [['#000000', 4], ['#ffffff', 2]]) { ctx.strokeStyle = c; ctx.lineWidth = l * t; ctx.stroke(); }
+          }
+        });
+      };
+      // Undo: the last states of the mask
+      const past = [];
+      const keepState = () => { past.push(layer(w, h, mask)); if (past.length > 12) past.shift(); undo.disabled = false; };
+      const undo = button('', T.scUndo, () => { const last = past.pop(); if (busy || !last) return; mx.globalCompositeOperation = 'copy'; mx.drawImage(last, 0, 0); undo.disabled = !past.length; show(); });
+      undo.disabled = true;
+      const at = (e) => { const r = canvas.getBoundingClientRect(); return [((e.clientX - r.left) * w) / r.width, ((e.clientY - r.top) * h) / r.height]; };
+      const stroke = (a, b) => {
+        mx.globalCompositeOperation = tool === 'keep' ? 'source-over' : 'destination-out';
+        mx.strokeStyle = '#fff';
+        mx.lineWidth = size;
+        mx.lineCap = 'round';
+        mx.beginPath();
+        mx.moveTo(...a);
+        mx.lineTo(b[0] + 0.01, b[1]);
+        mx.stroke();
+      };
+      const circle = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const d = (size * r.width) / w;
+        ring.style.cssText = `display:${tool === 'ring' || !e ? 'none' : 'block'};width:${d}px;height:${d}px;left:${e ? e.clientX - r.left - d / 2 : 0}px;top:${e ? e.clientY - r.top - d / 2 : 0}px`;
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button || busy) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        keepState();
+        path = [at(e)];
+        if (tool !== 'ring') { stroke(path[0], path[0]); touched = true; }
+        show();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        circle(e);
+        if (!path) return;
+        const all = e.getCoalescedEvents?.() || [];
+        for (const x of all.length ? all : [e]) { const p = at(x); if (tool !== 'ring') stroke(path.at(-1), p); path.push(p); }
+        show();
+      });
+      canvas.addEventListener('pointerleave', () => circle(null));
+      canvas.addEventListener('lostpointercapture', () => {
+        const p = path;
+        path = null;
+        if (p && tool === 'ring') {
+          const xs = p.map((q) => q[0]);
+          const ys = p.map((q) => q[1]);
+          if (p.length > 5 && Math.max(...xs) - Math.min(...xs) > 8 && Math.max(...ys) - Math.min(...ys) > 8) { // only what is inside the line stays
+            mx.globalCompositeOperation = 'destination-in';
+            mx.fillStyle = '#fff';
+            mx.beginPath();
+            p.forEach(([x, y], i) => (i ? mx.lineTo(x, y) : mx.moveTo(x, y)));
+            mx.closePath();
+            mx.fill();
+            touched = true;
+          } else { past.pop(); undo.disabled = !past.length; }
+        }
+        show();
+      });
+      // The part of the picture that is still there: [x, y, w, h]
+      const rest = (c) => {
+        const px = c.getContext('2d').getImageData(0, 0, w, h).data;
+        let [x0, y0, x1, y1] = [w, h, -1, -1];
+        for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) if (px[i] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+      };
+      const auto = button('aura-action-btn is-primary', T.scAuto, async () => {
+        if (busy) return;
+        const area = rest(mask);
+        if (!area) { say.textContent = T.scEmpty; return; }
+        busy = true;
+        box.classList.add('is-busy');
+        say.textContent = T.scLook;
+        try {
+          const code = await api.loadCut();
+          const found = await code.find(photo, touched ? area : [0, 0, w, h], (what, p) => { say.textContent = what === 'load' && p < 100 ? T.scLoad(p) : T.scLook; });
+          if (scissors !== job) return;
+          if (!found) say.textContent = T.scNone;
+          else {
+            keepState();
+            mx.globalCompositeOperation = touched ? 'destination-in' : 'copy';
+            mx.drawImage(found, 0, 0);
+            touched = true;
+            say.textContent = T.scFound;
+          }
+        } catch (err) {
+          console.warn('[Lyra Studio] cut out', err);
+          say.textContent = T.scE[err?.code] || T.scE.engine;
+        } finally {
+          busy = false;
+          box.classList.remove('is-busy');
+          show();
+        }
+      });
+      const done = button('aura-action-btn is-primary', T.scDone, () => {
+        if (busy) return;
+        const whole = cutInto(kx, kept);
+        const area = rest(whole);
+        if (!area) { say.textContent = T.scEmpty; return; }
+        const img = layer(area[2], area[3]);
+        img.getContext('2d').drawImage(whole, -area[0], -area[1]);
+        const old = cur.edit.cast;
+        const part = [area[0] / w, area[1] / h, area[2] / w, area[3] / h];
+        const again = old && job.id && job.id === old.id;
+        const size2 = again && !old.pin ? (old.size * part[3]) / old.part[3] : 0.8;
+        cur.edit.cast = { x: 0.5, y: 1, front: true, flip: false, ...(again ? old : null), id: job.id || Date.now(), rev: (old?.rev || 0) + 1, img, part, pin: again ? old.pin : job.here, size: num(size2, 0.1, 2.5, 0.8) };
+        cur.work = { photo, mask, soft: job.soft, here: job.here, id: cur.edit.cast.id };
+        scissors = null;
+        mark();
+        draw();
+      });
+      const tools = seg([['ring', T.scRing], ['erase', T.scErase], ['keep', T.scKeep]], tool, (v) => { tool = v; brush.hidden = v === 'ring'; circle(null); }, T.scTool);
+      const brush = slider(T.scSize, size, [2, Math.round(Math.max(w, h) / 4), 1], (v) => `${v} px`, (v) => { size = v; });
+      const fit = () => { board.style.width = `calc(min(100%, 62vh * ${w / h}) * ${zoom})`; };
+      fit();
+      const bar = el('div', 'lb-cut-row');
+      const row = el('div', 'lb-chips');
+      row.append(undo, button('', T.scReset, () => { if (busy) return; keepState(); full(); touched = false; show(); }));
+      bar.append(auto, tools, row);
+      const sliders = el('div', 'lb-sc-sliders');
+      sliders.append(brush, slider(T.scSoft, job.soft, [0, 8, 0.5], (v) => `${v} px`, (v) => { job.soft = v; show(); }), slider(T.scZoom, 1, [1, 5, 0.1], pct, (v) => {
+        const [cx, cy] = [(hold.scrollLeft + hold.clientWidth / 2) / hold.scrollWidth, (hold.scrollTop + hold.clientHeight / 2) / hold.scrollHeight];
+        zoom = v;
+        fit();
+        hold.scrollLeft = cx * hold.scrollWidth - hold.clientWidth / 2;
+        hold.scrollTop = cy * hold.scrollHeight - hold.clientHeight / 2;
+      }));
+      const end = el('div', 'lb-foot');
+      end.append(say, button('aura-action-btn', T.scCancel, () => { if (busy) return; scissors = null; draw(); }), done);
+      const help = el('small', '', T.scHelp(15));
+      box.append(el('h4', '', T.scTitle), help, bar, sliders, hold, end);
+      show();
+      return box;
     }
 
     let backsOpen = false;
@@ -999,6 +1289,7 @@
     function draw() {
       refs = {};
       root.textContent = '';
+      if (scissors && cur.src) { root.appendChild(cutView()); return; }
       const tabs = el('div', 'lb-tabs');
       for (const k of Object.keys(KINDS)) {
         const b = button('', T[k], () => {
@@ -1047,7 +1338,27 @@
     root.addEventListener('drop', (e) => { e.preventDefault(); root.classList.remove('is-drop'); take(e.dataTransfer?.files?.[0]); });
     draw();
     root.take = take;
-    root.quit = () => { loading++; cur.src?.close(); cur.src = null; };
+    root.quit = () => {
+      loading++;
+      if (cur.src) kept = { blob: cur.srcBlob, meta: { ...cur.meta }, edit: { ...cur.edit }, sent: cur.sent, work: cur.work, opt: { ...cutOpt }, scissors: scissors?.save?.() || null };
+      else if (!back) kept = null;
+      scissors = null;
+      cur.src?.close();
+      cur.src = null;
+    };
+    const back = kept;
+    if (back) {
+      const mine = ++loading;
+      Object.assign(cutOpt, back.opt);
+      Object.assign(cur.meta, back.meta);
+      openSource(doc, back.blob).then((src) => {
+        if (mine !== loading) { src.close(); return; }
+        Object.assign(cur, { src, srcBlob: back.blob, edit: back.edit, sent: back.sent, work: back.work });
+        scissors = back.scissors;
+        draw();
+      }).catch((err) => { if (mine === loading) kept = null; console.warn('[Lyra Studio] workshop', err); });
+      draw();
+    }
     return root;
   }
 

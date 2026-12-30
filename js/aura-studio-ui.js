@@ -284,7 +284,7 @@
       kind_new: 'New',
       kind_better: 'Improved',
       kind_fix: 'Fixed',
-      brandSub: 'Version 1.3.0 · Studio',
+      brandSub: 'Version 1.4.0 · Studio',
       searchPlaceholder: 'Search settings…',
       resetAll: 'Reset all',
       confirmReset: 'Confirm reset',
@@ -607,7 +607,7 @@
       kind_new: 'Neu',
       kind_better: 'Besser',
       kind_fix: 'Behoben',
-      brandSub: 'Version 1.3.0 · Studio',
+      brandSub: 'Version 1.4.0 · Studio',
       searchPlaceholder: 'Einstellungen suchen…',
       resetAll: 'Alles zurücksetzen',
       confirmReset: 'Wirklich zurücksetzen?',
@@ -1472,7 +1472,11 @@
   }
 
   // Asks where to save; where Steam does not offer that, the file goes to the downloads folder. false: cancelled
-  async function saveFile(win, name, file) {
+  async function saveFile(...args) {
+    saving++;
+    try { return await askAndSave(...args); } finally { setTimeout(() => { saving--; }, 600); }
+  }
+  async function askAndSave(win, name, file) {
     let place = null;
     if (typeof win.showSaveFilePicker === 'function') {
       try { place = await win.showSaveFilePicker({ suggestedName: name }); } catch (err) { if (err?.name === 'AbortError') return false; }
@@ -1523,7 +1527,7 @@
     let armed = 0;
     const calmDown = () => { clearTimeout(armed); ready = null; load.classList.remove('is-primary'); load.textContent = t('backLoad'); };
     load.addEventListener('click', async () => {
-      if (!ready) { input.value = ''; input.click(); return; }
+      if (!ready) { input.value = ''; choosing = true; input.click(); return; }
       const { use } = ready;
       calmDown();
       load.disabled = true;
@@ -1725,7 +1729,7 @@
     if (bgNote) { bgNote = ''; setTimeout(() => { pick.textContent = label; }, 3500); }
     pick.type = 'button';
     pick.disabled = active >= 12;
-    pick.addEventListener('click', () => { input.value = ''; input.click(); });
+    pick.addEventListener('click', () => { input.value = ''; choosing = true; input.click(); });
     input.addEventListener('change', async () => {
       const files = [...(input.files || [])];
       if (!files.length) return;
@@ -1761,7 +1765,7 @@
     const label = t(cfg.sound ? 'bgChange' : 'soundChoose');
     const pick = el(doc, 'button', cfg.sound ? 'aura-action-btn' : 'aura-action-btn is-primary', label);
     pick.type = 'button';
-    pick.addEventListener('click', () => { input.value = ''; input.click(); });
+    pick.addEventListener('click', () => { input.value = ''; choosing = true; input.click(); });
     input.addEventListener('change', async () => {
       const file = input.files?.[0];
       if (!file) return;
@@ -2163,8 +2167,9 @@
     return notesPromise;
   }
 
+  let lastTab = 'appearance'; // opens again where it was closed
   function mountStudio(container, doc, mode, onClose, startTab) {
-    let tabId = TABS.some((x) => x.id === startTab) ? startTab : 'appearance';
+    let tabId = TABS.some((x) => x.id === startTab) ? startTab : lastTab;
     let query = '';
     let resetArmed = false;
     let resetTimer = 0;
@@ -2229,7 +2234,7 @@
       btn.setAttribute('role', 'tab');
       btn.innerHTML = `${tab.icon}<span>${tab.label}</span>`;
       btn.addEventListener('click', () => {
-        tabId = tab.id;
+        tabId = lastTab = tab.id;
         if (query) {
           query = '';
           searchInput.value = '';
@@ -2688,6 +2693,7 @@
           // An extension answers to this address, so it has to be the browser the extension lives in, not Steam's own pages
           openUpload: () => { try { getSteamClient()['URL'].ExecuteSteamURL('steam://openurl_external/https://steamcommunity.com/chat/?swu'); } catch {} },
           loadPublish: API.loadPublish,
+          loadCut: API.loadCut,
           openItem: (id) => { try { getSteamClient()['URL'].ExecuteSteamURL(`steam://openurl/https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`); } catch {} },
           openShowcases: () => { try { getSteamClient()['URL'].ExecuteSteamURL('steam://openurl/https://steamcommunity.com/my/edit/showcases'); } catch {} },
         });
@@ -2853,6 +2859,35 @@
   }
 
   // ---------- Standalone Steam Popup Opener (works above Store & Community) ----------
+  // The window closes when something else is clicked. Not while a file or colour is being picked, saved or uploaded
+  let choosing = false;
+  let saving = 0;
+  function closeWhenLeft(win, doc) {
+    let timer = 0;
+    const left = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (doc.hasFocus() || choosing || saving || doc.querySelector('.lb-edit.is-busy, .lb-scissors.is-busy')) return;
+        close();
+      }, 250);
+    };
+    const back = () => { clearTimeout(timer); setTimeout(() => { choosing = false; }, 400); };
+    const down = () => { choosing = false; };
+    const click = (e) => { if (e.target?.matches?.('input[type="file"], input[type="color"]')) choosing = true; };
+    choosing = false;
+    win.addEventListener('blur', left);
+    win.addEventListener('focus', back);
+    doc.addEventListener('pointerdown', down, true);
+    doc.addEventListener('click', click, true);
+    return () => {
+      clearTimeout(timer);
+      win.removeEventListener('blur', left);
+      win.removeEventListener('focus', back);
+      doc.removeEventListener('pointerdown', down, true);
+      doc.removeEventListener('click', click, true);
+    };
+  }
+
   let cachedPopupOpener = null;
   function findPopupOpener() {
     if (cachedPopupOpener) return cachedPopupOpener;
@@ -2981,7 +3016,9 @@
           injectStylesheets(popDoc);
           API.applyToDocument(popDoc, API.get());
 
-          const teardown = mountStudio(hostEl, popDoc, 'popup', close, tab);
+          const unmount = mountStudio(hostEl, popDoc, 'popup', close, tab);
+          const unwatch = popWin ? closeWhenLeft(popWin, popDoc) : () => {};
+          const teardown = () => { unwatch(); unmount(); };
           try { popWin?.focus?.(); } catch {}
 
           activeSession = {

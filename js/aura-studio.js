@@ -805,6 +805,7 @@
   }));
   const loadBoxCode = () => loadExtra('lyra-decor.js', '__LYRA_DECOR__').then(() => loadExtra('lyra-box.js', '__LYRA_BOX__'));
   const loadPublish = () => loadExtra('lyra-publish.js', '__LYRA_PUBLISH__');
+  const loadCut = () => loadExtra('lyra-cut.js', '__LYRA_CUT__');
 
   // The first page after a start loads before Millennium is ready for it, and its content policy keeps our script out: load it once more
   function wakeFirstPage(tries = 0) {
@@ -1791,6 +1792,7 @@
     readBackup,
     loadBoxCode,
     loadPublish,
+    loadCut,
     checkUpdate,
     installUpdate,
     updateKnown,
