@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Lyra: quick search (js/lyra-quick.js) and rest screen (js/lyra-moments.js), main window
+   ========================================================================== */
+
+/* Steam draws the Store/Community page above everything here: one line high and out of the window while the search is open,
+   at full width so the page keeps its layout (same as during the startup animation, css/lyra-intro.css) */
+html.lyra-noweb .BrowserWrapper {
+  height: 1px !important;
+  min-height: 0 !important;
+  max-height: 1px !important;
+  flex: none !important;
+  position: relative !important;
+  top: -200px !important;
+}
+
+/* ---------- Quick search ---------- */
+#lyra-quick {
+  position: fixed;
+  inset: 0;
+  z-index: 2147481000;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: max(64px, 13vh) 20px 20px;
+  background: color-mix(in srgb, var(--aura-canvas) 40%, rgba(0, 0, 0, 0.62));
+  color: var(--aura-text, #f0f3f9);
+  font-family: var(--aura-font-sans);
+  text-shadow: none;
+  -webkit-app-region: no-drag;
+  animation: lq-in 140ms ease;
+}
+.lq-panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(620px, 100%);
+  max-height: min(560px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--aura-glass-rim-strong);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--aura-surface-low) 90%, #000);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 34px 80px -16px rgba(0, 0, 0, 0.85);
+  animation: lq-up 240ms var(--aura-ease-emphasized);
+}
+html[data-aura-surface="oled"] .lq-panel { background: #000; }
+@keyframes lq-in { from { opacity: 0; } }
+@keyframes lq-up { from { transform: translateY(-10px) scale(0.98); } }
+
+.lq-head { display: flex; flex: none; align-items: center; gap: 14px; height: 62px; padding: 0 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); cursor: text; }
+.lq-find { flex: none; width: 20px; height: 20px; color: var(--aura-accent); }
+#lyra-quick svg { display: block; width: 100%; height: 100%; }
+#lyra-quick input { all: unset; flex: 1; min-width: 0; height: 100%; color: var(--aura-text); font: 500 18px/62px var(--aura-font-sans); cursor: text; }
+#lyra-quick input::placeholder { color: var(--aura-text-muted); opacity: 0.75; }
+
+.lq-list { flex: 1; min-height: 0; padding: 8px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+.lq-title { padding: 10px 12px 5px; color: var(--aura-text-muted); font-size: 12px; font-weight: 600; line-height: 16px; }
+.lq-line { display: flex; align-items: center; gap: 13px; box-sizing: border-box; height: 50px; padding: 0 14px 0 10px; border-radius: 13px; cursor: pointer; scroll-margin: 32px 0 8px; }
+.lq-line.is-on { background: color-mix(in srgb, var(--aura-accent) 17%, transparent); }
+.lq-pic { flex: none; width: 27px; height: 40px; overflow: hidden; border-radius: 6px; background: var(--aura-surface-high); }
+.lq-pic.is-round { width: 32px; height: 32px; margin: 0 -2.5px; border-radius: 10px; }
+.lq-pic.is-icon { width: 20px; height: 20px; margin: 0 3.5px; overflow: visible; border-radius: 0; background: none; color: var(--aura-text-muted); }
+.lq-line.is-on .lq-pic.is-icon { color: var(--aura-accent); }
+.lq-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lq-text { flex: 1; min-width: 0; }
+.lq-text :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lq-text b { font-size: 14px; font-weight: 600; line-height: 20px; }
+.lq-text small { color: var(--aura-text-muted); font-size: 11.5px; font-weight: 500; line-height: 16px; }
+.lq-word { flex: none; color: var(--aura-accent); font-size: 12px; font-weight: 600; opacity: 0; }
+.lq-line.is-on .lq-word { opacity: 1; }
+.lq-none { margin: 26px 0; color: var(--aura-text-muted); font-size: 13px; text-align: center; }
+.lq-foot { display: flex; flex: none; gap: 20px; padding: 11px 20px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--aura-text-muted); font-size: 11.5px; font-weight: 500; }
+.lq-foot span { display: flex; align-items: center; gap: 7px; }
+.lq-foot kbd { padding: 2px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); color: var(--aura-text); font: 600 11px/15px var(--aura-font-sans); }
+
+/* ---------- Rest screen: everything but the background and the effects fades out ---------- */
+#lyra-rest {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(70vmax 55vmax at 50% 50%, color-mix(in srgb, var(--aura-canvas) 46%, transparent), color-mix(in srgb, var(--aura-canvas) 30%, rgba(0, 0, 0, 0.5)));
+  color: #fff;
+  font-family: var(--aura-font-sans);
+  cursor: none;
+  opacity: 0;
+  transition: opacity 1400ms ease;
+  -webkit-app-region: no-drag;
+}
+html.lyra-rest #lyra-rest { opacity: 1; }
+#lyra-rest.is-out { opacity: 0; transition-duration: 300ms; pointer-events: none; }
+html.lyra-rest body.DesktopUI > :not(#lyra-rest, #lyra-fx, #lyra-bg-video, #lyra-launch) { opacity: 0 !important; transition: opacity 1200ms ease !important; }
+html.lyra-rest-out body.DesktopUI > :not(#lyra-rest, #lyra-fx, #lyra-bg-video, #lyra-launch) { transition: opacity 300ms ease !important; }
+.lr-text { text-align: center; text-shadow: 0 3px 30px rgba(0, 0, 0, 0.65), 0 1px 4px rgba(0, 0, 0, 0.45); transition: transform 3s ease-in-out; }
+.lr-text b { display: block; font-size: clamp(96px, 21vmin, 230px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.045em; line-height: 1; }
+.lr-text span { display: block; margin-top: 14px; font-size: clamp(18px, 3vmin, 30px); font-weight: 500; }
+.lr-text p { min-height: 44px; margin: 26px 0 0; color: rgba(255, 255, 255, 0.82); font-size: clamp(13px, 1.8vmin, 17px); font-weight: 500; line-height: 1.6; white-space: pre-line; }
+
+@media (prefers-reduced-motion: reduce) {
+  #lyra-quick, .lq-panel { animation: none; }
+  #lyra-rest, .lr-text, html.lyra-rest body.DesktopUI > * { transition-duration: 1ms !important; }
+}
+
+/* ---------- Small animations off (settings.motion): startup, game start, click wave, effects and rest screen have their own switch.
+   1 ms instead of none: Steam waits for the end of some of these. Page load and list code of Lyra uses animations too, so only named ones stop. ---------- */
+html[data-lyra-motion="off"] body :not(.pb-intro, .pb-intro *, #lyra-rest, #lyra-rest *),
+html[data-lyra-motion="off"] body :not(.pb-intro, .pb-intro *)::before,
+html[data-lyra-motion="off"] body :not(.pb-intro, .pb-intro *)::after { transition-duration: 1ms !important; transition-delay: 0s !important; }
+html[data-lyra-motion="off"] :is(#lyra-quick, .lq-panel, #lyra-island, #lyra-island *, .li-panel, .pb-fade-in, .pb-lib-card.pb-is-placeholder)::after,
+html[data-lyra-motion="off"] :is(#lyra-quick, .lq-panel, #lyra-island, #lyra-island *, .li-panel, .pb-fade-in) { animation: none !important; }
+
+/* ---------- New version: card at the bottom right (js/aura-studio.js) ---------- */
+#lyra-update {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147480000;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 36px));
+  padding: 15px 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--aura-accent, #8fd0ff) 40%, transparent);
+  border-radius: 16px;
+  background: var(--aura-surface-high, #1f2738);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  color: var(--aura-text, #f0f3f9);
+  font-family: var(--aura-font-sans);
+  -webkit-app-region: no-drag;
+  animation: lu-in 220ms ease;
+}
+#lyra-update strong { display: block; padding-right: 32px; font-size: 15px; font-weight: 700; line-height: 21px; }
+#lyra-update p { margin: 4px 0 13px; color: var(--aura-text-muted, #b4bcd0); font-size: 13px; line-height: 19px; }
+#lyra-update .lu-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#lyra-update button { all: unset; box-sizing: border-box; padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.09); font-size: 13px; font-weight: 600; line-height: 18px; cursor: pointer; }
+#lyra-update button:hover { background: rgba(255, 255, 255, 0.16); }
+#lyra-update button.is-go { background: var(--aura-play-bg, #1f6ae0); color: var(--aura-play-text, #ffffff); }
+#lyra-update button.is-go:hover { filter: brightness(1.1); }
+#lyra-update button:focus-visible { outline: 2px solid var(--aura-text, #f0f3f9); outline-offset: 2px; }
+#lyra-update button:disabled { opacity: 0.55; cursor: default; }
+#lyra-update .lu-close { position: absolute; top: 11px; right: 11px; width: 28px; height: 28px; padding: 7px; border-radius: 9px; background: none; }
+#lyra-update .lu-close svg { display: block; width: 14px; height: 14px; }
+@keyframes lu-in { from { opacity: 0; transform: translateY(14px); } }
+html[data-lyra-motion="off"] #lyra-update { animation: none; }
+@media (prefers-reduced-motion: reduce) { #lyra-update { animation: none; } }
