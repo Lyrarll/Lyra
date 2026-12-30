@@ -1006,7 +1006,7 @@
       if (!c.pin) row.appendChild(flip);
       row.append(button('', T.castFix, () => { if (!busy) openCut(cur.work); }), other, button('', T.castDrop, () => { if (busy) return; edit.cast = null; cur.work = null; mark(); draw(); }));
       const place = el('div', 'lb-cut-opt');
-      place.append(el('span', 'lb-label', T.castPlace), seg([[true, T.castFront], [false, T.castBack]], c.front, (v) => { c.front = v; mark(); }, T.castPlace));
+      place.append(el('span', 'lb-label', T.castPlace), seg([[false, T.castBack], [true, T.castFront]], c.front, (v) => { c.front = v; mark(); }, T.castPlace));
       g.append(el('small', '', c.pin ? T.castPin : T.castFree));
       if (!c.pin) g.append(slider(T.castSize, c.size, [0.1, 2.5, 0.01], pct, (v) => { c.size = v; mark(); }));
       g.append(place, row, pick);
@@ -1183,7 +1183,7 @@
         const part = [area[0] / w, area[1] / h, area[2] / w, area[3] / h];
         const again = old && job.id && job.id === old.id;
         const size2 = again && !old.pin ? (old.size * part[3]) / old.part[3] : 0.8;
-        cur.edit.cast = { x: 0.5, y: 1, front: true, flip: false, ...(again ? old : null), id: job.id || Date.now(), rev: (old?.rev || 0) + 1, img, part, pin: again ? old.pin : job.here, size: num(size2, 0.1, 2.5, 0.8) };
+        cur.edit.cast = { x: 0.5, y: 1, front: false, flip: false, ...(again ? old : null), id: job.id || Date.now(), rev: (old?.rev || 0) + 1, img, part, pin: again ? old.pin : job.here, size: num(size2, 0.1, 2.5, 0.8) };
         cur.work = { photo, mask, soft: job.soft, here: job.here, id: cur.edit.cast.id };
         scissors = null;
         mark();
