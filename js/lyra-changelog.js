@@ -2,6 +2,14 @@
    kind: new | better | fix. */
 window.__LYRA_CHANGELOG__ = [
   {
+    version: '1.4.1',
+    date: '2026-12-30',
+    title: { de: 'Ausschneiden repariert', en: 'Cutting out fixed' },
+    items: [
+      ['fix', { de: '„Automatisch“ beim Ausschneiden einer Person startete in Steam nicht.', en: '“Automatic” did not start in Steam when cutting out a person.' }],
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-30',
     title: { de: 'Personen ausschneiden', en: 'Cut out people' },

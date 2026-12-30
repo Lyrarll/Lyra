@@ -45,6 +45,38 @@
     return buf;
   }
 
+  // In Steam the theme comes from another address than the page (millennium.host), and a thread may only start from the page's own.
+  // So it starts from a line of our own that fetches the rest
+  async function inThread(code, runtime, model, wasm) {
+    const seed = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(code)});`], { type: 'text/javascript' }));
+    const waiting = new Map();
+    let n = 0;
+    const worker = new Worker(seed);
+    const stop = (err) => { for (const w of waiting.values()) w.no(err); waiting.clear(); worker.terminate(); URL.revokeObjectURL(seed); engine = null; };
+    worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); if (data.error) w?.no(fail('engine', data.error)); else w?.ok(data.map); };
+    worker.onerror = (e) => stop(fail('engine', e.message));
+    const ask = (msg, move = []) => new Promise((ok, no) => { const id = ++n; waiting.set(id, { ok, no }); worker.postMessage({ ...msg, id }, move); });
+    try { await ask({ model, wasm, runtime }); } catch (err) { stop(err); throw err; }
+    return { run: (input) => ask({ input, size: SIZE }, [input.buffer]), stop };
+  }
+  // Without a thread: the same in the page, which stands still for a moment while it looks
+  async function inPage(code, runtime, model, wasm) {
+    const script = (src) => new Promise((ok, no) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => { el.remove(); ok(); };
+      el.onerror = () => { el.remove(); no(fail('engine', src)); };
+      document.head.appendChild(el);
+    });
+    try {
+      if (!window.ort) await script(runtime);
+      if (!window.__LYRA_CUT_AI__) await script(code);
+      const ai = window.__LYRA_CUT_AI__;
+      await ai.load(model, wasm);
+      return { run: async (input) => { await new Promise((r) => setTimeout(r, 50)); return ai.run(input, SIZE); }, stop: () => { engine = null; ai.stop().catch(() => {}); } };
+    } catch (err) { throw err?.code ? err : fail('engine', err?.message || err); }
+  }
+
   let engine = null;
   let rest = 0;
   function start(tell) {
@@ -53,17 +85,10 @@
       const all = FILES.model.size + FILES.wasm.size;
       const load = (k) => file(FILES[k], (n) => { got[k] = n; tell(Math.round(((got.model + got.wasm) / all) * 100)); });
       const [model, wasm] = await Promise.all([load('model'), load('wasm')]);
-      const worker = new Worker(new URL('lyra-cut-worker.js', HERE).href);
-      const waiting = new Map();
-      let n = 0;
-      const stop = (err) => { for (const w of waiting.values()) w.no(err); waiting.clear(); worker.terminate(); engine = null; };
-      worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); if (data.error) w?.no(fail('engine', data.error)); else w?.ok(data.map); };
-      worker.onerror = (e) => stop(fail('engine', e.message));
-      const ask = (msg, move) => new Promise((ok, no) => { const id = ++n; waiting.set(id, { ok, no }); worker.postMessage({ ...msg, id }, move); });
-      const runtime = new URL('/vendor/ort/ort.wasm.min.js', HERE);
-      runtime.pathname = new URL(HERE).pathname.replace(/\/js\/[^/]*$/, '/vendor/ort/ort.wasm.min.js');
-      try { await ask({ model, wasm, runtime: runtime.href }, [model, wasm]); } catch (err) { stop(err); throw err; }
-      return { run: (input) => ask({ input, size: SIZE }, [input.buffer]), stop };
+      const runtime = new URL('../vendor/ort/ort.wasm.min.js', HERE).href;
+      const code = new URL('lyra-cut-worker.js', HERE).href;
+      try { return await inThread(code, runtime, model, wasm); } catch (err) { console.warn('[Lyra Studio] cut out: no thread of its own,', err?.message || err); }
+      return inPage(code, runtime, model, wasm);
     })().catch((err) => { engine = null; throw err; });
     return engine;
   }

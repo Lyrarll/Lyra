@@ -1164,7 +1164,7 @@
             say.textContent = T.scFound;
           }
         } catch (err) {
-          console.warn('[Lyra Studio] cut out', err);
+          console.warn('[Lyra Studio] cut out', String(err?.message || err));
           say.textContent = T.scE[err?.code] || T.scE.engine;
         } finally {
           busy = false;
