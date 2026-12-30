@@ -61,6 +61,7 @@ A clock in the title bar. Click it for:
 ### Profile and games
 - **Workshop editor**: cuts a picture, GIF or video into 5 parts for the workshop showcase on your profile. Save them as a ZIP file or upload them to your Steam workshop. Direct upload is not an official Steam feature and is at your own risk.
 - **Artwork editor**: the same for the Artwork and Featured Artwork showcases, with 9 frames, 12 effects and 4 movements that turn a picture into a looping GIF. Pick the frame color and glow, and use a Steam profile background as a template (adult ones are left out). Save the files or upload them to Steam, the same way as the workshop parts.
+- **Cut out a person**: outline or erase by hand, or let a small AI find the person. It runs on your PC and your picture is never uploaded. Place the person in front of a Steam background or in front of the frame. The first use loads about 15 MB once: the model from huggingface.co and its runtime from cdn.jsdelivr.net.
 - **Stars and notes**: rate a game and write a note on its library page.
 - **Profile links**: open a player's Rocket League Tracker page, or SteamProfile.io, in your browser. Lyra is not affiliated with either site.
 
@@ -80,6 +81,8 @@ Press `Ctrl+Shift+A` for Lyra Studio. All settings are there, with a search box 
 |---|---|---|
 | [Penumbra](https://github.com/nonsonoAxel/Penumbra), the theme Lyra is based on | nonsonoAxel | MIT, see `LICENSE` |
 | [hls.js](https://github.com/video-dev/hls.js) | Dailymotion and contributors | Apache 2.0, see `vendor/hls/LICENSE` |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) | Microsoft | MIT, see `vendor/ort/LICENSE` |
+| [U²-Net](https://github.com/xuebinqin/U-2-Net) (small model, loaded on first use) | Xuebin Qin and others | Apache 2.0 |
 | [Poppins](https://fonts.google.com/specimen/Poppins) | Indian Type Foundry | SIL Open Font License 1.1 |
 
 The game titles and covers in the picture above are made up.
